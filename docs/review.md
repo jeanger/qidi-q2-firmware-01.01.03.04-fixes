@@ -31,7 +31,7 @@ This checks Bash syntax and runs the Python unit tests, without applying any pri
 - Post-patch live SAVE_CONFIG_QD status verification, including persistence without manual restart.
 - Purge-path, object-edge, multi-object and fallback checks for adaptive mesh.
 - Power-loss recovery, wired Ethernet, USB ADB, camera/timelapse and eMMC restore tests.
-- Publish sanitized raw accelerometer captures and read-back reports if available.
+- Raw accelerometer captures and calibration spectra subsequently published; full read-back reports remain outstanding.
 - Select an explicit repository license compatible with applicable upstream licensing before presenting the project as an open-source release.
 
 No change to the printer was made during this repository review. See [validation](validation.md).

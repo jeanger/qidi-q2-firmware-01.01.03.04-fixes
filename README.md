@@ -20,7 +20,7 @@ The measured accelerometer sample rate improved by a factor of 4.11. This is not
 
 ## Principal firmware fix: toolhead LIS2DW
 
-The most significant measured correction is the toolhead MCU FIFO fix, not the host tuning. See the [recorded toolhead flash and verification procedure](patches/toolhead/README.md), including exact binary and tool hashes, upstream attribution and recovery limitations.
+The most significant measured correction is the toolhead MCU FIFO fix, not the host tuning. See the [recorded toolhead flash and verification procedure](patches/toolhead/README.md), including exact binary and tool hashes, upstream attribution and recovery limitations. The [original CSV captures and analysis](evidence/accelerometer/README.md) independently reproduce the measured rate improvement.
 
 ## Start here
 

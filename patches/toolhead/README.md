@@ -108,4 +108,4 @@ The commands below are a record of the successful local intervention, not a stan
 
 The original bootloader was preserved; there was no Katapult migration. The audit verified the changed application by read-back, not a complete restore-to-stock exercise. The backup and upstream recovery route are still essential. A QIDI firmware update may overwrite the application and reset calibration; recheck the application identity and sampling rate rather than blindly reapplying a binary patch. There is no claim of compatibility with future firmware or revisions.
 
-No proprietary binaries or third-party flasher source are included. Raw CSVs and full verification reports are still missing from the public evidence set.
+No proprietary binaries or third-party flasher source are included. Original CSVs and post-patch calibration spectra are published in [accelerometer evidence](../../evidence/accelerometer/README.md). Full firmware verification reports are still missing.

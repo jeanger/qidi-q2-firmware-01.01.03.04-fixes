@@ -5,8 +5,8 @@
 | Toolhead application read-back / unchanged bootloader | Recorded verified; [procedure](../patches/toolhead/README.md) |
 | Complete stock toolhead restore | Not demonstrated |
 | Off-device transfer of toolhead snapshot | Not confirmed by retained notes |
-| Sampling before/after | Measured; raw captures not included |
-| Recalibration | Completed |
+| Sampling before/after | Measured and recomputed from [original captures](../evidence/accelerometer/README.md) |
+| Recalibration | Completed; both post-patch spectra published |
 | Adaptive 3×3 mesh | Two saved profiles verified |
 | Cold boot / internal Voron Cube | Completed |
 | QIDI Box initialization | Observed |

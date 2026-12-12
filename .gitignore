@@ -37,3 +37,9 @@ raw/
 *.tar.zst
 *.gcode.3mf
 *.backup
+
+# Explicitly reviewed original measurement files
+!evidence/accelerometer/lis2dw-20261211_221853.csv
+!evidence/accelerometer/lis2dw-20261211_230013.csv
+!evidence/accelerometer/calibration_data_x_20261211_230157.csv
+!evidence/accelerometer/calibration_data_y_20261211_230157.csv
