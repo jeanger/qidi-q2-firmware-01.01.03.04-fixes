@@ -1,30 +1,43 @@
 # QIDI Q2 — firmware audit and local fixes
 
-**Target:** QIDI Q2 stock SoC firmware `01.01.03.04` (2026-11-23)  
-**Status:** Work in progress, 2026-12-12
+Independent technical investigation of the QIDI Q2 stock firmware. The project documents observed defects, upstream fixes, local workarounds and measured results without replacing the original printer control stack.
 
-An independent technical investigation of the stock firmware on a QIDI Q2 with QIDI Box. The aim is to retain the original control stack and bootloaders while documenting reproducible defects and local improvements.
+**Tested device:** one QIDI Q2 with QIDI Box, SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`, investigated 11–12 December 2026. Other firmware versions and package variants are outside the current validation scope.
 
-| Finding | Classification | Local status |
+**Status: research and experimental fixes, not a production-ready firmware distribution.** The manually performed changes and the newly packaged tools have different validation levels.
+
+| Finding | Classification | Evidence and limitations |
 |---|---|---|
-| [F01: LIS2DW sampling](docs/01-accelerometer.md) | Firmware defect | 389.08 → 1598.35 Hz; flash read-back verified |
-| [F02: AI application](docs/02-algo-app.md) | Runtime failure / likely packaging defect | Service disabled; AI unavailable |
-| [F03: Rockchip initialization](docs/03-rockchip.md) | Integration defect | Async/noatime verified after reboot |
-| [F04: Adaptive mesh](docs/04-adaptive-mesh.md) | Efficiency improvement | 3×3 profiles verified on two objects |
-| [F05: SAVE_CONFIG_QD](docs/05-save-config.md) | Status inconsistency exposed by F04 | Patch applied; next-print validation pending |
-| [F06: Networking](docs/06-network.md) | Integration and local hardening | Partial validation |
-| [F07: Host tuning](docs/07-host-tuning.md) | Optional local tuning | Boot and test prints successful |
+| [F01: LIS2DW sampling](docs/01-accelerometer.md) | Firmware defect | 389.08 → 1598.35 Hz; recorded flash read-back verification |
+| [F02: AI application](docs/02-algo-app.md) | Startup failure; packaging defect reported independently | Service disabled on test printer, not repaired |
+| [F03: Rockchip initialization](docs/03-rockchip.md) | Integration defect and optional workaround | Async/noatime verified after reboot; power-loss recovery untested |
+| [F04: Adaptive mesh](docs/04-adaptive-mesh.md) | Experimental change | 3×3 profiles on two objects; purge geometry must be checked |
+| [F05: SAVE_CONFIG_QD](docs/05-save-config.md) | Status inconsistency after F04 | Offline tests passed; live post-patch print verification pending |
+| [F06: Networking](docs/06-network.md) | Integration and local hardening | Partial validation; wired Ethernet and USB ADB untested |
+| [F07: Host tuning](docs/07-host-tuning.md) | Optional resource management | Boot and test prints successful; no controlled performance benchmark |
 
-The accelerometer measurement improved by a factor of 4.11, not a fourfold improvement in print quality. Surface finish appeared smoother to the operator; no controlled print-quality comparison was completed.
+The measured accelerometer sample rate improved by a factor of 4.11. This is not a quantitative measure of print-quality improvement. The operator reported smoother prints, but no controlled print-quality comparison was performed.
 
-See [baseline](docs/baseline.md), [validation and recovery](docs/validation.md), [evidence](evidence/README.md), [references](docs/references.md) and [offline patch workflow](patches/README.md).
+## Start here
 
-## Fix scripts
+- [Test baseline](docs/baseline.md) — firmware, hardware and scope.
+- [Fix tools and configuration templates](patches/README.md) — preview-first, separately selected helpers with rollback guidance.
+- [Filesystem and network workarounds](patches/host/network-filesystem.md) — specific installation considerations.
+- [Validation and recovery](docs/validation.md) and [technical review](docs/review.md) — completed checks and remaining work.
+- [Evidence](evidence/README.md) and [references](docs/references.md) — recorded measurements, anonymized excerpts and community attribution.
 
-See [fix tools and configuration templates](patches/README.md) for the offline adaptive mesh and SAVE_CONFIG_QD patch generator, unit tests, AI service mitigation, Rockchip/root filesystem workaround, TCP ADB and remote-service controls, persistent Ethernet MAC and optional host drop-ins. No automatic MCU flashing or all-in-one installer is provided. The new wrappers are not yet printer-tested.
+Run offline checks from the repository root:
+
+```sh
+bash tools/check_repo.sh
+```
+
+The Python checks are fixture-based. They do not operate a physical printer or certify its safety.
 
 ## Safety and scope
 
-This is research documentation, not an installer or supported QIDI release. Results come from one printer unless otherwise stated. Back up files and relevant flash contents outside the printer. Preserve thermal protections, endstops and all safety limits. Do not modify a printing or heating machine. Do not rely on AI detection for safe operation. Power-loss recovery after the changes remains untested. No proprietary firmware images, full vendor sources or private device backups are distributed.
+No automatic MCU flashing or all-in-one installer is provided. Review the code locally, verify the installed firmware independently, make off-device backups and ensure a working recovery path. Never make changes while the machine is heating, moving or printing. The preflight check is a status snapshot, not an interlock. Preserve all thermal protections, endstops and motion limits. Never rely on AI detection for safe operation.
 
-Independent project, not affiliated with QIDI. Contributions should include exact versions, reproduction steps and sanitized evidence. See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSING.md](LICENSING.md).
+Keep the vendor mesh procedure unless the complete print and purge paths are compatible with adaptive meshing. Power-loss recovery after the filesystem changes and a full eMMC restore remain untested. The tools may affect cloud access, support and recording features; do not assume disabling selected services guarantees network isolation.
+
+This project is independent and not affiliated with QIDI. Do not publish proprietary firmware images, complete vendor source trees, credentials or private device backups. Contributions should include exact versions, reproduction steps and sanitized evidence. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [LICENSING.md](LICENSING.md).

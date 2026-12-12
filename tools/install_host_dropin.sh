@@ -1,6 +1,7 @@
 #!/bin/bash
 # Optional host drop-ins. Preview by default; no service restart.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; echo "Aborted at line $LINENO (status $rc). If applying, inspect current state and backups before retrying." >&2; exit "$rc"' ERR
 base="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 case "${1:-}" in
     journald) rel="journald/90-q2-local.conf"; dest="/etc/systemd/journald.conf.d/90-q2-local.conf" ;;
@@ -37,6 +38,7 @@ esac
 echo "Confirm firmware on UI, cold/idle printer, reviewed units and off-device backup."
 read -r -p "Type INSTALL-DROPIN to proceed: " answer
 [[ "$answer" == INSTALL-DROPIN ]] || exit 1
+python3 "$base/tools/check_idle.py"
 mkdir -p -- "$(dirname -- "$dest")"
 umask 022
 # noclobber prevents accidental replacement of an existing regular file.

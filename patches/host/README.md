@@ -15,7 +15,7 @@ From the repository root, preview one selection:
 bash tools/install_host_dropin.sh journald
 ```
 
-After reviewing and backing up, run as root with the additional flag --apply. The helper checks the staged firmware manifest and refuses to replace an existing destination. It does not reload systemd, restart services, or reboot. Independently confirm the installed version on the printer UI. The helper itself has not yet been tested on the printer.
+After reviewing and backing up, run as root with the additional flag --apply. The helper checks the staged firmware manifest and refuses to replace an existing destination. Applying also requires a cold/idle Moonraker status snapshot; see the [shared preflight requirements](../README.md). It does not reload systemd, restart services, or reboot. Independently confirm the installed version on the printer UI. The helper itself has not yet been tested on the printer.
 
 - journald: limits journal storage, not separate Klipper/Moonraker logs.
 - tuning-log: reduces diagnostic output; omit if investigating tuning failures.

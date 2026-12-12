@@ -1,15 +1,27 @@
 #!/usr/bin/env python3
-"""Check the staged firmware manifest; this does not prove the running version."""
+"""Validate the known staged Q2 firmware manifest; not proof of running version."""
 import json
 from pathlib import Path
 import sys
 
-manifest = Path("/home/qidi/update/firmware_manifest.json")
-try:
-    soc = json.loads(manifest.read_text())["SOC"]
-    if soc["version"] != "01.01.03.04" or not soc["file"].startswith("QD_Q2_SOC_"):
-        raise ValueError("Unexpected Q2 firmware package")
-except (OSError, ValueError, KeyError, TypeError) as exc:
-    sys.exit(f"Refused: {exc}")
-print("Matching staged Q2 package: 01.01.03.04")
-print("Independently verify the installed version on the printer UI.")
+MANIFEST = Path('/home/qidi/update/firmware_manifest.json')
+PACKAGE = 'QD_Q2_SOC_01.01.03.04_20261123_Release_NA'
+
+
+def validate_manifest(data):
+    soc = data['SOC']
+    if (soc['version'], soc['file'], soc['region']) != ('01.01.03.04', PACKAGE, 'NA'):
+        raise ValueError('Only the observed NA package is supported; review other variants manually')
+
+
+def main():
+    try:
+        validate_manifest(json.loads(MANIFEST.read_text()))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        sys.exit(f'Refused: {exc}')
+    print(f'Matching staged Q2 package: {PACKAGE}')
+    print('Independently verify the installed version on the printer UI.')
+
+
+if __name__ == '__main__':
+    main()

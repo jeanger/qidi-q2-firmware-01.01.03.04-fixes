@@ -1,0 +1,37 @@
+# Technical review — 2026-12-12
+
+The public repository at commit 0f4b70c31533e72ebd8ae31c1ad4ae68f5dce57b was reviewed against the captured SSH output and the referenced upstream Klipper fix and QIDI community issues.
+
+## Changes from review
+
+- Limit the staged-manifest check to the observed NA package; it cannot establish the running firmware version.
+- Require explicit operator consent and a read-only cold/idle status check before host changes. It fails on missing state, active printing, hot/targeted heaters or unavailable API. It does not prevent concurrent jobs.
+- Strengthen patch anchors: exact G29 adaptive branch and save sequence; Python AST identifies PrinterConfig.cmd_SAVE_CONFIG_QD and the expected final rename/sync/error block. Preserve original line endings and provide original/proposed SHA-256 values.
+- Require the observed NumPy startup failure before disabling the AI service; preserve service-state backup and verify inactive/disabled after stopping.
+- Require Rockchip exit status 100 and check disabled state before committing the new fstab. Preserve local backups and the vendor's original fsck pass policy.
+- Improve error diagnostics and verification of staged service changes. No automatic reboot, live root remount, live Ethernet reset or MCU flash.
+- Explicitly distinguish independent community reports, observations on the audited printer, synthetic tests and unverified assumptions. In particular, the native mesh change may omit front-edge purge paths. The original KAMP procedure may be intentional.
+
+## Offline validation
+
+The Python generator and preflight checks were run locally against synthetic fixtures: 22 unit tests passed. The five tested Python files were compared against the uploaded Git blob identifiers and matched byte-for-byte. The updated generator also recognized and transformed the captured vendor G29 macro section and the 485-line original configfile.py reconstructed from the SSH diff; the resulting Python compiled successfully. The vendor source is not included in this repository.
+
+The SAVE_CONFIG_QD tests use mocked I/O and verify that the target pending entry is cleared only on success, that unrelated pending entries remain, and that nonzero sync status preserves the pending entry. They are not a power-loss simulation or a proof of transaction durability.
+
+To reproduce the offline checks:
+```sh
+bash tools/check_repo.sh
+```
+
+This checks Bash syntax and runs the Python unit tests, without applying any printer changes. The test suite targets Python 3.9 or newer.
+
+## Remaining work
+
+- Actual execution of the packaged shell helpers and exact preflight API queries on a physical Q2.
+- Post-patch live SAVE_CONFIG_QD status verification, including persistence without manual restart.
+- Purge-path, object-edge, multi-object and fallback checks for adaptive mesh.
+- Power-loss recovery, wired Ethernet, USB ADB, camera/timelapse and eMMC restore tests.
+- Publish sanitized raw accelerometer captures and read-back reports if available.
+- Select an explicit repository license compatible with applicable upstream licensing before presenting the project as an open-source release.
+
+No change to the printer was made during this repository review. See [validation](validation.md).

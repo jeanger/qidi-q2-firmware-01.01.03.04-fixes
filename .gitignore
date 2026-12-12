@@ -20,3 +20,20 @@ __pycache__/
 private/
 backups/
 raw/
+
+# Additional common private printer data
+*.cfg
+*.cfg.*
+*.db-*
+*.sqlite-*
+*.csv
+!evidence/accelerometer-summary.csv
+.env.*
+*.pfx
+*.p12
+*.pcap
+*.pcapng
+*.tar.xz
+*.tar.zst
+*.gcode.3mf
+*.backup

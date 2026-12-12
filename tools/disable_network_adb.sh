@@ -1,6 +1,7 @@
 #!/bin/bash
 # F06: preserve USB gadget configuration; disable the TCP ADB listener at next boot.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; echo "Aborted at line $LINENO (status $rc). If applying, inspect current state and backups before retrying." >&2; exit "$rc"' ERR
 base="$(cd -- "$(dirname -- "$0")" && pwd)"
 [[ $# -le 1 && ( $# -eq 0 || "$1" == "--apply" ) ]] || exit 2
 python3 "$base/check_firmware.py"
@@ -15,6 +16,7 @@ echo "Effective after reboot; no USB restart. Verify an independent SSH access p
 echo "Confirm firmware UI, cold/idle printer, off-device backups and independent access."
 read -r -p "Type DISABLE-TCP-ADB to proceed: " answer
 [[ "$answer" == DISABLE-TCP-ADB ]] || exit 1
+python3 "$base/check_idle.py"
 umask 022
 (set -o noclobber; printf '%s\n' 'export ADB_TCP_PORT=-1' > "$dest")
 chmod 0644 "$dest"

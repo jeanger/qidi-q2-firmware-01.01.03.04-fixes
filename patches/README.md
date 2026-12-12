@@ -1,6 +1,8 @@
 # Fix tools and configuration templates
 
-Target Q2 SoC 01.01.03.04 only. Verify installed version independently; a matching staged manifest is not proof. No one-click installer. Work on offline copies first, and back up the original files outside the printer. Never modify a heating or printing unit.
+Target: the observed Q2 package QD_Q2_SOC_01.01.03.04_20261123_Release_NA only. Verify the installed version independently; a matching staged manifest is not proof. No one-click installer. Work on offline copies first, and back up the original files outside the printer. Never modify a heating, moving or printing unit.
+
+Review all files locally before executing them. Keep any checkout used with root privileges root-owned and protected against modification by other users. Do not pipe downloaded scripts into a root shell. The host helpers require an explicit --apply and interactive confirmation, then query Moonraker for Klipper ready, no active/paused print, no reported motion/SD print, and all reported heaters off and at or below 45 C, including the expected extruder, bed and chamber. Missing or unexpected API data causes refusal. This threshold is a conservative maintenance choice, not a manufacturer limit; the query is a snapshot, not an interlock. Prevent new jobs, heating and manual movement throughout maintenance. Do not bypass a failed check.
 
 ## F04 / F05 — offline patch generator
 
@@ -11,7 +13,7 @@ python3 tools/prepare_patch.py save-config ./configfile.py --output ./configfile
 python3 -m unittest discover -s tests -v
 ```
 
-Without --output the generator only prints a diff. It checks exact source anchors and preserves LF/CRLF; output must be a new file. It does not check the installed firmware, access the printer or install patches. Review output, verify original hash before copying back, preserve owner and permissions. Target originals are /home/qidi/printer_data/config/klipper-macros-qd/gcode_macro.cfg and /home/qidi/klipper/klippy/configfile.py. Restart Klipper only idle/cold. Restore the corresponding original for rollback. F05 remains pending functional validation; do not install if other pending config changes are present without reviewing them.
+Without --output the generator prints a diff and SHA-256 values for the original and proposed files. It checks exact source anchors in the vendor G29 branch or the target Python method and preserves uniform LF/CRLF; output must be a new file. **F04 is experimental:** inspect the slicer and printer purge paths before considering it. A reduced object mesh can omit purge/extrusion paths. Keep the vendor mesh if compatibility is uncertain. It does not check the installed firmware, access the printer or install patches. Review output, verify original hash before copying back, preserve owner and permissions. Target originals are /home/qidi/printer_data/config/klipper-macros-qd/gcode_macro.cfg and /home/qidi/klipper/klippy/configfile.py. Restart Klipper only idle/cold. Restore the corresponding original for rollback. F05 remains pending functional validation; do not install if other pending config changes are present without reviewing them.
 
 ## F02 — disable failing AI service
 
@@ -21,7 +23,7 @@ bash tools/mitigate_algo_app.sh
 bash tools/mitigate_algo_app.sh --apply
 ```
 
-This checks the staged manifest, previews by default and requires explicit confirmation. It is a mitigation, not a fix for missing libraries. AI detection is unavailable afterwards; camera/timelapse regression is untested. The wrapper itself has not been tested on the printer.
+This checks the staged manifest, previews by default and requires explicit confirmation and a cold/idle status check. Applying also requires the observed service exit status and NumPy error in recent boot logs, and saves the previous service state. It is a mitigation, not a fix for missing libraries. AI detection is unavailable afterwards; camera/timelapse regression is untested. The wrapper itself has not been tested on the printer.
 
 ## F07 — host drop-ins
 
@@ -33,6 +35,6 @@ Use the original community project's documentation, linked in [F01](../docs/01-a
 
 ## F03 / F06 — filesystem and network helpers
 
-See [filesystem and network workarounds](host/network-filesystem.md) for the Rockchip/root filesystem, TCP ADB, VPN/remote services and stable Ethernet MAC scripts, plus journald. Preview before applying; all new wrappers remain untested on physical hardware.
+See [filesystem and network workarounds](host/network-filesystem.md) for the Rockchip/root filesystem, TCP ADB, VPN/remote services and stable Ethernet MAC scripts, plus journald. Preview before applying; all new wrappers, including the exact preflight API queries, remain untested on physical hardware. See [technical review](../docs/review.md) for what the offline checks cover.
 
 Licensing decisions remain pending; see [LICENSING.md](../LICENSING.md).

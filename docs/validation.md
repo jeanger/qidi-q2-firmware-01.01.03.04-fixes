@@ -10,12 +10,15 @@
 | QIDI Box initialization | Observed |
 | AI service disabled | Verified; AI unavailable |
 | Async/noatime after reboot | Verified |
-| SAVE_CONFIG_QD patch | Next-print behavior unverified |
+| SAVE_CONFIG_QD patch | Offline syntax and synthetic logic tests passed; next-print behavior unverified |
+| Newly packaged shell helpers and preflight API queries | Physical execution untested |
+| Adaptive mesh purge/edge/multi-object fallback | Unverified |
+| Exact firmware variants beyond the audited NA package | Untested |
 | Power-loss recovery | Untested |
 | Wired Ethernet, USB ADB, full camera/timelapse regression | Untested |
 | Sustained worst-case load | Untested |
 | Full eMMC restore | Untested |
 
-Keep off-device backups of original files, configs, service states, consistent Moonraker database, vendor package and verified toolhead snapshots. An application snapshot is not a full flash backup. Plan full eMMC imaging offline with a proven restore procedure. Never publish raw private backups.
+Before changing anything, keep off-device backups of original files, configs, service states, a consistent Moonraker database, vendor package and verified toolhead snapshots. Local backups written by helpers are not a substitute; copy them off-device securely. QIDI issue #43 independently reports deletion of configuration and calibration files during updates on 01.01.03.02 and 01.01.03.04. A firmware version check alone is not proof that a package matches the running files. An application snapshot is not a full flash backup. Plan full eMMC imaging offline with a proven restore procedure. Never publish raw private backups.
 
 Inspect diffs, retain ownership/mode, validate syntax, restart only idle/cold, and verify readiness. Review updates for relevant security/safety fixes; compare package contents before upgrading. Updates can replace patches and calibration. Do not blindly apply changes to another version.

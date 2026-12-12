@@ -2,11 +2,11 @@
 
 Target THR 02.02.01.08, SoC 01.01.03.04. A stationary capture returned approximately 389 samples/s despite the configured 1600 Hz. The known upstream FIFO-empty logic error is consistent with the affected binary and community patch.
 
-- Upstream: https://github.com/Klipper3d/klipper/commit/6269dda
+- Upstream: https://github.com/Klipper3d/klipper/commit/6269dda56bb7c08263153b18715d08e2d964bcab
 - QIDI issue: https://github.com/QIDITECH/QIDI_Q2/issues/39
 - Community patch: https://github.com/rayaanatif/qidi-q2-accelerometer-fix
 
-The upstream correction tests whether the FIFO count is zero instead of using a nonzero count as the empty condition. Existing community tooling was used to back up the application, probe without erase, transfer the patched application and read back the application and unchanged bootloader.
+The upstream correction, authored by Kevin O'Connor, tests whether the FIFO count is zero instead of using a nonzero count as the empty condition. QIDI issue #39 independently documents the defect on earlier packages using this toolhead version. The local binary patch and flashing procedure use existing community work; this project does not claim authorship. Existing community tooling was used to back up the application, probe without erase, transfer the patched application and read back the application and unchanged bootloader.
 
 | Measurement | Original | Patched |
 |---|---:|---:|
@@ -22,4 +22,4 @@ Recorded SHA-256 values (not recomputed here):
 
 SHAPER_CALIBRATE completed on both axes. Original X/Y: 3hump_ei 68.8 Hz / mzv 42.2 Hz. New X/Y: 3hump_ei 94.4 Hz / mzv 50.8 Hz. Suggested acceleration ceilings: 6400 / 7600 mm/s²; existing motion limits unchanged. These are printer-specific model-fit results, not proof of changed mechanical resonances.
 
-Raw capture CSVs and read-back report remain to be added. No firmware binaries or flashing instructions are distributed. A matching version string alone is not sufficient to authorize a binary patch.
+The rates, counts and rounded durations are transcribed from the investigation; raw capture CSVs and read-back reports remain to be added. When available, publish sanitized captures and calculate the effective rate using the number of sample intervals divided by elapsed sample time. The rounded durations above should not be used to reconstruct more precise original rates. No firmware binaries or flashing instructions are distributed. A matching version string alone is not sufficient to authorize a binary patch.

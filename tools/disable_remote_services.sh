@@ -1,6 +1,7 @@
 #!/bin/bash
 # F06: opt-in, boot-time disabling of unused remote access services.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; echo "Aborted at line $LINENO (status $rc). If applying, inspect current state and backups before retrying." >&2; exit "$rc"' ERR
 base="$(cd -- "$(dirname -- "$0")" && pwd)"
 [[ $# -le 1 && ( $# -eq 0 || "$1" == "--apply" ) ]] || exit 2
 python3 "$base/check_firmware.py"
@@ -20,11 +21,15 @@ echo "Cloud, VPN or remote support may stop working. This does not disable all M
 echo "Confirm firmware UI, idle/cold printer, backups, local SSH and no dependence on these tunnels."
 read -r -p "Type DISABLE-REMOTE to proceed: " answer
 [[ "$answer" == DISABLE-REMOTE ]] || exit 1
+python3 "$base/check_idle.py"
 umask 077
 backup="$(mktemp -d /root/q2-remote-backup.XXXXXXXX)"
 for u in "${units[@]}"; do printf '%s %s\n' "$u" "${states[$u]}"; done > "$backup/enable-states.txt"
 echo "Backup: $backup/enable-states.txt (copy off-device)"
 for u in "${units[@]}"; do
+    if [[ "$(systemctl is-enabled "$u" 2>/dev/null || true)" != "${states[$u]}" ]]; then
+        echo "Service state changed since preview: $u; inspect $backup." >&2; exit 1
+    fi
     if [[ "${states[$u]}" == enabled ]]; then systemctl disable "$u"; fi
 done
 for u in "${units[@]}"; do

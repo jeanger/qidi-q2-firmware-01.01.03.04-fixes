@@ -1,7 +1,8 @@
 #!/bin/bash
 # F06: generate one locally administered unicast MAC and persist it.
 # Optional explicit address (locally administered unicast only).
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; echo "Aborted at line $LINENO (status $rc). If applying, inspect current state and backups before retrying." >&2; exit "$rc"' ERR
 base="$(cd -- "$(dirname -- "$0")" && pwd)"
 apply=no
 mac=""
@@ -51,6 +52,7 @@ echo "No live link changes. Review all earlier .link files and DHCP reservation.
 echo "Check address uniqueness on LAN, firmware UI, idle/cold printer, off-device backup and Wi-Fi/console access."
 read -r -p "Type STAGE-MAC to proceed: " answer
 [[ "$answer" == STAGE-MAC ]] || exit 1
+python3 "$base/check_idle.py"
 umask 077
 backup="$(mktemp -d /root/q2-mac-backup.XXXXXXXX)"
 cat /sys/class/net/eth0/address > "$backup/original-mac.txt"
@@ -61,7 +63,7 @@ mkdir -p /etc/systemd/network
 umask 022
 (set -o noclobber; printf '[Match]\nOriginalName=eth0\n\n[Link]\nMACAddressPolicy=none\nMACAddress=%s\n' "$mac" > "$dest")
 chmod 0644 "$dest"
-if ! systemctl disable "$unit"; then
+if ! systemctl disable "$unit" || [[ "$(systemctl is-enabled "$unit" 2>/dev/null || true)" != disabled ]]; then
     echo "Disable failed; remove newly created $dest and inspect service state." >&2; exit 1
 fi
 echo "Staged only. Reboot manually; verify ip link show eth0 and the service status."

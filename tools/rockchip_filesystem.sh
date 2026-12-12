@@ -1,7 +1,8 @@
 #!/bin/bash
 # F03: bypass failed vendor first-boot service; stage root mount options.
 # No live remount, fsck, journal changes or reboot.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'rc=$?; echo "Aborted at line $LINENO (status $rc). If applying, inspect current state and backups before retrying." >&2; exit "$rc"' ERR
 base="$(cd -- "$(dirname -- "$0")" && pwd)"
 [[ $# -le 1 && ( $# -eq 0 || "$1" == "--apply" ) ]] || exit 2
 python3 "$base/check_firmware.py"
@@ -21,6 +22,7 @@ partuuid="$(lsblk -dn -o PARTUUID "$dev")"
 [[ "$partuuid" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]
 unit=rockchip.service
 [[ "$(systemctl show -p LoadState --value "$unit")" == loaded ]]
+[[ "$(systemctl show -p ExecMainStatus --value "$unit")" == 100 ]]
 [[ "$(systemctl show -p ActiveState --value "$unit")" == failed ]] || {
     echo "Expected failed first-boot service; inspect manually." >&2; exit 1; }
 enabled="$(systemctl is-enabled "$unit" 2>/dev/null || true)"
@@ -28,12 +30,13 @@ enabled="$(systemctl is-enabled "$unit" 2>/dev/null || true)"
 line="PARTUUID=$partuuid / ext4 defaults,async,noatime 0 0"
 printf 'Plan: disable %s; append to /etc/fstab:\n%s\n' "$unit" "$line"
 findmnt -no SOURCE,FSTYPE,OPTIONS /
-echo "Root journaling and barriers unchanged. Power-loss recovery untested."
+echo "This script does not change ext4 journal features or barrier settings. Power-loss recovery untested."
 [[ "${1:-}" == --apply ]] || exit 0
 [[ $EUID -eq 0 ]]
 echo "Verify firmware UI, idle/cold printer, full off-device recovery and current fstab."
 read -r -p "Type STAGE-ROOT to proceed: " answer
 [[ "$answer" == STAGE-ROOT ]] || exit 1
+python3 "$base/check_idle.py"
 umask 077
 backup="$(mktemp -d /root/q2-rockchip-backup.XXXXXXXX)"
 cp -a /etc/fstab "$backup/fstab.original"
@@ -48,6 +51,10 @@ printf '\n%s\n' "$line" >> "$tmp"
 findmnt --verify --verbose --tab-file "$tmp"
 cmp -s /etc/fstab "$backup/fstab.original" || { echo "fstab changed concurrently" >&2; exit 1; }
 systemctl disable "$unit"
+if [[ "$(systemctl is-enabled "$unit" 2>/dev/null || true)" != disabled ]]; then
+    echo "Disable not confirmed; inspect service state and $backup before retrying." >&2
+    exit 1
+fi
 if ! mv -fT -- "$tmp" /etc/fstab; then
     systemctl enable "$unit" || true
     exit 1

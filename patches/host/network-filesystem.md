@@ -10,11 +10,11 @@ The commands below are for stock Q2 01.01.03.04 only. They are separate, preview
 | Stable Ethernet MAC | `bash tools/set_ethernet_mac.sh` |
 | Limit journald | `bash tools/install_host_dropin.sh journald` |
 
-Append `--apply` to the chosen command as root only after reviewing its output. Each requests explicit confirmation. Run one at a time; make a backup before each operation and verify after a planned cold reboot. Do not blindly retry after a partial failure.
+Append `--apply` to the chosen command as root only after reviewing its output. Each requests explicit confirmation and checks the local Moonraker status immediately before changes. This requires Klipper ready, inactive print/motion and all reported heaters off and <=45 C (including extruder, bed and chamber). Missing status data causes refusal. Prevent new jobs and manual motion throughout maintenance; the check is not a safety interlock. Run one at a time; make a backup before each operation and verify after a planned cold reboot. Do not blindly retry after a partial failure. Copy the helper-generated backups off-device privately; they may contain identifiers.
 
 ## Rockchip and ext4
 
-The helper deliberately targets the observed failed service and exact defective script. It refuses to modify an existing root fstab entry, non-ext4 root or unexpected device. It derives the full PARTUUID from the actual root partition; it never hardcodes the audited printer's ID. The candidate fstab is verified before installation. It preserves the original 0/0 check policy (findmnt may emit a pass-number recommendation). It stages async/noatime without a live remount; journal and barriers remain enabled. Copy the original fstab and service state off-device. Rollback restores the original fstab and prior service enable state, then reboots.
+The helper deliberately targets the observed failed service (exit status 100) and known defective script anchors. It refuses to modify an existing root fstab entry, non-ext4 root or unexpected device. It derives the full PARTUUID from the actual root partition; it never hardcodes the audited printer's ID. The candidate fstab is verified before installation. It preserves the original 0/0 check policy (findmnt may emit a pass-number recommendation). It stages async/noatime without a live remount; the script does not change ext4 journal features or barrier settings. Copy the original fstab and service state off-device. Rollback restores the original fstab and prior service enable state, then reboots.
 
 **Power-loss recovery is not validated.** An async filesystem can lose recent writes during sudden power loss; no claim of equivalent crash durability is made. Do not apply if this tradeoff is unacceptable. Full eMMC recovery is untested.
 
@@ -24,7 +24,7 @@ ADB uses the vendor profile override and preserves USB gadget settings. After re
 
 ## Ethernet MAC
 
-The helper generates a random 40-bit suffix with prefix 02, making the address locally administered and unicast. The address is generated only once when applying and stored in a systemd .link file; dry-run shows an illustrative address. Optionally supply your own local unicast MAC using --mac. Check for collisions on the LAN, earlier matching .link policies, DHCP reservations and Wi-Fi/console fallback. The helper does not overwrite existing .link files or change the live link. It retains private vendor UUID/MAC files. After reboot verify the effective address, service state and wired connectivity; wired validation on the audited printer is still outstanding.
+The helper generates a random 40-bit suffix with prefix 02, making the address locally administered and unicast. The address is generated only once when applying and stored in a systemd .link file; dry-run shows an illustrative address. Optionally supply your own local unicast MAC using --mac. Check for collisions on the LAN, earlier matching .link policies, DHCP reservations and Wi-Fi/console fallback. The helper does not overwrite existing .link files or explicitly reset the live link. A later udev event or reboot can activate the policy. It retains private vendor UUID/MAC files. After reboot verify the effective address, service state and wired connectivity; wired validation on the audited printer is still outstanding.
 
 ## Journald
 
