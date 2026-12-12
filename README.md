@@ -18,6 +18,10 @@ Independent technical investigation of the QIDI Q2 stock firmware. The project d
 
 The measured accelerometer sample rate improved by a factor of 4.11. This is not a quantitative measure of print-quality improvement. The operator reported smoother prints, but no controlled print-quality comparison was performed.
 
+## Principal firmware fix: toolhead LIS2DW
+
+The most significant measured correction is the toolhead MCU FIFO fix, not the host tuning. See the [recorded toolhead flash and verification procedure](patches/toolhead/README.md), including exact binary and tool hashes, upstream attribution and recovery limitations.
+
 ## Start here
 
 - [Test baseline](docs/baseline.md) — firmware, hardware and scope.

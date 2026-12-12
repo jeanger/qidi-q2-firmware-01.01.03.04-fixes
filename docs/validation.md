@@ -2,7 +2,9 @@
 
 | Check | Status |
 |---|---|
-| Toolhead application read-back / unchanged bootloader | Recorded verified |
+| Toolhead application read-back / unchanged bootloader | Recorded verified; [procedure](../patches/toolhead/README.md) |
+| Complete stock toolhead restore | Not demonstrated |
+| Off-device transfer of toolhead snapshot | Not confirmed by retained notes |
 | Sampling before/after | Measured; raw captures not included |
 | Recalibration | Completed |
 | Adaptive 3×3 mesh | Two saved profiles verified |

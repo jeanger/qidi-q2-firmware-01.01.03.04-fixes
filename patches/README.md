@@ -31,7 +31,7 @@ See [host templates](host/README.md) and the individual preview/install helper.
 
 ## F01 — MCU
 
-Use the original community project's documentation, linked in [F01](../docs/01-accelerometer.md). No automated flasher or binary is included. Verify exact original binary hash and bootloader compatibility, retain verified external backups and a recovery route before considering any flash.
+Start with the [recorded toolhead flash procedure](toolhead/README.md), the principal firmware correction in this audit. It includes the pinned community flasher revision, recorded tool and binary hashes, non-erasing probe, application transfer, read-back verification and post-flash measurement. Follow the original community documentation and review upstream source before attempting it. No automated flasher or binary is included. Verify exact original binary hash and bootloader compatibility, retain verified external backups and a recovery route before considering any flash.
 
 ## F03 / F06 — filesystem and network helpers
 
