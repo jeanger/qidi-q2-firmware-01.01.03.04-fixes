@@ -24,4 +24,4 @@ After reviewing and backing up, run as root with the additional flag --apply. Th
 
 Inspect systemctl cat and systemctl show after systemctl daemon-reload. Activate only while cold and idle, preferably through a planned reboot. Confirm printer readiness, correct MCU communication and relevant service logs. For rollback, compare the installed file against the original template; remove only the specific file created by this procedure, reload and reboot while idle. Restore any pre-existing configuration from backup rather than deleting it.
 
-Filesystem, CPU/IRQ, MAC and SSH modifications remain documented manual changes because they require device-specific checks and recovery planning.
+See [filesystem and network workarounds](network-filesystem.md) for the optional Rockchip/root mount, TCP ADB, remote services and Ethernet MAC helpers. CPU/IRQ and SSH remain documented manual changes.

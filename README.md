@@ -21,7 +21,7 @@ See [baseline](docs/baseline.md), [validation and recovery](docs/validation.md),
 
 ## Fix scripts
 
-See [fix tools and configuration templates](patches/README.md) for the offline adaptive mesh and SAVE_CONFIG_QD patch generator, unit tests, AI service mitigation and optional host drop-ins. No automatic MCU flashing or all-in-one installer is provided. The new wrappers are not yet printer-tested.
+See [fix tools and configuration templates](patches/README.md) for the offline adaptive mesh and SAVE_CONFIG_QD patch generator, unit tests, AI service mitigation, Rockchip/root filesystem workaround, TCP ADB and remote-service controls, persistent Ethernet MAC and optional host drop-ins. No automatic MCU flashing or all-in-one installer is provided. The new wrappers are not yet printer-tested.
 
 ## Safety and scope
 

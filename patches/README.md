@@ -31,4 +31,8 @@ See [host templates](host/README.md) and the individual preview/install helper.
 
 Use the original community project's documentation, linked in [F01](../docs/01-accelerometer.md). No automated flasher or binary is included. Verify exact original binary hash and bootloader compatibility, retain verified external backups and a recovery route before considering any flash.
 
-F03 and F06 remain documented manual changes. Licensing decisions remain pending; see [LICENSING.md](../LICENSING.md).
+## F03 / F06 — filesystem and network helpers
+
+See [filesystem and network workarounds](host/network-filesystem.md) for the Rockchip/root filesystem, TCP ADB, VPN/remote services and stable Ethernet MAC scripts, plus journald. Preview before applying; all new wrappers remain untested on physical hardware.
+
+Licensing decisions remain pending; see [LICENSING.md](../LICENSING.md).
