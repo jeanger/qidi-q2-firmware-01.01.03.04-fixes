@@ -1,0 +1,22 @@
+# Never commit device backups, credentials or firmware images.
+*.bin
+*.img
+*.db
+*.sqlite*
+*.tar
+*.tar.gz
+*.zip
+*.log
+*.pem
+*.key
+*.enc
+*.gcode
+*.3mf
+*.original
+*.bak
+*.patched
+.env
+__pycache__/
+private/
+backups/
+raw/
