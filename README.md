@@ -19,6 +19,10 @@ The accelerometer measurement improved by a factor of 4.11, not a fourfold impro
 
 See [baseline](docs/baseline.md), [validation and recovery](docs/validation.md), [evidence](evidence/README.md), [references](docs/references.md) and [offline patch workflow](patches/README.md).
 
+## Fix scripts
+
+See [fix tools and configuration templates](patches/README.md) for the offline adaptive mesh and SAVE_CONFIG_QD patch generator, unit tests, AI service mitigation and optional host drop-ins. No automatic MCU flashing or all-in-one installer is provided. The new wrappers are not yet printer-tested.
+
 ## Safety and scope
 
 This is research documentation, not an installer or supported QIDI release. Results come from one printer unless otherwise stated. Back up files and relevant flash contents outside the printer. Preserve thermal protections, endstops and all safety limits. Do not modify a printing or heating machine. Do not rely on AI detection for safe operation. Power-loss recovery after the changes remains untested. No proprietary firmware images, full vendor sources or private device backups are distributed.
