@@ -1,0 +1,3 @@
+condition,samples,duration_seconds_rounded,observed_rate_hz,nominal_rate_hz
+original,1984,5.097,389.08,1600
+patched,8349,5.223,1598.35,1600
