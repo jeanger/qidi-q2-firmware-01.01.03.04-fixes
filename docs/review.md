@@ -23,7 +23,7 @@ To reproduce the offline checks:
 bash tools/check_repo.sh
 ```
 
-This checks Bash syntax and runs the Python unit tests, without applying any printer changes. The test suite targets Python 3.9 or newer.
+This checks Bash syntax and runs the Python unit tests, without applying any printer changes. The test suite targets Python 3.9 or newer. All seven shell files in this revision were checked with bash -n using local copies whose Git blob IDs match the published files. The Python source also passed parsing with the Python 3.9 grammar under Python 3.13 (not execution on Python 3.9). Relative Markdown file links across all 20 Markdown files were checked against the Git tree; no missing target files were found. Heading fragments and all external references were not exhaustively checked. These checks do not establish hardware or systemd runtime behavior.
 
 ## Remaining work
 
