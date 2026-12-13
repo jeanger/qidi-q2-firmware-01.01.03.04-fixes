@@ -22,6 +22,18 @@ The measured accelerometer sample rate improved by a factor of 4.11. This is not
 
 The most significant measured correction is the toolhead MCU FIFO fix, not the host tuning. See the [recorded toolhead flash and verification procedure](patches/toolhead/README.md), including exact binary and tool hashes, upstream attribution and recovery limitations. The [original CSV captures and analysis](evidence/accelerometer/README.md) independently reproduce the measured rate improvement.
 
+## AI-assisted maintenance (ChatGPT, Claude and other assistants)
+
+Not comfortable working through the technical documents alone? Use the repository with an AI assistant as an interactive maintenance guide. Start with [AGENTS.md](AGENTS.md), which defines a read-only audit, compatibility gates, separate operator approvals, backup and rollback checks, and stricter MCU safety requirements.
+
+Provide the repository URL and explicitly ask your assistant to read AGENTS.md. If it cannot retrieve the files, attach the repository archive or relevant documents instead. A link alone does not grant access to your printer, and not every chat assistant automatically loads AGENTS.md.
+
+Suggested prompt:
+
+> Read AGENTS.md in this repository and use the referenced documentation to guide me through a read-only audit of my QIDI Q2. Work interactively, one step at a time, in my language. Verify my actual hardware and firmware before proposing fixes. Wait for my command output and explicit approval before each change. Do not assume that the documented test device matches mine.
+
+The assistant should help you understand and verify each step, not run an unattended installer. You remain in control of the printer. AI guidance cannot certify a hardware modification or guarantee recovery.
+
 ## Start here
 
 - [Test baseline](docs/baseline.md) — firmware, hardware and scope.
