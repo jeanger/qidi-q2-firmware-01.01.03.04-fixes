@@ -4,6 +4,10 @@ Target: the observed Q2 package QD_Q2_SOC_01.01.03.04_20261123_Release_NA only. 
 
 Review all files locally before executing them. Keep any checkout used with root privileges root-owned and protected against modification by other users. Do not pipe downloaded scripts into a root shell. The host helpers require an explicit --apply and interactive confirmation, then query Moonraker for Klipper ready, no active/paused print, no reported motion/SD print, and all reported heaters off and at or below 45 C, including the expected extruder, bed and chamber. Missing or unexpected API data causes refusal. This threshold is a conservative maintenance choice, not a manufacturer limit; the query is a snapshot, not an interlock. Prevent new jobs, heating and manual movement throughout maintenance. Do not bypass a failed check.
 
+## F08 / F09 — local Klipper includes
+
+See [selection, validation and rollback](klipper/README.md) for the M204 fix, separate lower acceleration trial and optional host/THR monitoring. The mainboard MCU sensor failed during startup and is excluded.
+
 ## F04 / F05 — offline patch generator
 
 ```sh

@@ -55,6 +55,8 @@ Use minimal, targeted service status, logs, configuration excerpts and local API
 | [F05: SAVE_CONFIG_QD](docs/05-save-config.md) | Experimental status correction. Reproduce the pending-state inconsistency, inspect other pending settings and preserve them. Live functional validation remains incomplete. |
 | [F06: Networking](docs/06-network.md) | Optional; preserve management access and required features. Discuss cloud/USB/Ethernet limitations and use a local recovery route before changes. |
 | [F07: Host tuning](docs/07-host-tuning.md) | Optional resource management. Establish an actual problem and baseline; do not promise throughput, speed or print-quality gains. |
+| [F08: M204](docs/08-m204.md) | Verify the original macro, alias and slicer semantics. Test the fix at the existing limit first. Only try 6000 as a separately approved reduction supported by local calibration. Direct commands can bypass M204. |
+| [F09: Monitoring](docs/09-electronics.md) | Check the host first, then THR separately. Leave mainboard and Box MCU sensors disabled. Review [recovery](patches/klipper/README.md) before restart. Keep the original fan settings pending load measurements. |
 
 Prioritize relevant measured defects, not the number of patches installed. F01 is important but has the highest write risk; a read-only measurement is a reasonable endpoint. A working printer with no reproduced problem need not be modified.
 

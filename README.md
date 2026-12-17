@@ -2,7 +2,7 @@
 
 Independent technical investigation of the QIDI Q2 stock firmware. The project documents observed defects, upstream fixes, local workarounds and measured results without replacing the original printer control stack.
 
-**Tested device:** one QIDI Q2 with QIDI Box, SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`, investigated 11–12 December 2026. Other firmware versions and package variants are outside the current validation scope.
+**Tested device:** one QIDI Q2 with QIDI Box, SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`, investigated 11–12 December 2026 with follow-up tests on 17 December. Other firmware versions and package variants are outside the current validation scope.
 
 **Status: research and experimental fixes, not a production-ready firmware distribution.** The manually performed changes and the newly packaged tools have different validation levels.
 
@@ -15,6 +15,8 @@ Independent technical investigation of the QIDI Q2 stock firmware. The project d
 | [F05: SAVE_CONFIG_QD](docs/05-save-config.md) | Status inconsistency after F04 | Offline tests passed; live post-patch print verification pending |
 | [F06: Networking](docs/06-network.md) | Integration and local hardening | Partial validation; wired Ethernet and USB ADB untested |
 | [F07: Host tuning](docs/07-host-tuning.md) | Optional resource management | Boot and test prints successful; no controlled performance benchmark |
+| [F08: M204](docs/08-m204.md) | Macro defect and optional acceleration trial | Console tests passed at 20000 and 6000 mm/s². Print comparison pending. |
+| [F09: Electronics monitoring](docs/09-electronics.md) | Optional sensors and a startup failure | Host and THR readings verified. Mainboard MCU sensor halted Klipper and was rolled back. |
 
 The measured accelerometer sample rate improved by a factor of 4.11. This is not a quantitative measure of print-quality improvement. The operator reported smoother prints, but no controlled print-quality comparison was performed.
 
@@ -38,6 +40,7 @@ The assistant should help you understand and verify each step, not run an unatte
 
 - [Test baseline](docs/baseline.md) — firmware, hardware and scope.
 - [Fix tools and configuration templates](patches/README.md) — preview-first, separately selected helpers with rollback guidance.
+- [Local Klipper includes](patches/klipper/README.md) — select the M204 fix, electronics sensors or optional lower acceleration separately.
 - [Filesystem and network workarounds](patches/host/network-filesystem.md) — specific installation considerations.
 - [Validation and recovery](docs/validation.md) and [technical review](docs/review.md) — completed checks and remaining work.
 - [Evidence](evidence/README.md) and [references](docs/references.md) — recorded measurements, anonymized excerpts and community attribution.
@@ -52,7 +55,7 @@ The Python checks are fixture-based. They do not operate a physical printer or c
 
 ## Safety and scope
 
-No automatic MCU flashing or all-in-one installer is provided. Review the code locally, verify the installed firmware independently, make off-device backups and ensure a working recovery path. Never make changes while the machine is heating, moving or printing. The preflight check is a status snapshot, not an interlock. Preserve all thermal protections, endstops and motion limits. Never rely on AI detection for safe operation.
+No automatic MCU flashing or all-in-one installer is provided. Review the code locally, verify the installed firmware independently, make off-device backups and ensure a working recovery path. Never make changes while the machine is heating, moving or printing. The preflight check is a status snapshot, not an interlock. Preserve all thermal protections and endstops. Never raise motion limits. The optional F08 reduction requires a separate decision. Never rely on AI detection for safe operation.
 
 Keep the vendor mesh procedure unless the complete print and purge paths are compatible with adaptive meshing. Power-loss recovery after the filesystem changes and a full eMMC restore remain untested. The tools may affect cloud access, support and recording features; do not assume disabling selected services guarantees network isolation.
 

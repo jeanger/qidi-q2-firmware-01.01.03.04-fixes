@@ -43,3 +43,8 @@ raw/
 !evidence/accelerometer/lis2dw-20261211_230013.csv
 !evidence/accelerometer/calibration_data_x_20261211_230157.csv
 !evidence/accelerometer/calibration_data_y_20261211_230157.csv
+
+# Only the three reviewed Klipper snippets. Keep full configs and backups private.
+!/patches/klipper/q2_m204.cfg
+!/patches/klipper/q2_temperatures.cfg
+!/patches/klipper/q2_accel_6000.cfg

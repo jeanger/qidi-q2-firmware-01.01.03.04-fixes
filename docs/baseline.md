@@ -15,4 +15,6 @@
 | BOX485 package | 02.04.01.08 |
 | BUFFER package | 02.05.00.04 |
 
-Except THR, MCU versions are package filenames, not independently verified running versions. Original bootloaders retained; no changes to heater safety thresholds, motion limits or Box firmware.
+During the original audit, only the THR version was verified at runtime. Other MCU versions in the table came from package filenames. The original bootloaders, heater safety thresholds, motion limits and Box firmware were retained at that stage.
+
+On 17 December the same printer reported main MCU `02.01.01.09`, THR `02.02.01.08` and Box MCU `KLP_MCU_MKS_V2_1.1.3` at runtime. The Box MCU string and Box package version describe different items. See the [separate acceleration trial](08-m204.md) and [sensor checks](09-electronics.md).

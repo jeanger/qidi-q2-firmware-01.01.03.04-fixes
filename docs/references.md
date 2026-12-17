@@ -11,6 +11,8 @@
 - Flasher research: https://github.com/thelegendtubaguy/Qidi-Max-4-Optimized/tree/ffb302997910b0a02ac8a18b6e23274109d208f2
 - Alternative architecture: https://github.com/cedbossneo/q2-offload
 - Stock tuning: https://github.com/muchak1994-lpg/qidi-q2-0204-tweaked
+- [pavver’s Q2 configuration](https://github.com/pavver/qidi-q2-klipper-config/blob/62c4b6e57e06067d9a71be9ba27473f2a4adea8b/custom_overrides.cfg) inspired the late include approach, M204 handling, 6000 trial and electronics monitoring. The audit used individual local snippets and retained the vendor board fan settings.
+- [Klipper M204 behaviour](https://www.klipper3d.org/G-Codes.html#g-code-commands), [driver status](https://www.klipper3d.org/Status_Reference.html) and [MCU configuration](https://www.klipper3d.org/MCU_Commands.html#low-level-micro-controller-configuration).
 
 No claim that this project originated the FIFO fix or flasher. External projects retain their licenses. Verify current instructions and hardware compatibility.
 

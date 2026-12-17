@@ -2,3 +2,4 @@ evidence/accelerometer/lis2dw-20261211_221853.csv -text
 evidence/accelerometer/lis2dw-20261211_230013.csv -text
 evidence/accelerometer/calibration_data_x_20261211_230157.csv -text
 evidence/accelerometer/calibration_data_y_20261211_230157.csv -text
+patches/klipper/*.cfg text eol=lf

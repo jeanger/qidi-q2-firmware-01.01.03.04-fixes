@@ -7,8 +7,10 @@
 | Off-device transfer of toolhead snapshot | Not confirmed by retained notes |
 | Sampling before/after | Measured and recomputed from [original captures](../evidence/accelerometer/README.md) |
 | Recalibration | Completed; both post-patch spectra published |
+| [F08 M204](08-m204.md) | Verified at the console with the existing maximum and the separate 6000 mm/s² trial. Matched print comparison and Box regression pending. |
+| [F09 monitoring](09-electronics.md) | Host and THR readings observed. Mainboard sensor startup failure and return to ready after rollback verified. Box MCU untested. |
 | Adaptive 3×3 mesh | Two saved profiles verified |
-| Cold boot / internal Voron Cube | Completed |
+| Cold boot / internal Voron Cube | Completed before F08/F09 |
 | QIDI Box initialization | Observed |
 | AI service disabled | Verified; AI unavailable |
 | Async/noatime after reboot | Verified |
