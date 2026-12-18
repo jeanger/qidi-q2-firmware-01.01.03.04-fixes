@@ -11,6 +11,12 @@ Independent technical investigation of the QIDI Q2 stock firmware. The project d
 
 **Status: research and experimental fixes, not a production-ready firmware distribution.** The manually performed changes and the newly packaged tools have different validation levels.
 
+## QIDI Box in Fluidd (F17)
+
+![QIDI Box card showing four filament slots, RFID, Load/Unload, material editing and successful operation status](patches/fluidd/box-card-0.5.2.webp)
+
+Live view of the experimental F17 v0.5.2 add-on on the tested Q2. [Implementation, full dashboard screenshot and installation notes](patches/fluidd/README.md).
+
 | Finding | Classification | Evidence and limitations |
 |---|---|---|
 | [F01: LIS2DW sampling](docs/01-accelerometer.md) | Firmware defect | 389.08 → 1598.35 Hz; recorded flash read-back verification |
