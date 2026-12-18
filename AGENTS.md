@@ -8,6 +8,12 @@ These instructions are for coding agents and conversational assistants (includin
 
 Validated baseline: one QIDI Q2 with QIDI Box, SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`, running THR 02.02.01.08. Other variants require independent investigation. Even a matching version string is not proof of matching hardware or source/binary identity.
 
+## First contact: choose a goal, not a patch bundle
+
+If the operator names a specific feature or issue (for example F17 or an accelerometer measurement), focus on that finding after the shared baseline checks. Do not prescribe unrelated fixes. If no goal is given, offer a read-only audit first. Ask which commands can be run on the local computer and which on the printer, and tailor instructions to the actual operating system and shell (for example PowerShell for local SCP, Bash for printer SSH). Do not require installing development tools on the printer for offline tests.
+
+If only a GitHub URL is provided, retrieve this file and the linked documents from the same commit, or ask for an archive if they cannot be retrieved. Do not assume a conversational assistant loaded AGENTS.md automatically.
+
 ## Read the evidence first
 
 Read [README.md](README.md), [baseline](docs/baseline.md), [validation](docs/validation.md), [technical review](docs/review.md) and [patch instructions](patches/README.md). Read the relevant finding and actual helper source before proposing any change. Use a single identified repository commit throughout a maintenance session; record its SHA when available. Review current vendor advisories and upstream fixes when accessible.
@@ -81,7 +87,7 @@ Never disable thermal runaway protection, temperature checks, endstops, hardware
 
 ## Phase 4 — controlled changes
 
-Review helper code and its dependencies offline. Use the documented preview or diff mode first; run offline tests with `bash tools/check_repo.sh` in the repository checkout. These tests are not hardware validation. New host wrappers have not been physically tested as packaged.
+Review helper code and its dependencies offline. Use the documented preview or diff mode first; run public offline tests with `bash tools/check_repo.sh` in the local repository checkout (Bash, Python 3.9+, Jinja2 for macro rendering, modern Node.js). Report skipped tests; missing Node or Python is a failure, not a pass. Private-source tests are separate and require matching local originals as documented. These tests are not hardware validation. New host wrappers have not been physically tested as packaged.
 
 Use a protected, root-owned checkout for any reviewed helper executed as root. Never pipe downloaded code into a shell, weaken permission checks, ignore errors, overwrite an existing backup or run a blanket installation. Do not silently rewrite an incompatible source anchor. Verify exact original hashes immediately before copying a reviewed patch into place; preserve file ownership, mode and applicable line endings. Use the documented interactive confirmation and explicit apply flag when the helper requires them.
 
@@ -107,13 +113,13 @@ Record before/after evidence for the selected issue. Verify the affected behavio
 
 If verification fails, stop and explain the actual failure. Use only a verified rollback appropriate to the change, with fresh safety checks and explicit approval. Avoid blind repeated flash attempts, speculative service changes or automatic factory reset. If recovery is uncertain, leave the printer out of service and seek qualified assistance.
 
-At handover summarize the exact revision, verified baseline, changes actually applied, backups and checksums, completed tests, remaining limitations and rollback instructions. Distinguish proposed commands from executed commands. Review future firmware updates for relevant fixes; do not blindly reapply patches after an update.
+At handover summarize the exact revision, verified baseline, changes actually applied, backups and checksums, completed tests, remaining limitations and rollback instructions. Distinguish proposed commands from executed commands. Offer the public Device test report issue template for a sanitized report (including a blocked or unsuccessful attempt), but never require a new hardware test for reporting. Review future firmware updates for relevant fixes; do not blindly reapply patches after an update.
 
 ## Privacy and contributions
 
 Do not request or publish passwords, keys, tokens, cookies, private IPs, MACs, serial numbers, UUIDs, hostnames, proprietary firmware images or private databases/backups. Redact identifying values before sharing output; preserve technically relevant error text and hashes of reviewed public measurement files. Keep private backups private. Do not upload anything to public GitHub without the operator's explicit authorization and content review.
 
-For repository editing, follow [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [LICENSING.md](LICENSING.md). Preserve upstream attribution and documented validation limits. Do not invent tests or measurements, broaden supported firmware claims, publish vendor binaries or imply an open-source license not yet granted. Run relevant offline checks and report what actually ran. Keep safety gates intact.
+For repository editing, follow [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [LICENSING.md](LICENSING.md). Preserve upstream attribution and documented validation limits. Do not invent tests or measurements, broaden supported firmware claims, publish vendor binaries or grant rights to third-party material. The original project material has an MIT license; preserve GPLv3 and other upstream terms where applicable. Run relevant offline checks and report what actually ran. Keep safety gates intact.
 
 ## Suggested first reply
 

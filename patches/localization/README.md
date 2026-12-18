@@ -30,7 +30,7 @@ Known macro hashes:
 
 ## Review and offline test
 
-No full vendor source tree, binaries, private backups, configurations or raw device logs are distributed. Use your own matching private local source copies. The included helpers contain only the targeted old/new strings, hashes and original installer code. See [licensing](../../LICENSING.md); no blanket license is implied.
+No full vendor source tree, binaries, private backups, configurations or raw device logs are distributed. Use your own matching private local source copies. The included helpers contain only the targeted old/new strings, hashes and original installer code. See [licensing](../../LICENSING.md); original project helpers are MIT-licensed to the extent of the project's rights; vendor and upstream material retain their applicable terms.
 
 From a reviewed offline checkout, compare the scripts against the recorded device-tested installer hashes:
 

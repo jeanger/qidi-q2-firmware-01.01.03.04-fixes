@@ -11,6 +11,25 @@ Independent technical investigation of the QIDI Q2 stock firmware. The project d
 
 **Status: research and experimental fixes, not a production-ready firmware distribution.** The manually performed changes and the newly packaged tools have different validation levels.
 
+## Start with your AI assistant
+
+Use ChatGPT, Claude or another capable assistant as an interactive guide. You do not need to understand every patch or install all of them. Copy this prompt into your assistant:
+
+```text
+I own a QIDI Q2.
+Read https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes
+and its AGENTS.md. Guide me interactively in my language.
+Verify my hardware and installed firmware before proposing fixes.
+Start read-only. Work one step at a time, wait for my command
+output, and ask before each modification. Recommend only fixes
+relevant to my goal. If you cannot access a required file, ask me
+to attach it rather than guessing.
+```
+
+For example, add: “I want the QIDI Box card back in Fluidd (F17)” or “I only want to check the accelerometer (F01).” The assistant should follow [AGENTS.md](AGENTS.md) and the linked documentation, using the same repository revision throughout. If your assistant cannot read GitHub directly, download the repository archive and attach the relevant files. It does not get SSH access from a link; you run the commands on the identified computer or explicitly authorize an available tool. AI guidance cannot certify a hardware modification or guarantee recovery.
+
+[Report your own results using the Device test report template](https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes/issues/new/choose) — including blocked installations or offline-only results. English or German is fine.
+
 ## QIDI Box in Fluidd (F17)
 
 ![QIDI Box card showing four filament slots, RFID, Load/Unload, material editing and successful operation status](patches/fluidd/box-card-0.5.2.webp)
@@ -45,18 +64,6 @@ The measured accelerometer sample rate improved by a factor of 4.11. This is not
 
 The most significant measured correction is the toolhead MCU FIFO fix, not the host tuning. See the [recorded toolhead flash and verification procedure](patches/toolhead/README.md), including exact binary and tool hashes, upstream attribution and recovery limitations. The [original CSV captures and analysis](evidence/accelerometer/README.md) independently reproduce the measured rate improvement.
 
-## AI-assisted maintenance (ChatGPT, Claude and other assistants)
-
-Not comfortable working through the technical documents alone? Use the repository with an AI assistant as an interactive maintenance guide. Start with [AGENTS.md](AGENTS.md), which defines a read-only audit, compatibility gates, separate operator approvals, backup and rollback checks, and stricter MCU safety requirements.
-
-Provide the repository URL and explicitly ask your assistant to read AGENTS.md. If it cannot retrieve the files, attach the repository archive or relevant documents instead. A link alone does not grant access to your printer, and not every chat assistant automatically loads AGENTS.md.
-
-Suggested prompt:
-
-> Read AGENTS.md in this repository and use the referenced documentation to guide me through a read-only audit of my QIDI Q2. Work interactively, one step at a time, in my language. Verify my actual hardware and firmware before proposing fixes. Wait for my command output and explicit approval before each change. Do not assume that the documented test device matches mine.
-
-The assistant should help you understand and verify each step, not run an unattended installer. You remain in control of the printer. AI guidance cannot certify a hardware modification or guarantee recovery.
-
 ## Start here
 
 - [Test baseline](docs/baseline.md) — firmware, hardware and scope.
@@ -66,13 +73,13 @@ The assistant should help you understand and verify each step, not run an unatte
 - [Validation and recovery](docs/validation.md) and [technical review](docs/review.md) — completed checks and remaining work.
 - [Evidence](evidence/README.md) and [references](docs/references.md) — recorded measurements, anonymized excerpts and community attribution.
 
-Run offline checks from the repository root:
+Run the public offline checks from a local repository checkout, **not on the printer**. Use Bash, Python 3.9+ (with Jinja2 for macro rendering), and a modern Node.js (tested with Node 24). On Windows, a local WSL or compatible Bash environment with the required tools is suitable:
 
 ```sh
 bash tools/check_repo.sh
 ```
 
-The Python checks are fixture-based. They do not operate a physical printer or certify its safety.
+The command checks shell syntax, runs public Python fixture tests and runs the F17 Node syntax and mocked UI/protocol tests. Read any reported skips (Jinja2 is required for the macro rendering test). The private-source tests for individual fixes require the exact matching local originals and are documented separately. No printer connection or root access is required; passing these checks does not certify hardware safety.
 
 ## Safety and scope
 
@@ -81,3 +88,5 @@ No automatic MCU flashing or all-in-one installer is provided. Review the code l
 Keep the vendor mesh procedure unless the complete print and purge paths are compatible with adaptive meshing. Power-loss recovery after the filesystem changes and a full eMMC restore remain untested. The tools may affect cloud access, support and recording features; do not assume disabling selected services guarantees network isolation.
 
 This project is independent and not affiliated with QIDI. Do not publish proprietary firmware images, complete vendor source trees, credentials or private device backups. Contributions should include exact versions, reproduction steps and sanitized evidence. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [LICENSING.md](LICENSING.md).
+
+Original project material is available under the [MIT License](LICENSE), with existing GPLv3 and third-party terms preserved. See [licensing scope and exceptions](LICENSING.md).

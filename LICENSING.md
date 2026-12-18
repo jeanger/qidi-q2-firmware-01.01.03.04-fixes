@@ -1,3 +1,29 @@
-# Licensing — decision pending
+# Licensing
 
-This public research draft has no blanket license grant for original material yet. The owner should select a license before offering redistribution rights. Klipper-derived patch material must comply with its applicable GPLv3 terms and preserve upstream notices. No full vendor source or proprietary firmware binaries are distributed. External references retain their own licenses.
+The project owner grants the [MIT License](LICENSE) for original project material
+to the extent of the rights held: original standalone helpers (including F17),
+original tests, documentation and original measurement data. Use, modification,
+redistribution and commercial use are welcome; retain the MIT notice.
+
+This is a mixed-material repository. The MIT grant is not a relicensing of
+third-party code, vendor material or GPL-covered changes. In particular:
+
+- Klipper-derived patch material remains subject to [GNU GPLv3](patches/box/COPYING)
+  as applicable. The GPL notices in the F10/F11, F12, F13 and F15 patch documentation
+  remain in force, including the test runners identified there.
+- Existing upstream notices and the licenses of upstream contributions remain in
+  force. Original changes that form part of a GPL-covered derivative must comply
+  with that license when distributed. A minimal diff, source anchor or translation
+  does not grant rights to the surrounding vendor source.
+- Vendor firmware, UI artwork shown in screenshots, material databases, trademarks,
+  and other third-party content are not included in the MIT grant. References to
+  outside projects are not permission to relicense them. Full vendor firmware
+  images and source trees are not distributed here.
+
+If a file contains mixed material, the relevant upstream terms take precedence
+for that material. See the individual patch documentation and retain notices.
+No warranty or certification of safe hardware operation is provided. Respect
+the documented compatibility, backup and recovery constraints.
+
+Contributors should only submit material they have the rights to contribute and
+identify any third-party sources and applicable license terms.
