@@ -1,6 +1,9 @@
 # QIDI Q2 — firmware audit and local fixes
 
-[**Auf Deutsch lesen – QIDI Q2 im Firmware-Check**](Beschreibung.md)
+📖 **Read the full story**
+
+- 🇬🇧 [English – Inside the QIDI Q2 Firmware](Description.md)
+- 🇩🇪 [Deutsch – QIDI Q2 im Firmware-Check](Beschreibung.md)
 
 Independent technical investigation of the QIDI Q2 stock firmware. The project documents observed defects, upstream fixes, local workarounds and measured results without replacing the original printer control stack.
 

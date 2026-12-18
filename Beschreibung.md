@@ -1,5 +1,7 @@
 # QIDI Q2 im Firmware-Check
 
+[Read in English](Description.md)
+
 **Ein Sensor liefert nur ein Viertel der erwarteten Messwerte, die Bilderkennung startet alle 18 Sekunden neu und die Filamentbox lehnt 45 Grad ab. Was steckt dahinter? Ein Blick in den Drucker zeigt, welche Fehler sich beheben lassen und wo man die Werkseinstellungen besser in Ruhe lässt.**
 
 *Stand 18. Dezember 2026 · Rund 10 Minuten Lesezeit*
