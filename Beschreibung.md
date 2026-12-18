@@ -117,6 +117,10 @@ Beim Druckstart setzt QIDI den G-Code-Z-Offset vorübergehend auf null und lädt
 
 Auf dem Testgerät haben wir die Umschaltung und die Wiederherstellung mit dem bereits vorhandenen Offset von null geprüft, ohne den Druckkopf zu bewegen. 14 Offline-Tests decken auch den eigentlichen Fehlerfall ab. Dass bei einem echten Druckabbruch ein gespeicherter Wert ungleich null erhalten bleibt, ist auf Hardware noch nicht bestätigt.
 
+## Wenn das Log auf Chinesisch wechselt
+
+Einige QIDI-Erweiterungen von Klipper und Moonraker geben in der ansonsten englischen Konsole und im Log chinesische Meldungen aus. Die optionale [Lokalisierung L](patches/localization/README.md) ersetzt ausgewählte Ausgabetexte in zwei Stufen. Der Q2 mit F13 und F15 startete danach erfolgreich und gab die neuen englischen Meldungen aus. Kompilierte Module, Protokollwerte und möglicherweise maschinell ausgewertete Meldungen der Druckwiederaufnahme bleiben unverändert. Das ist eine Komfortänderung, keine Verbesserung der Druckqualität. Ein vollständiger Drucktest nach der Lokalisierung steht noch aus.
+
 ## Wie lokal ist der LAN-Modus?
 
 Unmittelbar nach dem Umschalten auf LAN-Betrieb verschwand die beobachtete MQTT-Verbindung zum Hersteller. Wer an dieser Stelle die Untersuchung beendet hätte, wäre mit dem Ergebnis vermutlich zufrieden gewesen. Nach dem Neustart verband sich der Q2 erneut mit `us-mqtt.qidimaker.com` auf Port 8883. Welche Daten dabei übertragen wurden, lässt sich aus dem Verbindungsaufbau allein nicht ableiten.

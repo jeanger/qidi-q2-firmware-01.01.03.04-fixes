@@ -56,6 +56,8 @@ Prepare a separate review copy only after the offline suite passes. Compare the 
 )
 ```
 
+The optional [L02 English localization extension](../localization/README.md) uses exactly the F13-patched probe.py as its baseline. If L02 is installed, roll it back before changing or rolling back F13. Do not apply a motion-related fix merely as a dependency for a cosmetic change.
+
 Follow the [maintenance precautions](../README.md) and [interactive maintenance rules](../../AGENTS.md). If there is no relevant fault on a working printer, retaining the original is reasonable. Confirm the active installation and original hash, ensure exclusive physical control and a recovery route, and verify cold idle state with zero heater targets and no pending settings. Back up the exact module and configuration/calibration data privately on and off the device; verify the backups. Stop Klipper and verify it has exited before replacing the module at the verified active path (recorded device: /home/qidi/klipper/klippy/extras/probe.py). Preserve ownership, permissions and line endings, check syntax using the service interpreter and verify the installed digest before starting Klipper again.
 
 Check readiness and logs. With separate operator approval, physical clearance and supervision, confirm normal homing and probing. Do not continue if motion, temperatures or sensor readings are unexpected. In case of failure, stop safely and restore the verified original module with the service stopped and the machine idle, cold and under exclusive control. Check its digest and metadata, restart and verify readiness. Never bypass sensor or motion protections to get a successful test.

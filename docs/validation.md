@@ -13,6 +13,7 @@
 | [F12 saved variables](../patches/variables/README.md#device-test) | 12 offline tests. One Q2 returned to ready and restored the exact original bytes after a beep setting round trip. Startup timestamp change unexplained. |
 | [F13 probe retries](../patches/probe/README.md#device-test) | Ten offline tests. Normal homing and probing on one Q2; 20 measurements with 0.011250 mm range. No live retry or isolated full-mesh validation. Later Voron cube completed (operator report), with poorer subjective appearance; cause not isolated. |
 | [F15 temporary Z offsets](../patches/z-offset/README.md#device-test) | 14 offline tests. Ready, explicit/temporary zero and state restoration observed on one Q2. Saved zero unchanged. Full print, live nonzero-offset cancellation and actual pause/resume untested. |
+| [L01 / L02 localization](../patches/localization/README.md) | Exact F15/F13 baseline accepted; L02 ten modified files, verified backups and hashes, services active and selected English startup messages observed. Offline rollback on both macro variants; no full post-L02 print, live rollback or proprietary-client regression test. |
 | Adaptive 3×3 mesh | Two saved profiles verified |
 | Cold boot / internal Voron Cube | Completed before F08/F09 |
 | QIDI Box initialization | Observed |

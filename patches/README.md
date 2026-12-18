@@ -55,6 +55,10 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 
 [Review the bounded retry patch, tests and device evidence](probe/README.md). Verify the probe module and sensor path; never induce physical probing failures to validate the correction.
 
+## L — optional English localization
+
+[Core L01 and extension L02](localization/README.md) translate selected QIDI console/log strings, using exact SHA-256 baselines and separate rollback stages. L01 accepts the documented original or F15 macro; L02 requires L01 and the F13-patched probe. The Python helpers are separate from the interactive shell wrappers: they require explicit positional actions and stopped services, not an automatic cold/idle query. Perform the repository's separate preflight and operator approvals, review dry-run output, and verify private off-device backups before use. Startup and selected translated output were verified on one device; full runtime validation remains pending.
+
 ## F15 — temporary Z-offset persistence
 
 [Review both files, offline tests and device evidence](z-offset/README.md). Preserve calibration and saved variables; keep the two changes together. Do not induce failures or change physical offsets to test persistence.

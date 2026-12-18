@@ -123,6 +123,10 @@ At print start, QIDI temporarily sets the G-code Z offset to zero and loads the 
 
 On the test printer, the existing offset was zero. We checked the flag transitions and state restoration without moving the toolhead. Fourteen offline tests also cover the original failure case. Preservation of a nonzero stored offset during an actual print cancellation has not yet been verified on hardware.
 
+## When the log switches to Chinese
+
+Some QIDI additions to Klipper and Moonraker still emit Chinese messages in otherwise English consoles and logs. The optional [L localization patches](patches/localization/README.md) translate selected human-readable messages in two stages. The test Q2 with F13 and F15 restarted successfully and emitted the new English messages. Compiled modules, protocol values and potentially machine-readable recovery messages are left alone. This is a convenience change, not a print-quality fix; full post-patch print testing remains outstanding.
+
 ## How local is LAN mode?
 
 As soon as I switched to LAN mode, the MQTT connection to the manufacturer disappeared. Had I stopped looking there, I’d probably have been satisfied. After a reboot, the Q2 connected to `us-mqtt.qidimaker.com` on port 8883 again. The connection alone doesn’t tell us what data passed over it.

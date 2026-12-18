@@ -35,3 +35,7 @@ This checks Bash syntax and runs the Python unit tests, without applying any pri
 - Select an explicit repository license compatible with applicable upstream licensing before presenting the project as an open-source release.
 
 No change to the printer was made during this repository review. See [validation](validation.md).
+
+## Localization follow-up — 2026-12-18
+
+The [L01/L02 helpers](../patches/localization/README.md) were published with the exact script hashes used on the audited printer. Offline regression against the private source archive passed for the known OEM and F15 macro baselines, with F13 already present in probe.py; both-stage rollback, hash/backup rejection, write-failure recovery and cache handling were checked. No vendor archive is distributed. The existing repository check ran on local copies of the unchanged shell/Python test files: 25 tests collected, 24 passed, one macro rendering test skipped because Jinja2 was unavailable. The new helper and runner also parsed with Python 3.9 grammar under Python 3.12. On-device startup and selected English messages were observed; complete print, live rollback and proprietary client behavior remain unverified.
