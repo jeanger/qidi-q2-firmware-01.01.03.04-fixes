@@ -40,7 +40,7 @@ On one Q2 with QIDI Box, the exact patched module was installed after backup, ha
 | Standard deviation | 0.002498 mm |
 | Klipper state and homing | Ready, XYZ homed |
 
-See the [transcribed measurements](../../evidence/probe/README.md). No rejected set occurred in the observed normal PROBE. The accuracy command uses individual measurements, not the multi-sample retry path. There is no controlled stock comparison. The retry correction itself is verified only offline, not through an induced sensor fault. Full mesh, print, long-term reliability and live rollback remain untested. Do not induce a physical failure or tighten the tolerance just to force a retry.
+See the [transcribed measurements](../../evidence/probe/README.md). No rejected set occurred in the observed normal PROBE. The accuracy command uses individual measurements, not the multi-sample retry path. There is no controlled stock comparison. The retry correction itself is verified only offline, not through an induced sensor fault. A later Voron cube completed according to the operator, but looked worse than the earlier post-toolhead-fix cube. No matching retry messages were found in the retained logs. Several changes intervened, including the 6000 acceleration trial; no cause has been isolated. See [F08 follow-up](../../docs/08-m204.md#follow-up-print-observation). Isolated full-mesh validation, long-term reliability and live rollback remain untested. Do not induce a physical failure or tighten the tolerance just to force a retry.
 
 ## Preparation and recovery
 

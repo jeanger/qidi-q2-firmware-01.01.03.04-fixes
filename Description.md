@@ -10,7 +10,7 @@ For the most revealing test, the print head didn’t have to move a millimetre. 
 
 You could print for months without spotting this. Even the automatic calibration routine can give you an answer. How much confidence should you place in that answer if you don’t know what went into it?
 
-I investigated one Q2 with a QIDI Box, running the [NA release of firmware 01.01.03.04](docs/baseline.md). I made the changes one at a time on the same machine. The thirteen findings range from a firmware bug you can measure to a matter of personal preference about how much space to give log files. You can investigate each one separately.
+I investigated one Q2 with a QIDI Box, running the [NA release of firmware 01.01.03.04](docs/baseline.md). I made the changes one at a time on the same machine. The fourteen findings range from a firmware bug you can measure to a matter of personal preference about how much space to give log files. You can investigate each one separately.
 
 ## The missing samples
 
@@ -45,6 +45,8 @@ A slicer might request gentle acceleration for an outside wall and much brisker 
 The [replacement macro F08](docs/08-m204.md) lives in a separate configuration file. Following [pavver’s approach](docs/references.md), it accepts a lone P or T parameter. That’s a deliberate departure from standard Klipper, which ignores either parameter on its own. Given both, the macro takes the lower value. On my Q2, `M204 P3000 T5000` set acceleration to 3,000 mm/s² as expected.
 
 That left a separate question. How high should the slicer be allowed to go? The new calibration suggested about 6,400 mm/s² for X and 7,600 for Y. I tried a ceiling of 6,000 mm/s² in place of the original 20,000. When I asked for 10,000 through the macro, Klipper reported 6,000. Other commands can set acceleration directly and bypass the macro.
+
+The operator later reported that a Voron cube looked worse than the earlier post-toolhead-fix print. The existing G-code contains 320 requests for 10,000 mm/s², which the new macro caps at 6,000. Whether those requests apply to extrusion or travel is still unknown. Cooling hardware also changed in the meantime. No cause has been established. [Follow-up evidence](docs/08-m204.md#follow-up-print-observation)
 
 The motors stayed still throughout these console tests. To find out what the lower limit costs in print time and whether it produces cleaner corners, I still need to print the same job both ways. You can fix the macro and keep your existing acceleration limit.
 
@@ -113,6 +115,13 @@ It takes a single zero to turn off the beep. To save that zero, Klipper rewrites
 [Fix F12](patches/variables/README.md) builds on an idea from the Q2 Tweaked community project. Klipper writes a temporary file in the same directory, flushes it to storage and replaces the old file in a single operation. It then syncs the directory. If the bytes already match, it skips the replacement. A lock also keeps overlapping updates in the same Klipper instance from overwriting one another.
 
 I used the beep setting to check the result on my Q2. Switching it from zero to one changed just that line. Switching it back restored all 1,873 bytes of the backup. One detail remains unexplained. When the service started earlier, the modification time changed even though the contents matched. I haven’t tested an actual power cut.
+
+
+## When the Z offset gets lost
+
+At print start, QIDI temporarily sets the G-code Z offset to zero and loads the stored value later. A cancellation in between can cause the save macro to persist the temporary zero instead. Based on Q2 Tweaked, [fix F15](patches/z-offset/README.md) marks temporary offsets so the save macro ignores them. An intentionally set zero remains valid. Saving and restoring G-code state also retains that marker.
+
+On the test printer, the existing offset was zero. We checked the flag transitions and state restoration without moving the toolhead. Fourteen offline tests also cover the original failure case. Preservation of a nonzero stored offset during an actual print cancellation has not yet been verified on hardware.
 
 ## How local is LAN mode?
 

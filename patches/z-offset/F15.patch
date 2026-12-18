@@ -1,0 +1,72 @@
+--- a/gcode_move.py
++++ b/gcode_move.py
+@@ -42,6 +42,7 @@
+         self.base_position = [0.0, 0.0, 0.0, 0.0]
+         self.last_position = [0.0, 0.0, 0.0, 0.0]
+         self.homing_position = [0.0, 0.0, 0.0, 0.0]
++        self.q2_z_offset_valid = False  # F15: no explicit Z yet
+         self.speed = 25.
+         self.speed_factor = 1. / 60.
+         self.extrude_factor = 1.
+@@ -103,6 +104,7 @@
+             'absolute_coordinates': self.absolute_coord,
+             'absolute_extrude': self.absolute_extrude,
+             'homing_origin': self.Coord(*self.homing_position),
++            'q2_z_offset_valid': self.q2_z_offset_valid,
+             'position': self.Coord(*self.last_position),
+             'gcode_position': self.Coord(*move_position),
+ 
+@@ -200,6 +202,8 @@
+                 if offset is None:
+                     continue
+                 offset += self.homing_position[pos]
++            if axis == 'Z':
++                self.q2_z_offset_valid = not gcmd.get_int('Q2_TEMPORARY', 0)
+             delta = offset - self.homing_position[pos]
+             move_delta[pos] = delta
+             self.base_position[pos] += delta
+@@ -219,6 +223,7 @@
+             'base_position': list(self.base_position),
+             'last_position': list(self.last_position),
+             'homing_position': list(self.homing_position),
++            'q2_z_offset_valid': self.q2_z_offset_valid,
+             'speed': self.speed, 'speed_factor': self.speed_factor,
+             'extrude_factor': self.extrude_factor,
+         }
+@@ -233,6 +238,7 @@
+         self.absolute_extrude = state['absolute_extrude']
+         self.base_position = list(state['base_position'])
+         self.homing_position = list(state['homing_position'])
++        self.q2_z_offset_valid = state.get('q2_z_offset_valid', False)
+         self.speed = state['speed']
+         self.speed_factor = state['speed_factor']
+         self.extrude_factor = state['extrude_factor']
+--- a/gcode_macro.cfg
++++ b/gcode_macro.cfg
+@@ -60,7 +60,7 @@
+ 
+ [gcode_macro save_zoffset]
+ gcode:
+-    {% if printer.gcode_move.homing_origin.z < 0.5 %}
++    {% if printer.gcode_move.q2_z_offset_valid and printer.gcode_move.homing_origin.z < 0.5 %}
+        SAVE_VARIABLE VARIABLE=z_offset VALUE={printer.gcode_move.homing_origin.z}
+     {% endif %}
+ 
+@@ -271,7 +271,7 @@
+     SET_PRINT_SUB_STATUS SUB_STATUS=tool_head_reset
+     G28   
+     M141 S{chambertemp}    
+-    SET_GCODE_OFFSET Z=0 MOVE=0
++    SET_GCODE_OFFSET Z=0 MOVE=0 Q2_TEMPORARY=1
+     BUFFER_MONITORING ENABLE=0
+     SET_PRINT_SUB_STATUS SUB_STATUS=change_filament
+     SAVE_VARIABLE VARIABLE=load_retry_num VALUE=0
+@@ -525,7 +525,7 @@
+     M84
+ 	
+     DISABLE_ALL_SENSOR
+-    SET_GCODE_OFFSET Z=0 MOVE=0
++    SET_GCODE_OFFSET Z=0 MOVE=0 Q2_TEMPORARY=1
+     BED_MESH_CLEAR
+     G31
+     BEEP I=2 DUR=500

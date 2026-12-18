@@ -54,3 +54,7 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 ## F13 — probe retry handling
 
 [Review the bounded retry patch, tests and device evidence](probe/README.md). Verify the probe module and sensor path; never induce physical probing failures to validate the correction.
+
+## F15 — temporary Z-offset persistence
+
+[Review both files, offline tests and device evidence](z-offset/README.md). Preserve calibration and saved variables; keep the two changes together. Do not induce failures or change physical offsets to test persistence.

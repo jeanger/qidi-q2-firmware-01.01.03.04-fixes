@@ -7,11 +7,12 @@
 | Off-device transfer of toolhead snapshot | Not confirmed by retained notes |
 | Sampling before/after | Measured and recomputed from [original captures](../evidence/accelerometer/README.md) |
 | Recalibration | Completed; both post-patch spectra published |
-| [F08 M204](08-m204.md) | Verified at the console with the existing maximum and the separate 6000 mm/s² trial. Matched print comparison and Box regression pending. |
+| [F08 M204](08-m204.md) | Verified at the console with the existing maximum and the separate 6000 mm/s² trial. Later cube subjectively worse; cause not isolated. Matched print comparison and Box regression pending. |
 | [F09 monitoring](09-electronics.md) | Host and THR readings observed. Mainboard sensor startup failure and return to ready after rollback verified. Box MCU untested. |
 | [F10 / F11](../patches/box/README.md#evidence) | One Box, service restart and Fluidd 40 °C entry verified. Zero reported by operator. 12 offline tests with private originals. No live limit tests. |
 | [F12 saved variables](../patches/variables/README.md#device-test) | 12 offline tests. One Q2 returned to ready and restored the exact original bytes after a beep setting round trip. Startup timestamp change unexplained. |
-| [F13 probe retries](../patches/probe/README.md#device-test) | Ten offline tests. Normal homing and probing on one Q2; 20 measurements with 0.011250 mm range. No live retry, full mesh or print validation after F13. |
+| [F13 probe retries](../patches/probe/README.md#device-test) | Ten offline tests. Normal homing and probing on one Q2; 20 measurements with 0.011250 mm range. No live retry or isolated full-mesh validation. Later Voron cube completed (operator report), with poorer subjective appearance; cause not isolated. |
+| [F15 temporary Z offsets](../patches/z-offset/README.md#device-test) | 14 offline tests. Ready, explicit/temporary zero and state restoration observed on one Q2. Saved zero unchanged. Full print, live nonzero-offset cancellation and actual pause/resume untested. |
 | Adaptive 3×3 mesh | Two saved profiles verified |
 | Cold boot / internal Voron Cube | Completed before F08/F09 |
 | QIDI Box initialization | Observed |

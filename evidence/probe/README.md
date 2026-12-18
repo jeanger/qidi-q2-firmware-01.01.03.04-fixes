@@ -15,4 +15,4 @@ After service restart and normal homing, PROBE at X=135, Y=135 mm returned two s
 | Median | -0.011875 |
 | Standard deviation | 0.002498 |
 
-The range is 11.25 micrometres and the reported standard deviation is about 2.50 micrometres. The values trend downward initially; the cause is unknown. This is a single-point repeatability measurement, not an absolute accuracy test, a comparison with the stock code or proof of the retry correction on hardware. No tolerance violation was deliberately introduced. No full post-F13 bed mesh or print is recorded.
+The range is 11.25 micrometres and the reported standard deviation is about 2.50 micrometres. The values trend downward initially; the cause is unknown. This is a single-point repeatability measurement, not an absolute accuracy test, a comparison with the stock code or proof of the retry correction on hardware. No tolerance violation was deliberately introduced. No isolated full post-F13 mesh validation is recorded. A subsequent cube completed according to the operator, with poorer subjective appearance; see the [F08 follow-up](../../docs/08-m204.md#follow-up-print-observation).

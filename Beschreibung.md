@@ -10,7 +10,7 @@ Für den aufschlussreichsten Test musste der Drucker keinen Millimeter fahren. E
 
 Wer den Q2 einfach drucken lässt, bemerkt davon womöglich nichts. Selbst die automatische Kalibrierung kann ein Ergebnis liefern. Ob die Messdaten, aus denen sie es berechnet, etwas taugen, steht auf einem anderen Blatt.
 
-Untersucht wurde ein einzelner Q2 mit QIDI Box und dem [Firmware-Paket 01.01.03.04 in der NA-Variante](docs/baseline.md). Die Änderungen erfolgten nach und nach am selben Gerät. Die dreizehn Befunde reichen von einem nachmessbaren Programmfehler bis zur Frage, wie viel Platz man Protokolldateien zugestehen möchte. Wer seinen Q2 überprüfen will, kann sich die für ihn interessanten Punkte einzeln vornehmen.
+Untersucht wurde ein einzelner Q2 mit QIDI Box und dem [Firmware-Paket 01.01.03.04 in der NA-Variante](docs/baseline.md). Die Änderungen erfolgten nach und nach am selben Gerät. Die vierzehn Befunde reichen von einem nachmessbaren Programmfehler bis zur Frage, wie viel Platz man Protokolldateien zugestehen möchte. Wer seinen Q2 überprüfen will, kann sich die für ihn interessanten Punkte einzeln vornehmen.
 
 ## Warum der Druckkopf zu selten zu Wort kam
 
@@ -41,6 +41,8 @@ Der Slicer kann dem Drucker für Außenwände eine andere Beschleunigung vorgebe
 Die [Korrektur F08](docs/08-m204.md) steckt in einer separat eingebundenen Datei. Sie übernimmt nach einer [Idee von pavver](docs/references.md) auch einen einzelnen P- oder T-Wert. Das ist eine bewusste Abweichung vom regulären Klipper, das solche Einzelangaben ignoriert. Bei zwei Werten gewinnt der kleinere. Aus `M204 P3000 T5000` wurden am Testgerät wie gewünscht 3000 mm/s².
 
 Davon unabhängig ließ sich ausprobieren, was eine niedrigere Obergrenze bewirkt. Die neue Kalibrierung hatte für X und Y rund 6400 und 7600 mm/s² nahegelegt. Mit versuchsweise eingestellten 6000 mm/s² begrenzte das Makro auch eine Anforderung von 10.000 auf 6000. Direkte Steuerbefehle können das Makro allerdings umgehen.
+
+Ein später gedruckter Voron-Würfel sah nach Einschätzung des Anwenders schlechter aus als der erste nach der Toolhead-Korrektur. Die vorhandene Druckdatei fordert 320-mal 10.000 mm/s² an; das neue Makro begrenzt diese Anforderungen auf 6000. Ob die betroffenen Bewegungen Material extrudieren oder Leerfahrten sind, ist noch offen. Auch die Kühlhardware hat sich zwischenzeitlich geändert. Ein ursächlicher Zusammenhang ist nicht belegt. [Details zur Nachuntersuchung](docs/08-m204.md#follow-up-print-observation)
 
 Die Konsolentests fanden bei stehenden Motoren statt. Wer wissen will, wie viel Druckzeit der niedrigere Wert kostet und ob die Kanten sauberer werden, braucht noch zwei vergleichbare Drucke. Für die Reparatur des Makros kann man die bisherige Beschleunigung beibehalten.
 
@@ -107,6 +109,13 @@ Um den Signalton abzuschalten, genügt eine Null. Klipper schreibt dafür die ge
 Die [Korrektur F12](patches/variables/README.md) greift eine Idee aus dem Community-Projekt Q2 Tweaked auf. Klipper schreibt die Daten zunächst in eine temporäre Datei im selben Verzeichnis. Erst wenn deren Inhalt synchronisiert ist, ersetzt sie die bisherige Datei in einem Schritt. Anschließend synchronisiert Klipper das Verzeichnis. Sind die Daten bytegleich, entfällt der Austausch. Eine Sperre schützt zusätzlich vor überlappenden Änderungen innerhalb derselben Klipper-Instanz.
 
 Am Q2 diente der Signalton als Test. Beim Umschalten von null auf eins änderte sich nur die erwartete Zeile. Nach dem Zurücksetzen stimmten alle 1873 Bytes wieder mit der Sicherung überein. Offen bleibt, warum sich beim Dienststart zuvor der Änderungszeitpunkt trotz gleichen Inhalts verschoben hatte. Wie sich der Drucker bei einem echten Stromausfall verhält, wurde nicht getestet.
+
+
+## Wenn der Z-Offset verloren geht
+
+Beim Druckstart setzt QIDI den G-Code-Z-Offset vorübergehend auf null und lädt erst später den gespeicherten Wert. Bricht man den Druck in diesem Zwischenzustand ab, kann das Speichermakro genau diese Null als dauerhaften Wert übernehmen. Die [Korrektur F15](patches/z-offset/README.md) übernimmt eine Idee aus Q2 Tweaked: Temporäre Einstellungen werden markiert, sodass das Speichermakro sie ignoriert. Eine bewusst eingestellte Null bleibt gültig. Auch beim Sichern und Wiederherstellen des G-Code-Zustands bleibt die Markierung erhalten.
+
+Auf dem Testgerät haben wir die Umschaltung und die Wiederherstellung mit dem bereits vorhandenen Offset von null geprüft, ohne den Druckkopf zu bewegen. 14 Offline-Tests decken auch den eigentlichen Fehlerfall ab. Dass bei einem echten Druckabbruch ein gespeicherter Wert ungleich null erhalten bleibt, ist auf Hardware noch nicht bestätigt.
 
 ## Wie lokal ist der LAN-Modus?
 
