@@ -2,6 +2,12 @@
 
 Target: the audited Q2 SoC package 01.01.03.04 NA with the original Fluidd bundle `index-nyEzQB9T.js`. This is a separate, experimental add-on, not an official Fluidd release. The original bundle and vendor material table are not distributed or replaced.
 
+## Screenshot
+
+![QIDI Q2 Fluidd dashboard with F17 Box card, four slots, external spool and native Load/Unload operation status](dashboard-0.5.2.webp)
+
+*Live screenshot from the tested Q2, 18 December 2026: slot 3 loaded, with the native BOX_WIPE operation still in progress.*
+
 ## Problem and approach
 
 The bundled dashboard no longer exposes the Box material panel, but the live Vuex printer state still exposes `box_extras`, `multi_color_controller` and per-slot stepper data. The legacy numeric `slots` fields do not describe the selected material reliably; `boxes[].filament_info` and `multi_color_controller.extra.filament_info` expose the resolved material ID, name, vendor and colors. Read the latter. The add-on attaches a native dashboard card alongside Thermals using the existing Vue instance and sends explicitly requested commands through Fluidd's existing sender. Since 0.5.2 it reads full status from Moonraker using the existing same-origin HTTP endpoint; no store writes, new WebSocket, backend daemon or Klipper change.
