@@ -2,7 +2,7 @@
 
 Independent technical investigation of the QIDI Q2 stock firmware. The project documents observed defects, upstream fixes, local workarounds and measured results without replacing the original printer control stack.
 
-**Tested device:** one QIDI Q2 with QIDI Box, SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`, investigated 11–12 December 2026 with follow-up tests on 17 December. Other firmware versions and package variants are outside the current validation scope.
+**Tested device:** one QIDI Q2 with QIDI Box, SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`, investigated 11–12 December 2026 with follow-up tests on 17–18 December. Other firmware versions and package variants are outside the current validation scope.
 
 **Status: research and experimental fixes, not a production-ready firmware distribution.** The manually performed changes and the newly packaged tools have different validation levels.
 
@@ -17,6 +17,8 @@ Independent technical investigation of the QIDI Q2 stock firmware. The project d
 | [F07: Host tuning](docs/07-host-tuning.md) | Optional resource management | Boot and test prints successful; no controlled performance benchmark |
 | [F08: M204](docs/08-m204.md) | Macro defect and optional acceleration trial | Console tests passed at 20000 and 6000 mm/s². Print comparison pending. |
 | [F09: Electronics monitoring](docs/09-electronics.md) | Optional sensors and a startup failure | Host and THR readings verified. Mainboard MCU sensor halted Klipper and was rolled back. |
+| [F10: Box settings](patches/box/README.md#f10) | Fluidd input validation | 40 °C accepted on one Box. Operator confirmed zero. Pair with F11. |
+| [F11: Box target limits](patches/box/README.md#f11) | Server-side validation defect | Paired patch installed. Boundary checks tested offline only. |
 
 The measured accelerometer sample rate improved by a factor of 4.11. This is not a quantitative measure of print-quality improvement. The operator reported smoother prints, but no controlled print-quality comparison was performed.
 

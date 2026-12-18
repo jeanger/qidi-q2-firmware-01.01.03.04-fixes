@@ -1,0 +1,84 @@
+--- a/heaters.py
++++ b/heaters.py
+@@ -4,6 +4,7 @@
+ #
+ # This file may be distributed under the terms of the GNU GPLv3 license.
+ import os, logging, threading
++import math
+ 
+ 
+ ######################################################################
+@@ -23,12 +24,29 @@
+         # Setup sensor
+         self.sensor = sensor
+         self.target_min_temp = config.getfloat('target_min_temp', 0.)
+-        self.target_max_temp = config.getfloat('target_max_temp', 999.)
++        prefix = "heater_generic heater_box"
++        is_box = self.name.startswith(prefix) and self.name[len(prefix):].isdigit()
++        if is_box:
++            self.target_max_temp = config.getfloat('target_max_temp')
++        else:
++            self.target_max_temp = config.getfloat('target_max_temp', 999.)
+         self.z_max_limit = config.getfloat('z_max_limit', 999.)
+         self.heat_with_heater_bed = config.getboolean("heat_with_heater_bed", False)
+         self.heat_with_heater_bed_tem_add = config.getfloat('heat_with_heater_bed_tem_add', 0.)
+         self.min_temp = config.getfloat('min_temp', minval=KELVIN_TO_CELSIUS)
+         self.max_temp = config.getfloat('max_temp', above=self.min_temp)
++        # F11: only numbered QIDI Box heaters. Keep physical sensor limits intact.
++        self._box_target_limits = None
++        if is_box:
++            bounds = (self.min_temp, self.max_temp,
++                      self.target_min_temp, self.target_max_temp)
++            if not all(math.isfinite(value) for value in bounds):
++                raise config.error("Non-finite limits for %s" % self.name)
++            lower = max(0., self.min_temp, self.target_min_temp)
++            upper = min(self.max_temp, self.target_max_temp)
++            if upper <= 0. or upper < lower:
++                raise config.error("Invalid target range for %s" % self.name)
++            self._box_target_limits = (lower, upper)
+         self.sensor.setup_minmax(self.min_temp, self.max_temp)
+         self.sensor.setup_callback(self.temperature_callback)
+         self.pwm_delay = self.sensor.get_report_time_delta()
+@@ -128,7 +146,17 @@
+         return self.max_power
+     def get_smooth_time(self):
+         return self.smooth_time
++    def _valid_box_target(self, value):
++        if self._box_target_limits is None or value == 0.:
++            return True
++        lower, upper = self._box_target_limits
++        return math.isfinite(value) and lower <= value <= upper
+     def set_temp(self, degrees):
++        if not self._valid_box_target(degrees):
++            lower, upper = self._box_target_limits
++            raise self.printer.command_error(
++                "Invalid target for %s: expected 0 or %.2f to %.2f C"
++                % (self.name, lower, upper))
+         if degrees and (degrees < self.min_temp or degrees > self.max_temp):
+             raise self.printer.command_error(
+                 "Requested temperature (%.1f) out of range (%.1f:%.1f)"
+@@ -152,6 +180,12 @@
+             self.target_temp = 0.
+         return old_control
+     def alter_target(self, target_temp):
++        # Internal callers may already hold the heater lock. Do not re-enter it.
++        if not self._valid_box_target(target_temp):
++            self.target_temp = 0.
++            logging.warning("Invalid internal target for %s, target set to 0",
++                            self.name)
++            return
+         if target_temp:
+             target_temp = max(self.min_temp, min(self.max_temp, target_temp))
+         self.target_temp = target_temp
+--- a/box_config.py
++++ b/box_config.py
+@@ -130,7 +130,8 @@
+             for key in indexed_keys:
+                 cfg_key = key + suffix
+                 fileconfig.set(section_name, key, config.get(cfg_key))
+-        access_tracking = {}
++        # F10: use the parent registry for the dynamic heater wrapper (QIDI #23).
++        access_tracking = config.access_tracking if module == "heater_generic" else {}
+         fake_cfg = configfile.ConfigWrapper(
+             self.printer, fileconfig, access_tracking, section_name
+         )

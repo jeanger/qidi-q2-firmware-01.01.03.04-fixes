@@ -1,0 +1,10 @@
+{
+  "original": {
+    "heaters.py": "aeb8130c23437d680a8a02e3d3f579babbbf25294b1a64d12660086141dd8d00",
+    "box_config.py": "261f1e69f54a42715de76c2e841c88db6c4da30ee509d06be2101d99cbd03da9"
+  },
+  "patched": {
+    "heaters.py": "3c3f642b225c00b61b117d3ea7aa74d78324046f9f436d0362d4a594a1acac40",
+    "box_config.py": "3cd4b93968d4c84ed7ef1f3a7b081000c28fd079c365d83ec3d6c4107a41e994"
+  }
+}

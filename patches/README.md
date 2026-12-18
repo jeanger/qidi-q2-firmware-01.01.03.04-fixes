@@ -42,3 +42,7 @@ Start with the [recorded toolhead flash procedure](toolhead/README.md), the prin
 See [filesystem and network workarounds](host/network-filesystem.md) for the Rockchip/root filesystem, TCP ADB, VPN/remote services and stable Ethernet MAC scripts, plus journald. Preview before applying; all new wrappers, including the exact preflight API queries, remain untested on physical hardware. See [technical review](../docs/review.md) for what the offline checks cover.
 
 Licensing decisions remain pending; see [LICENSING.md](../LICENSING.md).
+
+## F10 / F11 — QIDI Box
+
+Review the [paired patch, offline checks and recovery steps](box/README.md). Keep target boundary tests offline.
