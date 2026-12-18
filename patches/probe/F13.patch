@@ -1,0 +1,25 @@
+--- a/probe.py
++++ b/probe.py
+@@ -396,16 +396,18 @@
+                     raise gcmd.error("Probe samples exceed samples_tolerance")
+                 gcmd.respond_info("Probe samples exceed tolerance. Retrying...")
+                 retries += 1
+-                # 超过两次直接清零
+-                if(retries == 1):
+-                    self.mcu_probe.home_zero()
+-                    retries = 0 
+                 positions = []
+             # Retract
+             if len(positions) < sample_count:
+                 toolhead.manual_move(
+                     probexy + [pos[2] + params['sample_retract_dist']],
+                     params['lift_speed'])
++                # F13: only re-zero after retracting a rejected sample set.
++                if not positions:
++                    toolhead.wait_moves()
++                    toolhead.dwell(0.05)
++                    self.mcu_probe.home_zero()
++                    toolhead.dwell(0.05)
+         # Calculate result
+         epos = calc_probe_z_average(positions, params['samples_result'])
+         self.results.append(epos)

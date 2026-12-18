@@ -10,7 +10,7 @@ For the most revealing test, the print head didn’t have to move a millimetre. 
 
 You could print for months without spotting this. Even the automatic calibration routine can give you an answer. How much confidence should you place in that answer if you don’t know what went into it?
 
-I investigated one Q2 with a QIDI Box, running the [NA release of firmware 01.01.03.04](docs/baseline.md). I made the changes one at a time on the same machine. The twelve findings range from a firmware bug you can measure to a matter of personal preference about how much space to give log files. You can investigate each one separately.
+I investigated one Q2 with a QIDI Box, running the [NA release of firmware 01.01.03.04](docs/baseline.md). I made the changes one at a time on the same machine. The thirteen findings range from a firmware bug you can measure to a matter of personal preference about how much space to give log files. You can investigate each one separately.
 
 ## The missing samples
 
@@ -61,6 +61,12 @@ After one of those prints, Fluidd prompted me to save the configuration and rest
 An experimental patch clears just the relevant mesh entry after a successful save. Other unsaved changes remain visible. It passed the offline tests. I still need to check the result after another print and establish whether the original QIDI probing sequence triggers the same misleading prompt.
 
 [Adaptive probing F04](docs/04-adaptive-mesh.md) · [Pending configuration changes F05](docs/05-save-config.md)
+
+### When the printer has to repeat a measurement
+
+There is another bug in the Python probing routine. When samples exceed the configured tolerance, the stock code resets the retry counter on the first retry. Persistently rejected sample sets can therefore exceed the configured retry limit. It also re-zeros the sensor before retracting. Inspired by Q2 Tweaked, [fix F13](patches/probe/README.md) keeps the counter and moves the zero call after the retract. The measurement parameters remain unchanged.
+
+The Q2 homed and probed normally after the change. Twenty measurements at the same spot had a range of 11.25 µm and a standard deviation of about 2.5 µm. That is a useful indication of repeatability in this particular test, not of absolute accuracy or an improvement caused by the patch. Ten offline tests cover the logic, including the corrected retry path. No physical probe fault was deliberately induced. A full mesh after the change remains untested. [Measurements and limitations](evidence/probe/README.md)
 
 ## The Box says no and yes at the same time
 

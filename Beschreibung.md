@@ -10,7 +10,7 @@ Für den aufschlussreichsten Test musste der Drucker keinen Millimeter fahren. E
 
 Wer den Q2 einfach drucken lässt, bemerkt davon womöglich nichts. Selbst die automatische Kalibrierung kann ein Ergebnis liefern. Ob die Messdaten, aus denen sie es berechnet, etwas taugen, steht auf einem anderen Blatt.
 
-Untersucht wurde ein einzelner Q2 mit QIDI Box und dem [Firmware-Paket 01.01.03.04 in der NA-Variante](docs/baseline.md). Die Änderungen erfolgten nach und nach am selben Gerät. Die zwölf Befunde reichen von einem nachmessbaren Programmfehler bis zur Frage, wie viel Platz man Protokolldateien zugestehen möchte. Wer seinen Q2 überprüfen will, kann sich die für ihn interessanten Punkte einzeln vornehmen.
+Untersucht wurde ein einzelner Q2 mit QIDI Box und dem [Firmware-Paket 01.01.03.04 in der NA-Variante](docs/baseline.md). Die Änderungen erfolgten nach und nach am selben Gerät. Die dreizehn Befunde reichen von einem nachmessbaren Programmfehler bis zur Frage, wie viel Platz man Protokolldateien zugestehen möchte. Wer seinen Q2 überprüfen will, kann sich die für ihn interessanten Punkte einzeln vornehmen.
 
 ## Warum der Druckkopf zu selten zu Wort kam
 
@@ -55,6 +55,12 @@ Der Haken liegt am vorderen Bettrand. Dort zieht die Düse je nach Startablauf e
 Nach einem der Versuche forderte Fluidd zum Speichern und Neustarten auf. Ein Vergleich mit der Konfigurationsdatei zeigte, dass sämtliche Höhenwerte bereits auf dem Datenträger standen. QIDIs Speicherfunktion schreibt die Datei ohne Neustart und ließ dabei die interne Liste ausstehender Änderungen unverändert. Der experimentelle Patch entfernt nach erfolgreichem Speichern gezielt den betreffenden Eintrag. Andere ungespeicherte Änderungen bleiben sichtbar. Die Offline-Tests gelangen, der Nachweis beim nächsten Druck steht aus. Ob der unveränderte Werksablauf denselben Anzeigefehler auslöst, ist offen.
 
 [Adaptives Messfeld F04](docs/04-adaptive-mesh.md) · [Speicherstatus F05](docs/05-save-config.md)
+
+### Wenn die Messung wiederholt werden muss
+
+Auch bei der einzelnen Höhenmessung steckt ein Fehler im Python-Code. Überschreiten die Messwerte die erlaubte Streuung, setzt die Originalroutine den Wiederholungszähler bereits beim ersten Wiederholungsversuch wieder auf null. Die eingestellte Obergrenze greift dadurch bei fortlaufend verworfenen Messungen nicht. Außerdem nullt sie den Sensor noch vor dem Abheben. Die [Korrektur F13](patches/probe/README.md), angeregt durch das Projekt Q2 Tweaked, lässt den Zähler weiterlaufen und verschiebt das Nullsetzen hinter den Rückzug. Die Messparameter bleiben unverändert.
+
+Der Q2 hat danach normal referenziert und gemessen. 20 Messungen an derselben Stelle ergaben eine Spannweite von 11,25 µm bei einer Standardabweichung von rund 2,5 µm. Das spricht für eine gute Wiederholbarkeit in genau diesem Versuch, sagt aber nichts über die absolute Genauigkeit oder einen Gewinn durch die Korrektur aus. Der tatsächlich geänderte Wiederholungsfall wurde in zehn Offline-Tests geprüft, nicht durch einen absichtlich provozierten Messfehler am Drucker. Ein vollständiges Messfeld nach der Änderung steht noch aus. [Messwerte und Einschränkungen](evidence/probe/README.md)
 
 ## Die Box sagt gleichzeitig Nein und Ja
 

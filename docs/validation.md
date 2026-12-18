@@ -11,6 +11,7 @@
 | [F09 monitoring](09-electronics.md) | Host and THR readings observed. Mainboard sensor startup failure and return to ready after rollback verified. Box MCU untested. |
 | [F10 / F11](../patches/box/README.md#evidence) | One Box, service restart and Fluidd 40 °C entry verified. Zero reported by operator. 12 offline tests with private originals. No live limit tests. |
 | [F12 saved variables](../patches/variables/README.md#device-test) | 12 offline tests. One Q2 returned to ready and restored the exact original bytes after a beep setting round trip. Startup timestamp change unexplained. |
+| [F13 probe retries](../patches/probe/README.md#device-test) | Ten offline tests. Normal homing and probing on one Q2; 20 measurements with 0.011250 mm range. No live retry, full mesh or print validation after F13. |
 | Adaptive 3×3 mesh | Two saved profiles verified |
 | Cold boot / internal Voron Cube | Completed before F08/F09 |
 | QIDI Box initialization | Observed |

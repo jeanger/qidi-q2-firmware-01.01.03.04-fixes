@@ -50,3 +50,7 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 ## F12 — saved variables
 
 [Review the patch, run the offline suite and check recovery requirements](variables/README.md). Use a private copy of the exact original Python module.
+
+## F13 — probe retry handling
+
+[Review the bounded retry patch, tests and device evidence](probe/README.md). Verify the probe module and sensor path; never induce physical probing failures to validate the correction.
