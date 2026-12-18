@@ -96,7 +96,9 @@ Although the bundled Fluidd no longer exposes the filament page, Moonraker still
 
 Version 0.2 restored the display, 0.3 added manual RFID reading, and 0.4 added material and color editing from the four local nozzle-specific catalogs. Changing manufacturer clears the material selection. Writing requires an explicit Save; no automatic retry occurs. The UI checks idle state and confirms changes against the printer's reported data.
 
-The card, RFID operation and material editor have been tried on one Q2. A completed RFID operation is not proof of a successful tag read. External spool writes, persistence after material changes and touchscreen synchronization remain unverified. Load/unload is intentionally absent. [F17 preview, source and installation details](patches/fluidd/README.md).
+Version 0.5 added Load and Unload, invoking only the original QIDI commands. Heating, cutting, transport and wiping remain under firmware control. The first test exposed another problem: after a successful firmware flow, the UI stayed locked because Fluidd received only selected fields of the nested task object. Version 0.5.2 retrieves the full status through the local Moonraker interface and releases the lock only after confirmed completion. The operator reported that a repeat load/unload cycle worked without reloading the page.
+
+The card, RFID operation and material editor have been tried on one Q2. A completed RFID operation is not proof of a successful tag read. External spool writes, persistence after material changes and touchscreen synchronization remain unverified. Eject, failure cases and multi-Box motion have not been validated. [F17 preview, source and installation details](patches/fluidd/README.md).
 
 ## Which chip are we measuring?
 

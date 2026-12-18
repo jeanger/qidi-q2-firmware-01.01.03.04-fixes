@@ -1,17 +1,17 @@
 const fs=require('fs'), vm=require('vm'), assert=require('assert');
 // Synthetic protocol fixture. No private device snapshot or vendor catalog required.
 const info=(index,id,vendor,name,color='#060606')=>({
- index,filament_id:id,vendor_str:vendor,filament_str:name,color_rgb_str:[color],info_from_rfid:0,read_rfid_state:0
+ index,min_temp:190,max_temp:240,filament_id:id,vendor_str:vendor,filament_str:name,color_rgb_str:[color],info_from_rfid:0,read_rfid_state:0
 });
 const snapshot={
- box_extras:{loaded_slot:'slot16',is_tool_change:0,boxes:[{
+ box_extras:{loaded_slot:'slot16',last_load_slot:'slot16',is_tool_change:0,boxes:[{
   is_online:1,aht20_temp:37,box_target_temp:37,aht20_humidity:24,
   box_inserted_0:1,box_inserted_1:1,box_inserted_2:1,box_inserted_3:1,
   filament_info:[info(0,'QFB53','QIDI','Odorless ABS'),info(1,'QFA90','Generic','PLA'),
    info(2,'QFA91','Generic','PLA+'),info(3,'QFA91','Generic','PLA+')]
  }]},
- multi_color_controller:{operation:{box_button_state:0,operate_state:0},
-  task:{flow_id:null,current_queue:[],is_paused:false},extra:{filament_info:info(undefined,'QFA00','QIDI','PLA Basic')}}
+ multi_color_controller:{operation:{box_button_state:0,operate_state:0,active_slot:"slot16"},
+  task:{flow_id:null,current_queue:[],current_step:"",is_paused:false},extra:{filament_info:info(undefined,'QFA00','QIDI','PLA Basic')}}
 };
 const syntheticCatalog={
  'QIDI PLA Basic':{filament_vendor:'QIDI',filament_id:'QFA00'},
@@ -31,6 +31,7 @@ let instance;
 function NativeCard(){}
 const thermal={$props:{layoutPath:'dashboard.temperature-card'},$el:{closest:()=>group},constructor:NativeCard};
 snapshot.configfile={settings:{extruder:{nozzle_diameter:0.4}}};
+snapshot.extruder={target:0};snapshot['filament_switch_sensor filament_switch_sensor']={enabled:true,filament_detected:false};
 snapshot.webhooks={state:'ready'};
 snapshot.print_stats={state:'standby'};
 snapshot.idle_timeout={state:'Ready'};
@@ -46,14 +47,28 @@ class FakeVue {
 }
 const sent=[];thermal.$store=store;thermal.sendGcode=cmd=>sent.push(cmd);
 let update,unwatched=false,obs,disconnected=false;
-const root={$children:[thermal],$store:store,$options:{_base:FakeVue},$watch(read,render){update=()=>render(read());update();return()=>{unwatched=true}}};
-const window={};
+const root={$children:[thermal],$store:store,$options:{_base:FakeVue},$watch(read,render){update=()=>render(read(root));update();return()=>{unwatched=true}}};
+let confirmResult=true, confirmHook; const window={confirm:()=>{confirmHook?.();return confirmResult}};
 const doc={documentElement:new El(),getElementById:()=>({__vue__:root})};
 const pending=[];const flush=()=>{let n=0;while(pending.length){assert(++n<20);pending.shift()()}};
 let catalogRequests=[];
-const ctx={fetch:async(url)=>{catalogRequests.push(url);return {ok:true,json:async()=>syntheticCatalog}},window,document:doc,requestAnimationFrame:f=>pending.push(f),setTimeout:()=>1,clearTimeout:()=>{},MutationObserver:class{constructor(f){obs=f}observe(){}disconnect(){disconnected=true}}};
+let timerCallback, tick, failStatus=false, partialStatus=false, statusCalls=0;
+const ctx={AbortSignal,setInterval:f=>{tick=f;return 1},clearInterval:()=>{},
+ fetch:async(url)=>{
+  if(url.startsWith('/printer/objects/query?')){
+   statusCalls++;
+   if(failStatus) throw Error('HTTP unavailable');
+   const data=JSON.parse(JSON.stringify(snapshot));
+   if(partialStatus) delete data.multi_color_controller.task.flow_id;
+   return {ok:true,json:async()=>({result:{status:data}})};
+  }
+  catalogRequests.push(url);return {ok:true,json:async()=>syntheticCatalog}
+ },window,document:doc,requestAnimationFrame:f=>pending.push(f),setTimeout:f=>{timerCallback=f;return 1},clearTimeout:()=>{},MutationObserver:class{constructor(f){obs=f}observe(){}disconnect(){disconnected=true}}};
 vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'q2-box.js'),'utf8'),ctx);
-flush();assert.equal(col.children.length,2);
+(async()=>{
+const wait=()=>new Promise(r=>setImmediate(r));
+const poll=async()=>{await tick();await wait();};
+flush();await wait();assert.equal(col.children.length,2);
 assert.equal(instance.vnode().tag,NativeCard);
 assert.equal(instance.vnode().props.props.icon,'$filament');
 const text=()=>JSON.stringify(instance.vnode());
@@ -68,24 +83,23 @@ function getRFID(v){
 }
 assert.equal(getRFID(instance.vnode()).length,4);
 let r=getRFID(instance.vnode())[0];assert.equal(r.props.attrs.disabled,false);
-r.props.on.click();assert.deepEqual(sent,['READ_RFID SLOT=0']);
-r.props.on.click();assert.equal(sent.length,1);
-snapshot.box_extras.boxes[0].filament_info[0].read_rfid_state=1;snapshot['box_stepper slot0'].rfid_state=1;update();flush();
+await r.props.on.click();assert.deepEqual(sent,['READ_RFID SLOT=0']);
+await r.props.on.click();assert.equal(sent.length,1);
+snapshot.box_extras.boxes[0].filament_info[0].read_rfid_state=1;snapshot['box_stepper slot0'].rfid_state=1;update();flush();await poll();
 assert(getRFID(instance.vnode()).every(x=>x.props.attrs.disabled));
-snapshot.box_extras.boxes[0].filament_info[0].read_rfid_state=0;snapshot['box_stepper slot0'].rfid_state=0;update();flush();
+snapshot.box_extras.boxes[0].filament_info[0].read_rfid_state=0;snapshot['box_stepper slot0'].rfid_state=0;update();flush();await poll();
 assert.match(text(),/reading ended/);
-snapshot.print_stats.state='printing';update();flush();
+snapshot.print_stats.state='printing';update();flush();await poll();
 assert(getRFID(instance.vnode()).every(x=>x.props.attrs.disabled));
-r.props.on.click();assert.equal(sent.length,1);
-snapshot.print_stats.state='standby';update();flush();
-snapshot.multi_color_controller.operation.operate_state=1;update();flush();
+await r.props.on.click();assert.equal(sent.length,1);
+snapshot.print_stats.state='standby';update();flush();await poll();
+snapshot.multi_color_controller.operation.operate_state=1;update();flush();await poll();
 assert(getRFID(instance.vnode()).every(x=>x.props.attrs.disabled));
-snapshot.multi_color_controller.operation.operate_state=0;update();flush();
-snapshot.box_extras.boxes[0].box_inserted_0=0;snapshot['box_stepper slot0'].runout_button=1;update();flush();
+snapshot.multi_color_controller.operation.operate_state=0;update();flush();await poll();
+snapshot.box_extras.boxes[0].box_inserted_0=0;snapshot['box_stepper slot0'].runout_button=1;update();flush();await poll();
 assert(getRFID(instance.vnode())[0].props.attrs.disabled);
 assert.match(text(),/Input clear/);
-r.props.on.click();assert.equal(sent.length,1);
-(async()=>{
+await r.props.on.click();assert.equal(sent.length,1);
 function find(v,pred){
  if(!v||typeof v!=='object')return [];
  if(Array.isArray(v))return v.flatMap(x=>find(x,pred));
@@ -94,49 +108,98 @@ function find(v,pred){
 const edit=n=>find(instance.vnode(),v=>v.tag==='button'&&v.props?.attrs?.title==='Edit '+n)[0];
 const save=()=>find(instance.vnode(),v=>v.tag==='button'&&v.children==='Save')[0];
 const change=(label,value)=>find(instance.vnode(),v=>v.tag==='select'&&v.props.attrs['aria-label']===label)[0].props.on.change({target:{value}});
-const wait=()=>new Promise(r=>setImmediate(r));
 assert(edit('Slot 1').props.attrs.disabled);
 assert(!edit('Slot 4').props.attrs.disabled);
-edit('Slot 4').props.on.click();await wait();
+await edit('Slot 4').props.on.click();await wait();
 assert.equal(instance.edit.id,'QFA91');assert.equal(instance.edit.entries.length,4);
 assert.equal(catalogRequests[0],'/assets/q2-filaments/filament-0.4.json');
 change('Manufacturer','QIDI');assert.equal(instance.edit.id,'');assert(save().props.attrs.disabled);
 assert.equal(sent.length,1);
 change('Manufacturer','Generic');change('Material','QFA91');
-instance.edit.color='#0000ff';save().props.on.click();
+instance.edit.color='#0000ff';await save().props.on.click();
 assert.equal(sent[1],"UPDATE_FILAMENT_INFORMATION SLOT=3 COLOR='0000FF' VENDOR='Generic' FILAMENT='PLA+'");
 assert(getRFID(instance.vnode()).every(x=>x.props.attrs.disabled));
-snapshot.box_extras.boxes[0].filament_info[3].color_rgb_str=['#0000FF'];update();flush();
+snapshot.box_extras.boxes[0].filament_info[3].color_rgb_str=['#0000FF'];update();flush();await poll();
 assert.match(text(),/confirmed by printer/);
-edit('Slot 4').props.on.click();await wait();
-snapshot.box_extras.boxes[0].filament_info[3].color_rgb_str=['#060606'];update();flush();
-save().props.on.click();assert.equal(sent.length,2);assert.match(text(),/state changed/);
+await edit('Slot 4').props.on.click();await wait();
+snapshot.box_extras.boxes[0].filament_info[3].color_rgb_str=['#060606'];update();flush();await poll();
+await save().props.on.click();assert.equal(sent.length,2);assert.match(text(),/state changed/);
 for(const [diameter,count] of [[0.2,4],[0.6,4],[0.8,4]]){
- snapshot.configfile.settings.extruder.nozzle_diameter=diameter;update();flush();
- edit('External spool').props.on.click();await wait();assert.equal(instance.edit.entries.length,count);assert.equal(catalogRequests.at(-1),"/assets/q2-filaments/filament-"+diameter.toFixed(1)+".json");
+ snapshot.configfile.settings.extruder.nozzle_diameter=diameter;update();flush();await poll();
+ await edit('External spool').props.on.click();await wait();assert.equal(instance.edit.entries.length,count);assert.equal(catalogRequests.at(-1),"/assets/q2-filaments/filament-"+diameter.toFixed(1)+".json");
  assert.equal(instance.edit.id,'QFA00');
  find(instance.vnode(),v=>v.tag==='button'&&v.children==='Cancel')[0].props.on.click();
 }
-snapshot.configfile.settings.extruder.nozzle_diameter=0.4;update();flush();
-edit('External spool').props.on.click();await wait();
+snapshot.configfile.settings.extruder.nozzle_diameter=0.4;update();flush();await poll();
+await edit('External spool').props.on.click();await wait();
 change('Manufacturer','Generic');change('Material','QFA90');
-snapshot.print_stats.state='printing';update();flush();assert(save().props.attrs.disabled);
-save().props.on.click();assert.equal(sent.length,2);
-snapshot.print_stats.state='standby';update();flush();
-edit('External spool').props.on.click();await wait();
-change('Manufacturer','Generic');change('Material','QFA90');save().props.on.click();
+snapshot.print_stats.state='printing';update();flush();await poll();assert(save().props.attrs.disabled);
+await save().props.on.click();assert.equal(sent.length,2);
+snapshot.print_stats.state='standby';update();flush();await poll();
+await edit('External spool').props.on.click();await wait();
+change('Manufacturer','Generic');change('Material','QFA90');await save().props.on.click();
 assert.match(sent[2],/^UPDATE_FILAMENT_INFORMATION SLOT=16 /);
+// Complete synthetic external metadata action; exercise native Box motion with observed flow sequences.
+snapshot.multi_color_controller.extra.filament_info=info(undefined,'QFA90','Generic','PLA');
+update();flush();await poll();
+const operation=snapshot.multi_color_controller.operation, task=snapshot.multi_color_controller.task, b=snapshot.box_extras;
+const input=snapshot['filament_switch_sensor filament_switch_sensor'];
+const motion=(title)=>find(instance.vnode(),v=>v.tag==='button'&&v.props?.attrs?.title===title)[0];
+assert(!motion('Load Slot 4').props.attrs.disabled);
+confirmResult=false;await motion('Load Slot 4').props.on.click();assert.equal(sent.length,3);
+confirmResult=true;input.filament_detected=true;update();flush();await poll();
+assert(motion('Load Slot 4').props.attrs.disabled);await motion('Load Slot 4').props.on.click();assert.equal(sent.length,3);
+input.filament_detected=false;input.enabled=false;update();flush();await poll();assert(!motion('Load Slot 4').props.attrs.disabled);
+input.filament_detected=true;update();flush();await poll();assert(motion('Load Slot 4').props.attrs.disabled);
+input.filament_detected=false;update();flush();await poll();
+input.enabled=true;delete snapshot['filament_switch_sensor filament_switch_sensor'];update();flush();await poll();assert(motion('Load Slot 4').props.attrs.disabled);
+snapshot['filament_switch_sensor filament_switch_sensor']=input;update();flush();await poll();
+confirmHook=()=>{snapshot.print_stats.state='printing'};
+await motion('Load Slot 4').props.on.click();assert.equal(sent.length,3);confirmHook=null;
+snapshot.print_stats.state='standby';update();flush();await poll();
+await motion('Load Slot 4').props.on.click();assert.equal(sent[3],'LOAD_FILAMENT_CONTROL SLOT=3');
+await motion('Load Slot 4').props.on.click();assert.equal(sent.length,4);
+Object.assign(operation,{box_button_state:1,operate_state:1,active_slot:'slot3'});
+Object.assign(task,{flow_id:1,current_queue:['BOX_HEAT','BOX_LOAD','BOX_WIPE'],current_step:'BOX_HEAT'});
+update();flush();await poll();assert.match(text(),/BOX_HEAT/);assert(getRFID(instance.vnode()).every(x=>x.props.attrs.disabled));
+snapshot.extruder.target=280;task.current_step='BOX_LOAD';b.loaded_slot=b.last_load_slot='slot3';update();flush();await poll();
+assert(motion('Unload Slot 4').props.attrs.disabled);assert.equal(instance.pendingSlot,3);
+task.current_step='BOX_WIPE';snapshot.extruder.target=0;update();flush();await poll();assert.equal(instance.pendingSlot,3);
+Object.assign(operation,{box_button_state:0,operate_state:0,active_slot:'slot16'});
+Object.assign(task,{flow_id:null,current_queue:[],current_step:''});
+input.filament_detected=true;
+// Replay the real browser's partial nested task object while the API remains complete.
+store.state.printer.printer={...snapshot,multi_color_controller:{...snapshot.multi_color_controller,task:{current_queue:[],current_step:''}}};
+update();flush();await poll();assert.equal(instance.pendingSlot,null);assert.match(text(),/completed according/);
+assert(!motion('Unload Slot 4').props.attrs.disabled);assert(motion('Load Slot 2').props.attrs.disabled);
+// Full-status query failure must block all writes even if the cached UI was ready.
+failStatus=true;await motion('Unload Slot 4').props.on.click();assert.equal(sent.length,4);assert(motion('Unload Slot 4').props.attrs.disabled);
+failStatus=false;partialStatus=true;await poll();assert(motion('Unload Slot 4').props.attrs.disabled);
+partialStatus=false;await poll();assert(!motion('Unload Slot 4').props.attrs.disabled);
+store.state.printer.printer=snapshot;
+await motion('Unload Slot 4').props.on.click();assert.equal(sent[4],'UNLOAD_FILAMENT_CONTROL SLOT=3');
+Object.assign(operation,{box_button_state:1,operate_state:1,active_slot:'slot3'});
+Object.assign(task,{flow_id:3,current_queue:['BOX_HEAT','BOX_CUT','BOX_UNLOAD'],current_step:'BOX_HEAT'});
+snapshot.extruder.target=280;update();flush();await poll();task.current_step='BOX_UNLOAD';b.loaded_slot=b.last_load_slot='slot16';update();flush();await poll();
+assert.equal(instance.pendingSlot,3);assert(motion('Load Slot 4').props.attrs.disabled);
+Object.assign(operation,{box_button_state:0,operate_state:0,active_slot:'slot16'});
+Object.assign(task,{flow_id:null,current_queue:[],current_step:''});
+snapshot.extruder.target=0;input.filament_detected=false;update();flush();await poll();assert.equal(instance.pendingSlot,null);
+// A request that never reaches observed flow remains locked on timeout.
+await motion('Load Slot 4').props.on.click();assert.equal(sent[5],'LOAD_FILAMENT_CONTROL SLOT=3');timerCallback();
+assert.equal(instance.pendingSlot,3);assert.match(text(),/Controls locked/);
+assert(motion('Load Slot 4').props.attrs.disabled);
 let button=instance.vnode().props.scopedSlots['collapse-button']();button.props.on.click();
 assert(instance.collapsed);assert.match(text(),/"display":"none"/);
-snapshot.box_extras.loaded_slot='slot1'; update();flush();
+snapshot.box_extras.loaded_slot='slot1'; update();flush();await poll();
 assert.match(text(),/Loaded/);
-store.getters['socket/getConnectionState']=false;update();flush();
+store.getters['socket/getConnectionState']=false;update();flush();await poll();
 assert.match(text(),/Disconnected/);assert.doesNotMatch(text(),/Loaded/);
-store.state.config.layoutMode=true;update();flush();assert.equal(col.children.length,1);assert(instance.destroyed);
-store.state.config.layoutMode=false;update();flush();assert.equal(col.children.length,2);
+store.state.config.layoutMode=true;update();flush();await poll();assert.equal(col.children.length,1);assert(instance.destroyed);
+store.state.config.layoutMode=false;update();flush();await poll();assert.equal(col.children.length,2);
 root.$children=[];obs([{target:col}]);flush();assert.equal(col.children.length,1);assert(instance.destroyed);
 root.$children=[thermal];obs([{target:col}]);flush();assert.equal(col.children.length,2);
 window.q2BoxPreviewRemove();assert.equal(col.children.length,1);assert(unwatched&&disconnected);
-console.log('PASS: material edit, vendor reset, catalogs, confirmation, stale state, busy guards, external mock; native component selection, synthetic data, collapse, disconnect, route/layout cleanup');
+console.log('PASS: full-status query with partial Vuex task replay, failed/incomplete HTTP blocking, load/unload observed-flow replay, duplicate lock, confirmation cancellation and recheck, external sensor guard, timeout lock; material edit, vendor reset, catalogs, confirmation, stale state, busy guards, external mock; native component selection, synthetic data, collapse, disconnect, route/layout cleanup');
 
 })().catch(e=>{console.error(e);process.exitCode=1});

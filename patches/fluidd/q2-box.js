@@ -1,10 +1,11 @@
-/* QIDI Q2 F17 preview 0.4.0 - RFID and material editor, firmware 01.01.03.04 */
+/* QIDI Q2 F17 preview 0.5.2 - RFID, material editor and Box load/unload, firmware 01.01.03.04 */
 (() => {
     'use strict';
     window.q2BoxPreviewRemove?.();
     let root, stopWatching, card, cardType, queued = false, disposed = false;
     let model = {connected:false, available:false, boxes:[]};
     let pending = null, pendingTimer, notice = '';
+    let checking=false, refreshPromise=null, statusError='';
     function nativeSender() {
         for (let vm = findThermals(root); vm; vm = vm.$parent) {
             if (vm.$store === root?.$store && typeof vm.sendGcode === 'function')
@@ -14,7 +15,7 @@
     function zero(v) { return v === 0 || v === false; }
     function active(v) { return v === 1 || v === true; }
     function publish() {
-        if (card) { card.model=model; card.pendingSlot=pending?.slot ?? null; card.notice=notice; }
+        if (card) { card.model=model; card.pendingSlot=pending?.slot ?? null; card.notice=notice; card.checking=checking; card.statusError=statusError; }
     }
     function endPending(message) {
         clearTimeout(pendingTimer);
@@ -24,6 +25,25 @@
     }
     function observePending() {
         if (!pending) return;
+        if (pending.action) {
+            if (!model.connected || !model.notifications) {
+                pending.interrupted=true;
+                return;
+            }
+            const expectedFlow=pending.action==='load'?1:3;
+            if (model.flow===expectedFlow && model.activeSlot==='slot'+pending.slot &&
+                model.operationBusy) pending.seen=true;
+            else if (model.flow!==null && (model.flow!==expectedFlow ||
+                model.activeSlot!=='slot'+pending.slot)) pending.interrupted=true;
+            if (pending.seen && model.canRead && model.operationIdle && model.heaterTarget===0) {
+                const expectedLoaded=pending.action==='load'?'slot'+pending.slot:'slot16';
+                const ok=!pending.interrupted && model.loaded===expectedLoaded &&
+                    model.lastLoaded===expectedLoaded;
+                endPending(ok?'Box operation completed according to printer state. Verify filament physically.':
+                    'Box operation ended; result uncertain. Check printer before further actions.');
+            }
+            return;
+        }
         if (pending.expected) {
             const f=slotInfo(model,pending.slot);
             if (model.connected && f && matches(f,pending.expected))
@@ -36,9 +56,64 @@
         if (pending.seen && slot.idle)
             endPending('RFID reading ended. Check material data; tag success is not reported.');
     }
+    // Vuex can replace nested task fields with partial notification objects.
+    // Read full Moonraker status, without writing to Fluidd's store.
+    async function fetchModel() {
+        const owner=root, live=owner?.$store?.state?.printer?.printer;
+        if (!live || disposed) throw Error('Printer state unavailable');
+        const fields={
+            box_extras:'boxes,loaded_slot,last_load_slot,is_tool_change',
+            multi_color_controller:'operation,task,extra',
+            webhooks:'state',print_stats:'state',idle_timeout:'state',
+            virtual_sdcard:'is_active',extruder:'target',
+            'filament_switch_sensor filament_switch_sensor':'filament_detected,enabled'
+        };
+        for (const key of Object.keys(live))
+            if (/^box_stepper slot(?:[0-9]|1[0-5])$/.test(key)) fields[key]='runout_button,rfid_state';
+        const query=Object.entries(fields).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
+        const r=await fetch('/printer/objects/query?'+query,
+            {cache:'no-store',credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(5000)});
+        if (!r.ok) throw Error('Status HTTP '+r.status);
+        const data=(await r.json())?.result?.status;
+        const t=data?.multi_color_controller?.task;
+        if (disposed || owner!==root || !data?.box_extras || !data?.multi_color_controller?.operation ||
+            !t || !Object.prototype.hasOwnProperty.call(t,'flow_id') ||
+            !Array.isArray(t.current_queue) || typeof t.current_step!=='string' ||
+            typeof t.is_paused!=='boolean') throw Error('Incomplete or outdated printer status');
+        return JSON.parse(snapshot(data));
+    }
+    function acceptStatus(current) {
+        model=current; statusError='';
+        observePending();publish();
+    }
+    function statusFailure(e) {
+        if (disposed) return;
+        model={...model,canRead:false,operationIdle:false};
+        statusError='Full printer status unavailable. Controls blocked.';
+        if (pending?.action) pending.interrupted=true;
+        publish();
+    }
+    function refresh() {
+        if (disposed || checking || refreshPromise || (!card && !pending)) return;
+        refreshPromise=fetchModel().then(acceptStatus,statusFailure).finally(()=>{refreshPromise=null});
+        return refreshPromise;
+    }
+    async function checked(fn) {
+        if (disposed || checking || pending) return;
+        checking=true;publish();
+        try {
+            if (refreshPromise) await refreshPromise;
+            const current=await fetchModel();
+            if (disposed) return;
+            acceptStatus(current);
+            if (!card || pending) return;
+            await fn(current);
+        } catch(e) {statusFailure(e);}
+        finally {checking=false;publish();}
+    }
     function readRfid(n) {
         if (disposed || pending || card?.edit || !Number.isInteger(n) || n<0 || n>=16) return;
-        const current=JSON.parse(snapshot());
+        return checked(current=>{
         const slot=current.boxes.find(b=>b.i===Math.floor(n/4) && b.online)?.sensors[n%4];
         const sender=nativeSender();
         if (!current.canRead || !slot?.inserted || !slot.idle || !sender) {
@@ -56,14 +131,15 @@
         } catch (e) {
             endPending('RFID command could not be sent: '+String(e.message || e));
         }
+        });
     }
     function number(value, suffix) {
         return typeof value === 'number' && Number.isFinite(value)
             ? value.toFixed(suffix === '%' ? 0 : 1) + suffix : '—';
     }
-    function snapshot() {
+    function snapshot(status) {
         const s = root?.$store;
-        const p = s?.state?.printer?.printer;
+        const p = status === undefined ? s?.state?.printer?.printer : {configfile:s?.state?.printer?.printer?.configfile,...status};
         const connected = s?.getters['socket/getConnectionState'] === true &&
             s?.getters['printer/getKlippyConnected'] === true;
         const b = p?.box_extras, m = p?.multi_color_controller;
@@ -71,7 +147,7 @@
         const info = f => f ? {
             vendor_str: f.vendor_str, filament_str: f.filament_str, filament_id:f.filament_id,
             color_rgb_str: Array.isArray(f.color_rgb_str) ? [...f.color_rgb_str] : [],
-            index: f.index, info_from_rfid: f.info_from_rfid
+            index: f.index, info_from_rfid: f.info_from_rfid, min_temp:f.min_temp, max_temp:f.max_temp
         } : null;
         const boxes = Array.isArray(b?.boxes) ? b.boxes.map((box, i) => ({
             i, online: active(box?.is_online),
@@ -100,8 +176,17 @@
             Array.isArray(m?.task?.current_queue) && m.task.current_queue.length===0 &&
             m?.task?.is_paused===false &&
             boxes.filter(x=>x.online).every(x=>x.sensors.every(y=>y.idle));
+        const operationIdle=!!(boxIdle && op?.active_slot==='slot16' && m?.task?.current_step==='');
+        const filamentSensor=p?.['filament_switch_sensor filament_switch_sensor'];
+        const filamentDetected=filamentSensor?.filament_detected;
         return JSON.stringify({
-            canRead:!!(ready && boxIdle),
+            notifications:s?.state?.socket?.acceptingNotifications===true,
+            operationIdle, operationBusy:active(op?.box_button_state)&&active(op?.operate_state),
+            activeSlot:op?.active_slot, flow:m?.task?.flow_id, step:m?.task?.current_step,
+            taskPaused:m?.task?.is_paused,
+            heaterTarget:p?.extruder?.target, filamentDetected, filamentSensorEnabled:filamentSensor?.enabled,
+            lastLoaded:b?.last_load_slot,
+            canRead:!!(ready && operationIdle),
             connected, layoutMode: !!s?.state?.config?.layoutMode, available: !!(b && m),
             nozzle: p?.configfile?.settings?.extruder?.nozzle_diameter,
             loaded: b?.loaded_slot,
@@ -146,7 +231,8 @@
     }
     async function openEdit(n) {
         if (disposed || pending || !card || card.edit) return;
-        const current=JSON.parse(snapshot()), ui=card;
+        return checked(async current=>{
+        const ui=card;
         if (!canEdit(current,n)) { notice='Material editor unavailable in current state.'; model=current; publish(); return; }
         const f=slotInfo(current,n);
         const draft={slot:n,nozzle:nozzle(current),baseline:JSON.stringify(f),vendor:'',id:'',color:f.color_rgb_str[0],
@@ -165,11 +251,14 @@
         } catch(e) {
             if (card===ui && ui.edit===draft) {draft.error='Catalog unavailable: '+String(e.message || e); draft.loading=false;}
         }
+        });
     }
     function saveEdit(ui) {
         const d=ui.edit;
         if (disposed || card!==ui || !d || pending || d.loading || d.error) return;
-        const m=JSON.parse(snapshot()), f=slotInfo(m,d.slot), sender=nativeSender();
+        return checked(m=>{
+        if (card!==ui || ui.edit!==d) return;
+        const f=slotInfo(m,d.slot), sender=nativeSender();
         if (!canEdit(m,d.slot) || nozzle(m)!==d.nozzle || JSON.stringify(f)!==d.baseline || !sender) {
             notice='Slot or printer state changed. Reopen editor and check material.';
             ui.edit=null; model=m; publish(); return;
@@ -187,13 +276,14 @@
             sender.sendGcode("UPDATE_FILAMENT_INFORMATION SLOT="+d.slot+" COLOR='"+expected.color.slice(1)+
                 "' VENDOR='"+entry.vendor+"' FILAMENT='"+entry.name+"'");
         } catch(e) {endPending('Material command could not be sent: '+String(e.message || e));}
+        });
     }
     function renderEditor(h,ui) {
         const d=ui.edit;
         if (!d) return null;
         const vendors=[...new Set(d.entries.map(x=>x.vendor))].sort();
         const materials=d.entries.filter(x=>x.vendor===d.vendor).sort((a,b)=>a.name.localeCompare(b.name));
-        const locked=!canEdit(ui.model,d.slot) || ui.pendingSlot!==null;
+        const locked=!canEdit(ui.model,d.slot) || ui.pendingSlot!==null || ui.checking;
         const select=(label,value,options,change,disabled)=>h('label',{class:'d-flex flex-column text-caption py-1'},[
             label,h('select',{class:'text-body-2 pa-2',style:{width:'100%',color:'inherit',border:'1px solid #888',borderRadius:'4px',background:'inherit'},
                 attrs:{disabled,'aria-label':label},domProps:{value},on:{change:e=>change(e.target.value)}},
@@ -219,6 +309,65 @@
             ])
         ]);
     }
+    function canOperate(m,n,action) {
+        // Scope of live evidence: one Box, slots 0..3, native load/unload only.
+        if (!m.canRead || !m.operationIdle || m.heaterTarget!==0 ||
+            !Number.isInteger(n) || n<0 || n>3 ||
+            m.boxes.filter(b=>b.online).length!==1) return false;
+        const f=slotInfo(m,n), sensor=m.boxes.find(b=>b.i===0&&b.online)?.sensors[n];
+        if (!f || !safeName(f.vendor_str) || !safeName(f.filament_str) ||
+            !/^[A-Z0-9]{1,32}$/.test(f.filament_id||'') ||
+            !Number.isFinite(f.min_temp) || !Number.isFinite(f.max_temp) ||
+            f.min_temp<=0 || f.max_temp<f.min_temp || !sensor?.inserted || !sensor.idle)
+            return false;
+        if (action==='load')
+            return m.loaded==='slot16' && m.lastLoaded==='slot16' && typeof m.filamentSensorEnabled==='boolean' && m.filamentDetected===false;
+        if (action==='unload')
+            return m.loaded==='slot'+n && m.lastLoaded==='slot'+n;
+        return false;
+    }
+    function runBoxAction(n,action) {
+        if (disposed || pending || card?.edit) return;
+        return checked(async before=>{
+        const material=slotInfo(before,n);
+        if (!canOperate(before,n,action) || !nativeSender()) {
+            notice='Box operation unavailable. Check printer, filament path and slot state.';
+            model=before;publish();return;
+        }
+        const label=action==='load'?'Load':'Unload';
+        const question=label+' slot '+(n+1)+' ('+material.vendor_str+' '+material.filament_str+
+            ')?\nConfigured material range: '+material.min_temp+'–'+material.max_temp+
+            ' °C. QIDI controls the actual heating and movement.\nConfirm the physical filament matches this profile, '+
+            'the path and print area are clear, and you are at the printer. For Load, confirm no external filament is loaded.';
+        if (!window.confirm(question)) return;
+        const current=await fetchModel();
+        acceptStatus(current);
+        const sender=nativeSender();
+        if (disposed || !card || pending || card.edit || !sender || !canOperate(current,n,action) ||
+            JSON.stringify(slotInfo(current,n))!==JSON.stringify(material)) {
+            notice='Printer or material state changed. Check and start again.';
+            model=current;publish();return;
+        }
+        pending={slot:n,action,seen:false,interrupted:false};
+        notice=label+' requested. Waiting for native QIDI operation.';
+        publish();
+        // Keep the lock on timeout; do not silently make another request possible.
+        pendingTimer=setTimeout(()=>{
+            if (pending?.action) {
+                pending.interrupted=true;
+                notice='Box operation not confirmed. Controls locked; check printer locally before reloading Fluidd.';
+                publish();
+            }
+        },360000);
+        try {
+            sender.sendGcode((action==='load'?'LOAD_FILAMENT_CONTROL':'UNLOAD_FILAMENT_CONTROL')+' SLOT='+n);
+        } catch(e) {
+            pending.interrupted=true;
+            notice='Command result uncertain. Controls locked; check printer locally before reloading Fluidd.';
+            publish();
+        }
+        });
+    }
     function renderSlot(h, label, info, active, sensor, n, ui) {
         const colors = (info?.color_rgb_str || [])
             .filter(c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c));
@@ -242,12 +391,19 @@
                 sensor ? h('span',{class:'text-caption'},sensor.inserted?'Input detected':sensor.clear?'Input clear':'Input unknown') : null,
                 sensor ? h('button',{
                     class:'v-btn v-btn--outlined v-size--x-small',
-                    attrs:{type:'button',disabled:!ui.model.canRead || !sensor.inserted || !sensor.idle || ui.pendingSlot!==null || !!ui.edit,
+                    attrs:{type:'button',disabled:!ui.model.canRead || !sensor.inserted || !sensor.idle || ui.pendingSlot!==null || !!ui.edit || ui.checking,
                         title:'Read RFID for '+label},
                     on:{click:()=>readRfid(n)}
                 }, sensor.reading?'Reading…':'RFID') : null,
+                sensor && n<4 ? h('button',{
+                    class:'v-btn v-btn--outlined v-size--x-small',
+                    attrs:{type:'button',title:(active?'Unload ':'Load ')+label,
+                        disabled:!canOperate(ui.model,n,active?'unload':'load')||
+                            ui.pendingSlot!==null||!!ui.edit||ui.checking},
+                    on:{click:()=>runBoxAction(n,active?'unload':'load')}
+                },active?'Unload':'Load') : null,
                 h('button',{class:'v-btn v-btn--outlined v-size--x-small',
-                    attrs:{type:'button',title:'Edit '+label,disabled:!canEdit(ui.model,n)||ui.pendingSlot!==null||!!ui.edit},
+                    attrs:{type:'button',title:'Edit '+label,disabled:!canEdit(ui.model,n)||ui.pendingSlot!==null||!!ui.edit||ui.checking},
                     on:{click:()=>openEdit(n)}},'Edit')
             ]) : null
         ]);
@@ -271,8 +427,18 @@
             }
         }
         if (!m.boxes.some(b=>b.online)) rows.push(h('div','No online Box'));
-        rows.push(renderSlot(h,'External spool',m.external,m.loaded==='slot16',null,16,ui));
+        rows.push(renderSlot(h,'External spool',m.external,false,null,16,ui));
+        if (m.loaded==='slot16') rows.push(h('div',{class:'text-caption'},
+            m.filamentDetected===false?'No Box slot loaded · filament sensor clear':
+                m.filamentDetected===true?'No Box slot loaded · filament detected (source unverified)':
+                    'No Box slot loaded · filament sensor unavailable'));
+        if (m.operationBusy || (m.flow!==null && m.flow!==undefined))
+            rows.push(h('div',{class:'text-caption pt-2',attrs:{role:'status'}},
+                'Box operation: '+(m.activeSlot||'unknown')+' · '+(m.step||'waiting')+
+                (m.taskPaused?' · paused':'')));
+
         if (ui.edit) rows.push(renderEditor(h,ui));
+        if (ui.statusError) rows.push(h('div',{class:'text-caption error--text',attrs:{role:'status'}},ui.statusError));
         if (ui.notice) rows.push(h('div',{class:'text-caption pt-2',attrs:{role:'status'}},ui.notice));
         return rows;
     }
@@ -281,7 +447,7 @@
         const NativeCard = thermal.constructor;
         return new Vue({
             parent:root,
-            data:()=>({model,edit:null,collapsed:false,pendingSlot:pending?.slot ?? null,notice}),
+            data:()=>({model,edit:null,collapsed:false,pendingSlot:pending?.slot ?? null,notice,checking,statusError}),
             render(h) {
                 const self=this;
                 return h(NativeCard,{
@@ -333,10 +499,16 @@
             destroyCard();
             root=next;
             if (root?.$store) {
-                stopWatching=root.$watch(snapshot, raw=>{
-                    model=JSON.parse(raw);
-                    observePending();
-                    publish();
+                stopWatching=root.$watch(()=>snapshot(), raw=>{
+                    const live=JSON.parse(raw);
+                    if (!live.connected || !live.notifications) {
+                        model={...live,canRead:false,operationIdle:false};
+                        if (pending?.action) pending.interrupted=true;
+                        publish();
+                    } else if (live.operationBusy && model.canRead) {
+                        model={...model,canRead:false,operationIdle:false};
+                        publish();
+                    }
                     schedule();
                 },{immediate:true});
             }
@@ -351,6 +523,7 @@
             destroyCard();
             card=createCard(thermal);
             cardType=thermal.constructor;
+            refresh();
         }
         if (group.nextElementSibling!==card.$el) group.after(card.$el);
     }
@@ -362,6 +535,7 @@
     function remove() {
         disposed=true;
         clearTimeout(pendingTimer);
+        clearInterval(statusTimer);
         observer.disconnect();
         stopWatching?.();
         destroyCard();
@@ -371,6 +545,7 @@
         if (records.some(r=>!card?.$el?.contains(r.target))) schedule();
     });
     observer.observe(document.documentElement,{childList:true,subtree:true});
+    const statusTimer=setInterval(refresh,2000);
     window.q2BoxPreviewRemove=remove;
     schedule();
 })();

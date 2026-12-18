@@ -15,7 +15,7 @@
 | [F15 temporary Z offsets](../patches/z-offset/README.md#device-test) | 14 offline tests. Ready, explicit/temporary zero and state restoration observed on one Q2. Saved zero unchanged. Full print, live nonzero-offset cancellation and actual pause/resume untested. |
 | [L01 / L02 localization](../patches/localization/README.md) | Exact F15/F13 baseline accepted; L02 ten modified files, verified backups and hashes, services active and selected English startup messages observed. Offline rollback on both macro variants; no full post-L02 print, live rollback or proprietary-client regression test. |
 | [18 December recalibration](../evidence/recalibration/README.md) | Six stationary captures ~1598 Hz, matching repeated X peak, Y scan, MZV trial persisted after restart. Subjective cube comparison inconclusive. |
-| [F17](../patches/fluidd/README.md) | Native card, RFID operation and editor reported working on one Q2; slot color round trip confirmed via API. External spool write, touch-display synchronization, persistence after material update and live print regression not tested. |
+| [F17](../patches/fluidd/README.md) | Native card, RFID and editor reported working on one Q2; slot color round trip confirmed via API. Native Load confirmed in console, Unload returned idle; v0.5.1 needed reload, v0.5.2 repeat cycle reported working after full-status correction. External spool write, Eject, failed-flow and live print regression untested. Material persistence and touch-display synchronization unverified. |
 | Adaptive 3×3 mesh | Two saved profiles verified |
 | Cold boot / internal Voron Cube | Completed before F08/F09 |
 | QIDI Box initialization | Observed |
