@@ -50,6 +50,12 @@ The operator later reported that a Voron cube looked worse than the earlier post
 
 The motors stayed still throughout these console tests. To find out what the lower limit costs in print time and whether it produces cleaner corners, I still need to print the same job both ways. You can fix the macro and keep your existing acceleration limit.
 
+### Measure again before reverting patches
+
+On 18 December six stationary captures still showed roughly 1598 samples per second. X noise was intermittently elevated, with no established cause. Two independent X spectra peak at 51.5 Hz; the Y peak is 49.9 Hz. MZV at 52.8 Hz on X and 50.0 Hz on Y was retained on the test machine and verified after restart, with the acceleration ceiling unchanged at 6000 mm/s².
+
+The operator recovered all three Voron cubes and judged the differences marginal, including a slight groove before and after the recessed logo. This does not establish F13 or the previous input shaper as the cause. The [measurements and limitations](evidence/recalibration/README.md) are recorded separately. These frequencies belong to this particular machine.
+
 ## Nine points for a cube
 
 Before printing, the Q2 probes the bed to build a height map, or *bed mesh*. The printer uses that map to compensate for small variations in bed height as it lays down the first layer. Even in adaptive mode, the factory configuration on my Q2 called for at least 24 probe points and covered the full Y travel for a small cube in the middle of the bed.
@@ -83,6 +89,14 @@ The Box had two upper limits. The configured sensor range extended to 100 °C, w
 In an offline test with the original files, the software accepted targets above the configured target ceiling. [F11](patches/box/README.md#f11) checks both ranges for numbered Box heaters. **The 90 °C figure comes from the configuration. It is not a recommended drying temperature.** If the printer rejects a new request, the previous target remains active. To switch the heater off, explicitly set the target to zero.
 
 With both fixes installed on my Q2, Fluidd accepted 40 °C and reported 100% requested heater power. Setting the target back to zero worked too. I kept boundary cases in the [12 offline tests](patches/box/test_offline.py). I haven’t tested a full drying cycle or verified every protective function.
+
+### Bringing the Box back to the dashboard
+
+Although the bundled Fluidd no longer exposes the filament page, Moonraker still supplies Box and material data. F17 uses the existing Vuex state and adds a native dashboard card. The large vendor JavaScript bundle is untouched; a separate helper is loaded by a small change to the HTML entry point.
+
+Version 0.2 restored the display, 0.3 added manual RFID reading, and 0.4 added material and color editing from the four local nozzle-specific catalogs. Changing manufacturer clears the material selection. Writing requires an explicit Save; no automatic retry occurs. The UI checks idle state and confirms changes against the printer's reported data.
+
+The card, RFID operation and material editor have been tried on one Q2. A completed RFID operation is not proof of a successful tag read. External spool writes, persistence after material changes and touchscreen synchronization remain unverified. Load/unload is intentionally absent. [F17 preview, source and installation details](patches/fluidd/README.md).
 
 ## Which chip are we measuring?
 

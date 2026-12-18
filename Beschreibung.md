@@ -46,6 +46,12 @@ Ein später gedruckter Voron-Würfel sah nach Einschätzung des Anwenders schlec
 
 Die Konsolentests fanden bei stehenden Motoren statt. Wer wissen will, wie viel Druckzeit der niedrigere Wert kostet und ob die Kanten sauberer werden, braucht noch zwei vergleichbare Drucke. Für die Reparatur des Makros kann man die bisherige Beschleunigung beibehalten.
 
+### Noch einmal messen statt auf Verdacht zurückbauen
+
+Am 18. Dezember haben wir die Resonanzen erneut gemessen. Die Abtastrate lag in sechs stationären Aufnahmen weiterhin bei etwa 1598 Hz. Zeitweise war das Rauschen auf X erhöht; eine eindeutige Ursache ließ sich nicht ermitteln. Zwei unabhängig aufgenommene X-Spektren zeigen ihr Maximum bei 51,5 Hz, Y bei 49,9 Hz. Auf dem Testgerät blieben schließlich MZV mit 52,8 Hz für X und 50,0 Hz für Y aktiv – auch nach einem Neustart. Die Beschleunigungsgrenze blieb bei 6000 mm/s².
+
+Die drei wiedergefundenen Voron-Würfel unterscheiden sich nach Einschätzung des Anwenders nur geringfügig. Eine leichte Rille vor und nach dem Logo bleibt sichtbar. Ein Beweis dafür, dass F13 oder der alte Input Shaper dafür verantwortlich war, ist das nicht. Die [Messungen und Grenzen des Vergleichs](evidence/recalibration/README.md) sind separat dokumentiert. Die Frequenzen gelten nur für das vermessene Gerät.
+
 ## Neun Messpunkte für einen Würfel
 
 Vor dem Druck tastet der Q2 das Bett ab. Aus den Höhenwerten entsteht eine Karte, das *Bed Mesh*. Damit kann die Steuerung beim Druck der ersten Schicht kleine Unebenheiten ausgleichen. Für einen Würfel mitten auf dem Bett fuhr die untersuchte Werkseinstellung selbst im adaptiven Betrieb mindestens 24 Punkte an und nutzte in Y-Richtung die volle Strecke.
@@ -77,6 +83,14 @@ Für die Box waren zwei verschiedene Obergrenzen hinterlegt. Der Temperaturfühl
 Im Offline-Test mit den Originaldateien akzeptierte die Software deshalb auch Werte oberhalb der konfigurierten Sollwertgrenze. [F11](patches/box/README.md#f11) prüft bei nummerierten Box-Heizungen beide Bereiche. **Die 90 °C stammen aus der Konfiguration und sind keine Empfehlung zum Trocknen von Filament.** Lehnt die Steuerung eine Eingabe ab, bleibt der vorherige Heizauftrag aktiv. Zum Abschalten dient ausdrücklich die Null.
 
 Beide Korrekturen liefen gemeinsam auf dem Testgerät. Fluidd akzeptierte 40 °C und zeigte Heizleistung an. Auch die Eingabe von null funktionierte. Die Grenzfälle blieben den [zwölf Offline-Tests](patches/box/test_offline.py) vorbehalten. Einen längeren Trocknungslauf oder eine Prüfung sämtlicher Schutzfunktionen ersetzt dieser Versuch nicht.
+
+### Die Box zurück ins Dashboard holen
+
+Obwohl die Filamentseite im mitgelieferten Fluidd fehlt, liefert Moonraker weiterhin Box- und Filamentdaten. F17 nutzt die bereits vorhandenen Vuex-Daten und ergänzt das Dashboard um eine native Karte. Das große JavaScript-Bundle des Herstellers bleibt dabei unverändert. Ein kleiner separater Helfer wird über die HTML-Startdatei geladen.
+
+Version 0.2 stellte die Anzeige wieder her. Version 0.3 ergänzte das manuelle RFID-Lesen, Version 0.4 die Material- und Farbauswahl aus den vier zur jeweiligen Düse gehörenden lokalen Katalogen. Ein Wechsel des Herstellers setzt die Materialauswahl zurück; geschrieben wird erst auf ausdrückliches Speichern. Es gibt keine automatische Wiederholung. Die Oberfläche prüft den Leerlaufzustand und bestätigt Änderungen anhand der vom Drucker gemeldeten Daten.
+
+Die Anzeige, RFID-Leseoperation und Materialbearbeitung wurden an einem Q2 erprobt. Das Ende eines RFID-Lesevorgangs beweist noch nicht, dass tatsächlich ein Tag erkannt wurde. Die externe Spule, Persistenz nach Materialwechsel und Synchronisation mit dem Touchscreen sind noch nicht vollständig geprüft. Laden und Entladen fehlen bewusst. [F17: Vorschau, Quelltext und Installationsdetails](patches/fluidd/README.md).
 
 ## Welcher Chip ist eigentlich wie warm?
 

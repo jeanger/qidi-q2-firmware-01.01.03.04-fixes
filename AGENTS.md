@@ -61,6 +61,7 @@ Use minimal, targeted service status, logs, configuration excerpts and local API
 | [F12](patches/variables/README.md) | Verify both backups and directory permissions. Keep settings private. Only replace the Python module. Never induce power loss on hardware. |
 | [F13](patches/probe/README.md) | Verify the exact probe module and sensor path. Normal homing/probing tested; retry handling tested only offline. Do not induce a sensor fault or tighten tolerances to force retries. |
 | [F15](patches/z-offset/README.md) | Verify both original files, preserve and check stored/active offsets, install or restore the pair together. Do not introduce an artificial physical Z shift or induce a print fault. Nonzero-offset cancellation tested offline only. |
+| [F17](patches/fluidd/README.md) | Optional experimental UI add-on. Verify stock bundle/index hashes; review standalone source and exact catalog links. No load/unload, no firmware or thermal changes. Maintain exclusive cold/idle access, off-device backups and verify material metadata. |
 
 Optional [L01 / L02 localization](patches/localization/README.md) is not a defect correction. Check the exact macro variant and F13 prerequisite, review the actual helper and dry-run, and follow separate cold/idle and off-device backup gates. Apply L01 before L02; reverse the order for rollback. The localization helpers themselves require stopped services but do not perform the cold/idle API query. Treat unexpected hashes as incompatible; never edit a manifest to bypass the gate.
 

@@ -7,3 +7,6 @@ patches/box/F10-F11.patch -text -whitespace
 patches/variables/F12.patch -text -whitespace
 patches/probe/F13.patch -text -whitespace
 patches/z-offset/F15.patch -text -whitespace
+
+evidence/recalibration/*.csv -text
+patches/fluidd/q2-box.js -text

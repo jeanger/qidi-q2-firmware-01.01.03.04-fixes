@@ -19,3 +19,5 @@
 No claim that this project originated the FIFO fix or flasher. External projects retain their licenses. Verify current instructions and hardware compatibility.
 
 The upstream commit and QIDI issues #28, #36, #39, #42 and #43 were rechecked during the 12 December review. Issue reports are community evidence, not statements or acceptance tests from QIDI. Package and device coverage varies between reports. In particular, issue #42 notes the likely dependence of front-edge purge lines on the original mesh extent, and issue #43 reports configuration loss on updates; neither should be generalized without checking the relevant firmware and G-code.
+
+- [Community Fluidd Box fix](https://github.com/Jonathall/qidi-q2-fluidd-box-fix) motivated the F17 investigation. F17 uses an independent standalone add-on rather than distributing a modified vendor bundle.

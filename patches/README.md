@@ -62,3 +62,7 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 ## F15 — temporary Z-offset persistence
 
 [Review both files, offline tests and device evidence](z-offset/README.md). Preserve calibration and saved variables; keep the two changes together. Do not induce failures or change physical offsets to test persistence.
+
+## F17 — optional QIDI Box dashboard add-on
+
+[Preview 0.4.0, compatibility hashes, offline preparation and rollback](fluidd/README.md). Original vendor bundle and catalog stay unchanged. No motion commands or unattended installer. UI guards do not replace exclusive maintenance or hardware safety. See the [recalibration report](../evidence/recalibration/README.md) separately; its machine-specific settings are not a patch.

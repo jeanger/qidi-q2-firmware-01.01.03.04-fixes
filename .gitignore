@@ -48,3 +48,8 @@ raw/
 !/patches/klipper/q2_m204.cfg
 !/patches/klipper/q2_temperatures.cfg
 !/patches/klipper/q2_accel_6000.cfg
+
+# Reviewed follow-up resonance spectra
+!evidence/recalibration/resonances_x_20261218_153117.csv
+!evidence/recalibration/resonances_y_20261218_153919.csv
+!evidence/recalibration/resonances_x_verification.csv
