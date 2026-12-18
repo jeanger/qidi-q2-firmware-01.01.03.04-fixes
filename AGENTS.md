@@ -58,6 +58,7 @@ Use minimal, targeted service status, logs, configuration excerpts and local API
 | [F08: M204](docs/08-m204.md) | Verify the original macro, alias and slicer semantics. Test the fix at the existing limit first. Only try 6000 as a separately approved reduction supported by local calibration. Direct commands can bypass M204. |
 | [F09: Monitoring](docs/09-electronics.md) | Check the host first, then THR separately. Leave mainboard and Box MCU sensors disabled. Review [recovery](patches/klipper/README.md) before restart. Keep the original fan settings pending load measurements. |
 | [F10 / F11](patches/box/README.md) | Keep both changes together. Verify both original hashes and backups. Test limits offline only. Never infer drying temperatures from sensor or target maxima. |
+| [F12](patches/variables/README.md) | Verify both backups and directory permissions. Keep settings private. Only replace the Python module. Never induce power loss on hardware. |
 
 Prioritize relevant measured defects, not the number of patches installed. F01 is important but has the highest write risk; a read-only measurement is a reasonable endpoint. A working printer with no reproduced problem need not be modified.
 

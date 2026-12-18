@@ -10,7 +10,7 @@ For the most revealing test, the print head didn’t have to move a millimetre. 
 
 You could print for months without spotting this. Even the automatic calibration routine can give you an answer. How much confidence should you place in that answer if you don’t know what went into it?
 
-I investigated one Q2 with a QIDI Box, running the [NA release of firmware 01.01.03.04](docs/baseline.md). I made the changes one at a time on the same machine. The eleven findings range from a firmware bug you can measure to a matter of personal preference about how much space to give log files. You can investigate each one separately.
+I investigated one Q2 with a QIDI Box, running the [NA release of firmware 01.01.03.04](docs/baseline.md). I made the changes one at a time on the same machine. The twelve findings range from a firmware bug you can measure to a matter of personal preference about how much space to give log files. You can investigate each one separately.
 
 ## The missing samples
 
@@ -99,6 +99,14 @@ Switching back to buffered writes gave Linux a chance to combine write requests.
 There’s another trap if you’re looking to save disk space. A single day’s Klipper log occupied 91 MiB. Capping the Linux system journal at 64 MiB won’t save a single byte of that file. Klipper writes it separately. I also experimented with distributing services and hardware interrupts across the four processor cores. I have yet to measure a performance gain.
 
 [AI vision F02](docs/02-algo-app.md) · [Startup script and filesystem F03](docs/03-rockchip.md) · [Linux tuning F07](docs/07-host-tuning.md)
+
+## How switching off a beep could cost you your settings
+
+It takes a single zero to turn off the beep. To save that zero, Klipper rewrites the entire variables file, which also holds details about the filament slots in the Box. The risky part happens before the first byte goes out. Opening the existing file for writing immediately cuts its length to zero. If the next step fails, you lose settings you never meant to touch. An injected write error reproduced exactly that in the offline test.
+
+[Fix F12](patches/variables/README.md) builds on an idea from the Q2 Tweaked community project. Klipper writes a temporary file in the same directory, flushes it to storage and replaces the old file in a single operation. It then syncs the directory. If the bytes already match, it skips the replacement. A lock also keeps overlapping updates in the same Klipper instance from overwriting one another.
+
+I used the beep setting to check the result on my Q2. Switching it from zero to one changed just that line. Switching it back restored all 1,873 bytes of the backup. One detail remains unexplained. When the service started earlier, the modification time changed even though the contents matched. I haven’t tested an actual power cut.
 
 ## How local is LAN mode?
 

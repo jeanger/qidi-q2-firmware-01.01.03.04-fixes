@@ -10,6 +10,7 @@
 | [F08 M204](08-m204.md) | Verified at the console with the existing maximum and the separate 6000 mm/s² trial. Matched print comparison and Box regression pending. |
 | [F09 monitoring](09-electronics.md) | Host and THR readings observed. Mainboard sensor startup failure and return to ready after rollback verified. Box MCU untested. |
 | [F10 / F11](../patches/box/README.md#evidence) | One Box, service restart and Fluidd 40 °C entry verified. Zero reported by operator. 12 offline tests with private originals. No live limit tests. |
+| [F12 saved variables](../patches/variables/README.md#device-test) | 12 offline tests. One Q2 returned to ready and restored the exact original bytes after a beep setting round trip. Startup timestamp change unexplained. |
 | Adaptive 3×3 mesh | Two saved profiles verified |
 | Cold boot / internal Voron Cube | Completed before F08/F09 |
 | QIDI Box initialization | Observed |

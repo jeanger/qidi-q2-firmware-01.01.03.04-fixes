@@ -10,7 +10,7 @@ Für den aufschlussreichsten Test musste der Drucker keinen Millimeter fahren. E
 
 Wer den Q2 einfach drucken lässt, bemerkt davon womöglich nichts. Selbst die automatische Kalibrierung kann ein Ergebnis liefern. Ob die Messdaten, aus denen sie es berechnet, etwas taugen, steht auf einem anderen Blatt.
 
-Untersucht wurde ein einzelner Q2 mit QIDI Box und dem [Firmware-Paket 01.01.03.04 in der NA-Variante](docs/baseline.md). Die Änderungen erfolgten nach und nach am selben Gerät. Die elf Befunde reichen von einem nachmessbaren Programmfehler bis zur Frage, wie viel Platz man Protokolldateien zugestehen möchte. Wer seinen Q2 überprüfen will, kann sich die für ihn interessanten Punkte einzeln vornehmen.
+Untersucht wurde ein einzelner Q2 mit QIDI Box und dem [Firmware-Paket 01.01.03.04 in der NA-Variante](docs/baseline.md). Die Änderungen erfolgten nach und nach am selben Gerät. Die zwölf Befunde reichen von einem nachmessbaren Programmfehler bis zur Frage, wie viel Platz man Protokolldateien zugestehen möchte. Wer seinen Q2 überprüfen will, kann sich die für ihn interessanten Punkte einzeln vornehmen.
 
 ## Warum der Druckkopf zu selten zu Wort kam
 
@@ -93,6 +93,14 @@ Nach der Umstellung auf gepufferte Schreibzugriffe konnte Linux Schreibvorgänge
 Auch beim Aufräumen lohnt ein zweiter Blick. Ein einzelnes Klipper-Tagesprotokoll belegte 91 MiB. Wer dem Linux-Systemjournal nur 64 MiB zugesteht, spart an dieser Datei kein Byte. Klipper schreibt sie separat. Die ebenfalls erprobte Verteilung von Diensten und Hardware-Interrupts auf die vier Prozessorkerne bleibt ein Versuch. Ein Geschwindigkeitsvorteil ist bisher nicht belegt.
 
 [Bilderkennung F02](docs/02-algo-app.md) · [Startskript und Dateisystem F03](docs/03-rockchip.md) · [Linux-Einstellungen F07](docs/07-host-tuning.md)
+
+## Wie ein Piepton zum Verlust der Einstellungen führen kann
+
+Um den Signalton abzuschalten, genügt eine Null. Klipper schreibt dafür die gesamte Variablendatei neu. Darin stehen unter anderem auch Angaben zu den Filamentplätzen der Box. Das Problem entsteht schon beim Öffnen zum Schreiben. In diesem Moment kürzt die ursprüngliche Software die Datei auf null Bytes. Scheitert der nächste Schritt, sind auch die Daten weg, die man gar nicht ändern wollte. Im Offline-Test genügte dazu ein simulierter Schreibfehler.
+
+Die [Korrektur F12](patches/variables/README.md) greift eine Idee aus dem Community-Projekt Q2 Tweaked auf. Klipper schreibt die Daten zunächst in eine temporäre Datei im selben Verzeichnis. Erst wenn deren Inhalt synchronisiert ist, ersetzt sie die bisherige Datei in einem Schritt. Anschließend synchronisiert Klipper das Verzeichnis. Sind die Daten bytegleich, entfällt der Austausch. Eine Sperre schützt zusätzlich vor überlappenden Änderungen innerhalb derselben Klipper-Instanz.
+
+Am Q2 diente der Signalton als Test. Beim Umschalten von null auf eins änderte sich nur die erwartete Zeile. Nach dem Zurücksetzen stimmten alle 1873 Bytes wieder mit der Sicherung überein. Offen bleibt, warum sich beim Dienststart zuvor der Änderungszeitpunkt trotz gleichen Inhalts verschoben hatte. Wie sich der Drucker bei einem echten Stromausfall verhält, wurde nicht getestet.
 
 ## Wie lokal ist der LAN-Modus?
 

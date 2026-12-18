@@ -46,3 +46,7 @@ Licensing decisions remain pending; see [LICENSING.md](../LICENSING.md).
 ## F10 / F11 — QIDI Box
 
 Review the [paired patch, offline checks and recovery steps](box/README.md). Keep target boundary tests offline.
+
+## F12 — saved variables
+
+[Review the patch, run the offline suite and check recovery requirements](variables/README.md). Use a private copy of the exact original Python module.
