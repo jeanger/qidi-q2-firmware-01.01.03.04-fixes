@@ -22,13 +22,13 @@ Source: [QIDITECH/QIDI_Q2 issue tracker](https://github.com/QIDITECH/QIDI_Q2/iss
 | Upstream | Report / title | Tracker state | Local relationship |
 |---|---|---|---|
 | [#46](https://github.com/QIDITECH/QIDI_Q2/issues/46) | Title: Box spool runout at end of print leaves filament loaded in extruder; empty slot cannot be unloaded from touchscreen | open | Reported; no local reproduction. |
-| [#41](https://github.com/QIDITECH/QIDI_Q2/issues/41) | QDE_004_013 "Detected wrapping filament" fires periodically on a healthy feed path (single-colour print, no tangle, resume always works) | open | Related symptom: [F19](docs/19-box-sync.md). Common cause not established. |
+| [#41](https://github.com/QIDITECH/QIDI_Q2/issues/41) | QDE_004_013 "Detected wrapping filament" fires periodically on a healthy feed path (single-colour print, no tangle, resume always works) | open | Both logs show an invalid Box motor name in PAUSE followed three seconds later by QDE_004_013 (slot0 upstream, slot2 locally). [F18](patches/pause/README.md) corrects the name only. The alert trigger remains unknown. |
 | [#35](https://github.com/QIDITECH/QIDI_Q2/issues/35) | Unnable to recognize fillament when printing from spool | open | Not independently assessed in this index. |
 | [#32](https://github.com/QIDITECH/QIDI_Q2/issues/32) | Box runout during a multicolour print: auto refill never starts, and the next tool change crashes Klipper (`'BoxExtruderStepper' object has no attribute 'loaded_stepper'`) | open | Related to F19 investigation; distinct runout scenario. |
 | [#29](https://github.com/QIDITECH/QIDI_Q2/issues/29) | Q2 firmware 01.01.03.01: external filament loading fails with “Unable to parse 'slot16' as a literal” | open | Not independently assessed in this index. |
 | [#26](https://github.com/QIDITECH/QIDI_Q2/issues/26) | Insufficient temperature for purging filament when changing materials (e.g. ABS->PETG->PLA) | open | Not independently assessed in this index. |
 | [#24](https://github.com/QIDITECH/QIDI_Q2/issues/24) | Broken Multi Material Qidi Box 01.01.02.04 | open | Not independently assessed in this index. |
-| [#19](https://github.com/QIDITECH/QIDI_Q2/issues/19) | Qidi box fail after last firmware upgrade 01.01.02.02 | open | Related to F19; common cause unknown. |
+| [#19](https://github.com/QIDITECH/QIDI_Q2/issues/19) | Qidi box fail after last firmware upgrade 01.01.02.02 | open | Like [F19](docs/19-box-sync.md), motion continued without extrusion. The reporter also saw automatic loading fail and reported success with an external spool. That comparison remains untested locally. |
 | [#10](https://github.com/QIDITECH/QIDI_Q2/issues/10) | Update gcode_macro.cfg for Q2/Q2C with QiDi Box | open | Potential collision report; do not apply movement changes without geometry checks. |
 
 ### MCU communication, heaters and updates
@@ -97,12 +97,12 @@ The [README finding table](README.md#qidi-box-in-fluidd-f17) is the authoritativ
 | [F12](patches/variables/README.md) | In-place persistence risk; atomic replacement tested locally, power-loss behaviour untested. |
 | [F13](patches/probe/README.md) | Retry logic correction; offline tests and normal probing, hardware retry path untested. |
 | [F18](patches/pause/README.md) | Incorrect motor name confirmed; offline rendering passed, installed pause path not hardware validated. |
-| [F19](docs/19-box-sync.md) | Open investigation: silent extrusion loss, damaged filament and buffer behaviour; no proven root cause or patch. |
+| [F19](docs/19-box-sync.md) | Motion continued without extrusion at 230 °C. A monitored Benchy from the same Box slot finished cleanly at 210 °C with the lid removed. The exposed buffer fields stayed zero/false even on the clean run. Cause unresolved, no patch. |
 | [L01/L02](patches/localization/README.md) | Optional localization, selected messages verified. |
 
 ## Investigation priorities
 
-1. F19 and #41/#19: distinguish mechanical restriction, heat creep and Box feed/control faults using supervised comparisons and read-only monitoring.
+1. Track the wrapping pause (#41) separately from silent extrusion loss (#19, F19). Compare Box and external feed using the same spool, model, print settings and similar chamber temperatures under supervision. Record actual filament movement alongside telemetry.
 2. #29/#32/#46/#26: investigate external-spool, runout and material-change state transitions separately.
 3. #43/#44/#27: investigate update preservation and component-version compatibility without destructive update experiments on the working printer.
 4. #34/#33/#13: collect logs and exact multi-Box configurations; preserve heater watchdogs and homing protections.
