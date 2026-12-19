@@ -55,7 +55,7 @@ Live view of the experimental F17 v0.5.2 add-on on the tested Q2. [Implementatio
 | [F15: Temporary Z offsets](patches/z-offset/README.md) | Temporary zero can overwrite saved offset | 14 offline tests; zero-offset validity and state restore checked on one Q2. Actual early cancellation with a nonzero saved offset untested. |
 | [F17: Fluidd Box integration](patches/fluidd/README.md) | Separate experimental UI add-on | Native card, RFID, catalog editor and Load/Unload tested on one Q2; v0.5.2 fixes partial Vuex task handling. External spool write and persistence unverified. |
 | [F18: Box stepper in PAUSE](patches/pause/README.md) | Confirmed incorrect motor name | One-line change; exact local baseline, offline rendering passed; installation reported, modified pause path unverified on hardware. |
-| [F19: Box feed synchronization](docs/19-box-sync.md) | Open investigation, no patch | Silent extrusion loss and deformed filament after F18; root cause unresolved. Read-only monitor and supervised comparisons pending. |
+| [F19: Box feed synchronization](docs/19-box-sync.md) | Open investigation, no patch | Silent extrusion loss remains unexplained. A monitored Benchy printed cleanly from the same Box slot at 210 °C with the lid removed. |
 
 **Optional localization (L):** [L01 / L02 — English console and log messages](patches/localization/README.md). Startup and selected translated messages verified on one Q2 with F13/F15; L02 requires the exact F13 probe baseline. No complete translation or full post-patch print validation.
 
