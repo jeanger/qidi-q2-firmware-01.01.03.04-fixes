@@ -1,4 +1,4 @@
-/* QIDI Q2 F17 preview 0.5.2 - RFID, material editor and Box load/unload, firmware 01.01.03.04 */
+/* QIDI Q2 F17 preview 0.5.3 - RFID, material editor and Box load/unload, firmware 01.01.03.04 */
 (() => {
     'use strict';
     window.q2BoxPreviewRemove?.();
@@ -6,6 +6,52 @@
     let model = {connected:false, available:false, boxes:[]};
     let pending = null, pendingTimer, notice = '';
     let checking=false, refreshPromise=null, statusError='';
+    // The local HTTP API, the configured native socket and the active instance
+    // must all name the same endpoint. Unknown configuration fails closed.
+    let lastKey=null, bindingEpoch=0;
+    const bindingError='Local printer connection not verified. Controls blocked.';
+    function targetKey() {
+        const s=root?.$store, c=s?.state?.config, socket=s?.state?.socket;
+        try {
+            if (disposed || document.getElementById('app')?.__vue__!==root) return null;
+            const local=new URL(location.origin);
+            if (!['http:','https:'].includes(local.protocol)) return null;
+            const ws=new URL('/websocket',local);
+            ws.protocol=local.protocol==='https:'?'wss:':'ws:';
+            const matchesUrl=(value,expected)=>{
+                if (typeof value!=='string' || !value) return false;
+                const actual=new URL(value);
+                return actual.href===expected.href && !actual.username && !actual.password;
+            };
+            const active=Array.isArray(c?.instances)?c.instances.filter(i=>i?.active===true):[];
+            if (active.length!==1 || !matchesUrl(c.apiUrl,local) ||
+                !matchesUrl(c.socketUrl,ws) || !matchesUrl(active[0].apiUrl,local) ||
+                !matchesUrl(active[0].socketUrl,ws) ||
+                socket?.apiConnected!==true || socket?.ready!==true ||
+                socket?.acceptingNotifications!==true || socket.connecting===true ||
+                socket.disconnecting===true ||
+                s?.getters['socket/getConnectionState']!==true ||
+                s?.getters['printer/getKlippyConnected']!==true ||
+                !Number.isSafeInteger(socket.connectionId) || socket.connectionId<=0) return null;
+            return JSON.stringify([local.origin,ws.href,socket.connectionId]);
+        } catch(e) { return null; }
+    }
+    function currentBinding() {
+        const key=targetKey();
+        if (key!==lastKey) {lastKey=key;bindingEpoch++;}
+        const stamp=key===null?null:JSON.stringify([bindingEpoch,key]);
+        if (pending && stamp!==pending.binding) {
+            pending.bindingLost=true;
+            pending.interrupted=true;
+            notice='Printer connection changed during request. Controls locked; check printer locally before reloading Fluidd.';
+        }
+        return stamp;
+    }
+    function requireBinding(expected) {
+        const stamp=currentBinding();
+        if (!stamp || (expected!==undefined && stamp!==expected)) throw Error(bindingError);
+        return stamp;
+    }
     function nativeSender() {
         for (let vm = findThermals(root); vm; vm = vm.$parent) {
             if (vm.$store === root?.$store && typeof vm.sendGcode === 'function')
@@ -23,8 +69,13 @@
         notice=message;
         publish();
     }
+    function requestTimeout(message) {
+        currentBinding();
+        if (pending?.bindingLost) publish();
+        else endPending(message);
+    }
     function observePending() {
-        if (!pending) return;
+        if (!pending || pending.bindingLost) return;
         if (pending.action) {
             if (!model.connected || !model.notifications) {
                 pending.interrupted=true;
@@ -61,6 +112,7 @@
     async function fetchModel() {
         const owner=root, live=owner?.$store?.state?.printer?.printer;
         if (!live || disposed) throw Error('Printer state unavailable');
+        const binding=requireBinding();
         const fields={
             box_extras:'boxes,loaded_slot,last_load_slot,is_tool_change',
             multi_color_controller:'operation,task,extra',
@@ -75,27 +127,30 @@
             {cache:'no-store',credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(5000)});
         if (!r.ok) throw Error('Status HTTP '+r.status);
         const data=(await r.json())?.result?.status;
+        requireBinding(binding);
         const t=data?.multi_color_controller?.task;
         if (disposed || owner!==root || !data?.box_extras || !data?.multi_color_controller?.operation ||
             !t || !Object.prototype.hasOwnProperty.call(t,'flow_id') ||
             !Array.isArray(t.current_queue) || typeof t.current_step!=='string' ||
             typeof t.is_paused!=='boolean') throw Error('Incomplete or outdated printer status');
-        return JSON.parse(snapshot(data));
+        return {...JSON.parse(snapshot(data)),binding};
     }
     function acceptStatus(current) {
+        requireBinding(current.binding);
         model=current; statusError='';
         observePending();publish();
     }
     function statusFailure(e) {
         if (disposed) return;
         model={...model,canRead:false,operationIdle:false};
-        statusError='Full printer status unavailable. Controls blocked.';
+        currentBinding();
+        statusError=e?.message===bindingError?bindingError:'Full printer status unavailable. Controls blocked.';
         if (pending?.action) pending.interrupted=true;
         publish();
     }
     function refresh() {
         if (disposed || checking || refreshPromise || (!card && !pending)) return;
-        refreshPromise=fetchModel().then(acceptStatus,statusFailure).finally(()=>{refreshPromise=null});
+        refreshPromise=fetchModel().then(acceptStatus).catch(statusFailure).finally(()=>{refreshPromise=null});
         return refreshPromise;
     }
     async function checked(fn) {
@@ -122,14 +177,16 @@
             publish();
             return;
         }
-        pending={slot:n,seen:false};
+        pending={slot:n,seen:false,binding:current.binding};
         notice='RFID request sent to slot '+(n+1)+'. Waiting for reading state.';
         publish();
-        pendingTimer=setTimeout(()=>endPending('RFID completion not confirmed. Check Box status before retrying.'),60000);
+        pendingTimer=setTimeout(()=>requestTimeout('RFID completion not confirmed. Check Box status before retrying.'),60000);
         try {
+            requireBinding(current.binding);
             sender.sendGcode('READ_RFID SLOT='+n);
         } catch (e) {
-            endPending('RFID command could not be sent: '+String(e.message || e));
+            if (pending?.bindingLost) statusFailure(e);
+            else endPending('RFID command could not be sent: '+String(e.message || e));
         }
         });
     }
@@ -166,7 +223,8 @@
         })) : [];
         const op=m?.operation;
         const printState=p?.print_stats?.state;
-        const ready=connected && s?.state?.socket?.acceptingNotifications===true &&
+        const key=targetKey();
+        const ready=!!key && connected && s?.state?.socket?.acceptingNotifications===true &&
             p?.webhooks?.state==='ready' && ['standby','complete','cancelled'].includes(printState) &&
             ['Ready','Idle'].includes(p?.idle_timeout?.state) &&
             p?.virtual_sdcard?.is_active===false &&
@@ -180,7 +238,7 @@
         const filamentSensor=p?.['filament_switch_sensor filament_switch_sensor'];
         const filamentDetected=filamentSensor?.filament_detected;
         return JSON.stringify({
-            notifications:s?.state?.socket?.acceptingNotifications===true,
+            targetKey:key, notifications:s?.state?.socket?.acceptingNotifications===true,
             operationIdle, operationBusy:active(op?.box_button_state)&&active(op?.operate_state),
             activeSlot:op?.active_slot, flow:m?.task?.flow_id, step:m?.task?.current_step,
             taskPaused:m?.task?.is_paused,
@@ -235,7 +293,7 @@
         const ui=card;
         if (!canEdit(current,n)) { notice='Material editor unavailable in current state.'; model=current; publish(); return; }
         const f=slotInfo(current,n);
-        const draft={slot:n,nozzle:nozzle(current),baseline:JSON.stringify(f),vendor:'',id:'',color:f.color_rgb_str[0],
+        const draft={slot:n,binding:current.binding,nozzle:nozzle(current),baseline:JSON.stringify(f),vendor:'',id:'',color:f.color_rgb_str[0],
             entries:[],loading:true,error:''};
         ui.edit=draft;
         try {
@@ -243,6 +301,7 @@
                 {cache:'no-store',credentials:'same-origin',redirect:'error'});
             if (!response.ok) throw Error('Catalog HTTP '+response.status);
             const entries=parseCatalog(await response.json());
+            requireBinding(draft.binding);
             if (disposed || card!==ui || ui.edit!==draft) return;
             draft.entries=entries;
             const found=entries.find(x=>x.id===f.filament_id && x.vendor===f.vendor_str && x.name===f.filament_str);
@@ -259,7 +318,7 @@
         return checked(m=>{
         if (card!==ui || ui.edit!==d) return;
         const f=slotInfo(m,d.slot), sender=nativeSender();
-        if (!canEdit(m,d.slot) || nozzle(m)!==d.nozzle || JSON.stringify(f)!==d.baseline || !sender) {
+        if (m.binding!==d.binding || !canEdit(m,d.slot) || nozzle(m)!==d.nozzle || JSON.stringify(f)!==d.baseline || !sender) {
             notice='Slot or printer state changed. Reopen editor and check material.';
             ui.edit=null; model=m; publish(); return;
         }
@@ -268,14 +327,15 @@
         const expected={...entry,color:d.color.toUpperCase()};
         ui.edit=null;
         if (matches(f,expected)) {notice='No material changes.';publish();return;}
-        pending={slot:d.slot,expected};
+        pending={slot:d.slot,expected,binding:m.binding};
         notice='Material update requested. Waiting for printer data.';
         publish();
-        pendingTimer=setTimeout(()=>endPending('Material update not confirmed. Check printer data before retrying.'),30000);
+        pendingTimer=setTimeout(()=>requestTimeout('Material update not confirmed. Check printer data before retrying.'),30000);
         try {
+            requireBinding(m.binding);
             sender.sendGcode("UPDATE_FILAMENT_INFORMATION SLOT="+d.slot+" COLOR='"+expected.color.slice(1)+
                 "' VENDOR='"+entry.vendor+"' FILAMENT='"+entry.name+"'");
-        } catch(e) {endPending('Material command could not be sent: '+String(e.message || e));}
+        } catch(e) {if (pending?.bindingLost) statusFailure(e); else endPending('Material command could not be sent: '+String(e.message || e));}
         });
     }
     function renderEditor(h,ui) {
@@ -283,7 +343,7 @@
         if (!d) return null;
         const vendors=[...new Set(d.entries.map(x=>x.vendor))].sort();
         const materials=d.entries.filter(x=>x.vendor===d.vendor).sort((a,b)=>a.name.localeCompare(b.name));
-        const locked=!canEdit(ui.model,d.slot) || ui.pendingSlot!==null || ui.checking;
+        const locked=ui.model.binding!==d.binding || !canEdit(ui.model,d.slot) || ui.pendingSlot!==null || ui.checking;
         const select=(label,value,options,change,disabled)=>h('label',{class:'d-flex flex-column text-caption py-1'},[
             label,h('select',{class:'text-body-2 pa-2',style:{width:'100%',color:'inherit',border:'1px solid #888',borderRadius:'4px',background:'inherit'},
                 attrs:{disabled,'aria-label':label},domProps:{value},on:{change:e=>change(e.target.value)}},
@@ -340,7 +400,9 @@
             ' °C. QIDI controls the actual heating and movement.\nConfirm the physical filament matches this profile, '+
             'the path and print area are clear, and you are at the printer. For Load, confirm no external filament is loaded.';
         if (!window.confirm(question)) return;
+        requireBinding(before.binding);
         const current=await fetchModel();
+        requireBinding(before.binding);
         acceptStatus(current);
         const sender=nativeSender();
         if (disposed || !card || pending || card.edit || !sender || !canOperate(current,n,action) ||
@@ -348,18 +410,20 @@
             notice='Printer or material state changed. Check and start again.';
             model=current;publish();return;
         }
-        pending={slot:n,action,seen:false,interrupted:false};
+        pending={slot:n,action,seen:false,interrupted:false,binding:current.binding};
         notice=label+' requested. Waiting for native QIDI operation.';
         publish();
         // Keep the lock on timeout; do not silently make another request possible.
         pendingTimer=setTimeout(()=>{
             if (pending?.action) {
+                currentBinding();
                 pending.interrupted=true;
-                notice='Box operation not confirmed. Controls locked; check printer locally before reloading Fluidd.';
+                if (!pending.bindingLost) notice='Box operation not confirmed. Controls locked; check printer locally before reloading Fluidd.';
                 publish();
             }
         },360000);
         try {
+            requireBinding(current.binding);
             sender.sendGcode((action==='load'?'LOAD_FILAMENT_CONTROL':'UNLOAD_FILAMENT_CONTROL')+' SLOT='+n);
         } catch(e) {
             pending.interrupted=true;
@@ -409,8 +473,8 @@
         ]);
     }
     function renderBody(h, m, ui) {
-        if (!m.connected) return [h('div', 'Disconnected')];
-        if (!m.available) return [h('div', 'Waiting for Box data')];
+        if (!m.connected) return [h('div', 'Disconnected'),ui.statusError?h('div',ui.statusError):null,ui.notice?h('div',ui.notice):null];
+        if (!m.available) return [h('div', 'Waiting for Box data'),ui.statusError?h('div',ui.statusError):null,ui.notice?h('div',ui.notice):null];
         const rows = [];
         for (const box of m.boxes.filter(b=>b.online)) {
             rows.push(h('div',{key:'box'+box.i,class:'d-flex align-center flex-wrap pb-1',
@@ -498,10 +562,18 @@
             stopWatching=undefined;
             destroyCard();
             root=next;
+            lastKey=null;bindingEpoch++;
+            model={...model,canRead:false,operationIdle:false};
+            currentBinding();
             if (root?.$store) {
                 stopWatching=root.$watch(()=>snapshot(), raw=>{
                     const live=JSON.parse(raw);
-                    if (!live.connected || !live.notifications) {
+                    const stamp=currentBinding();
+                    if (!stamp || stamp!==model.binding) {
+                        model={...live,canRead:false,operationIdle:false};
+                        statusError=bindingError;
+                        publish();
+                    } else if (!live.connected || !live.notifications) {
                         model={...live,canRead:false,operationIdle:false};
                         if (pending?.action) pending.interrupted=true;
                         publish();

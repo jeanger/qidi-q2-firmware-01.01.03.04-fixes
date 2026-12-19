@@ -1,4 +1,4 @@
-# F17 — restore QIDI Box visibility in Fluidd (preview 0.5.2)
+# F17 — restore QIDI Box visibility in Fluidd (preview 0.5.3)
 
 Target: the audited Q2 SoC package 01.01.03.04 NA with the original Fluidd bundle `index-nyEzQB9T.js`. This is a separate, experimental add-on, not an official Fluidd release. The original bundle and vendor material table are not distributed or replaced.
 
@@ -18,7 +18,7 @@ The bundled dashboard no longer exposes the Box material panel, but the live Vue
 
 The approach was motivated by the community [qidi-q2-fluidd-box-fix](https://github.com/Jonathall/qidi-q2-fluidd-box-fix), which modifies a stock bundle. F17 instead implements a separate helper; it does not redistribute that bundle or the community drop-in. Vendor UI/API internals are not a stable public interface.
 
-## Progress on 18 December 2026
+## Progress on 18–19 December 2026
 
 | Version | Change | Device evidence |
 |---|---|---|
@@ -29,6 +29,7 @@ The approach was motivated by the community [qidi-q2-fluidd-box-fix](https://git
 | 0.5.0 | Native Box load/unload, confirmation dialog, operation progress and local pending guard | Offline preview only; initial requirement for enabled filament sensor would block loading on stock idle Q2. Not installed. |
 | 0.5.1 | Allow raw filament sensor state while automatic events are disabled | Slot 3 Load completed via Fluidd (133 s, native flow success). Unload returned to idle; completion lock required a page reload. |
 | 0.5.2 | Full same-origin status query, rather than relying on partial Vuex task notifications | Operator reported successful repeat Load/Unload cycle without reloading. Offline tests replay partial Vuex, status-query failures and incomplete HTTP responses. |
+| 0.5.3 | Local API/WebSocket/active-instance binding and connection identity checks | Offline regression passed; not installed or tested on hardware. QIDI Vuex configuration fields verified read-only in the existing browser. |
 
 Slots 1–4 correspond to command indexes 0–3. The `slot16` sentinel means no Box slot is reported loaded; it does not prove that an external spool is physically loaded. External spool metadata is shown separately; writing that metadata has not been validated on hardware. Input detection combines `box_inserted_N` and `runout_button`; ambiguous signals display unknown. RFID status fields can return to zero even with a tagged spool present. Do not equate idle RFID status with absence of a tag.
 
@@ -51,6 +52,16 @@ The first Fluidd Load of physical slot 3 started at 22:21:01 and reported “Flo
 
 v0.5.2 uses a full read of the relevant Moonraker objects every two seconds while the card is mounted or a request is pending, and a fresh read before every action (again after confirmation for Load/Unload). No overlapping background reads or writes to the Vuex store. A failed/incomplete HTTP response blocks controls. A matching native flow must be observed before an idle state with zero heater target and consistent loaded-slot fields can confirm completion. Unknown or interrupted outcomes are reported as uncertain; the six-minute motion timeout keeps the local lock. No automatic retry. Reloading removes local state, not the native operation; inspect the printer locally before reloading after uncertainty. The local guard cannot serialize other clients or replace hardware protections. The operator reported the 0.5.2 Load–Unload cycle working after installation; no detailed second trace was retained.
 
+## Local printer instance binding (0.5.3)
+
+The audited QIDI Fluidd bundle exposes `config.apiUrl`, `config.socketUrl`, `config.instances` and `socket.connectionId` in Vuex. On the existing 0.5.2 installation, a read-only browser inspection showed one active instance, the API matching the dashboard origin, a matching `/websocket` endpoint, a positive numeric connection ID and ready/connected notification state. No private device address or connection ID is retained here.
+
+F17 remains a **local-printer-only** add-on. It requires the absolute API URL to match the browser origin (root path), the configured WebSocket URL to match the same host/port and scheme (HTTP → WS, HTTPS → WSS) at `/websocket`, and exactly one active instance with matching URLs. Missing, inconsistent or unsupported configurations fail closed. It also requires a positive safe-integer connection ID and ready API, WebSocket and Klipper connection state.
+
+The status request captures the connection identity and rejects responses if it changes before acceptance. F17 rechecks before every native command, after the Load/Unload confirmation, and before saving a material draft. A detected connection/instance change during a pending RFID, metadata or motion operation prevents completion confirmation and retains the local lock, including after timeout or reconnection. Check the physical printer locally before reloading. No new socket, store mutation, backend or QIDI motion sequence is introduced.
+
+The guards compare the configured endpoint and reported connection identity; they do not independently authenticate the physical device or inspect the native sender's transport internals. Custom reverse-proxy prefixes, alternate WebSocket paths and remote instances are not supported. The UI guard cannot serialize other clients or replace a hardware interlock. Offline tests exercise invalid endpoints, missing fields, stale clicks, changes during HTTP responses and confirmation, stale material drafts and interrupted RFID/material/motion requests. Live 0.5.3 behavior is unverified.
+
 ## Compatibility and preparation
 
 Follow [AGENTS.md](../../AGENTS.md) for exclusive access, cold/idle checks, review, separate approval and off-device backup. The following SHA-256 values identify the audited files, not all packages bearing the version number.
@@ -66,7 +77,8 @@ Follow [AGENTS.md](../../AGENTS.md) for exclusive access, cold/idle checks, revi
 | F17 0.4.0 JS (previous commit) | `9e57de48e930291206bfc8a7f7f021c286d954f5f5b67b4f78ca7c811670a36a` |
 | F17 0.5.0 JS (offline only) | `25aedeaf7c814095244136da62b5dce83b0c9b8e1c0f2855d6862f15849da74f` |
 | F17 0.5.1 JS | `419b5b477c798b8b178c75288330b0d0e48dba4be3bad6d0d2bc3170d8c0beea` |
-| [F17 0.5.2 JS](q2-box.js) | `760b5edb2dad161c476cec801bbb6982d93098836087bcefb3a8e1803f132a11` |
+| [F17 0.5.2 JS (previous commit)](https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes/blob/5b7eafbe0ce4eec9791f32ee025c55ca6edb4ac4/patches/fluidd/q2-box.js) | `760b5edb2dad161c476cec801bbb6982d93098836087bcefb3a8e1803f132a11` |
+| [F17 0.5.3 JS](q2-box.js) | `d814e1df0c7f9ce187a535ca43cf7c858a378674bcdb0c28494f084c0e945046` |
 
 Offline, with a private copy of original index.html, run:
 
@@ -81,7 +93,7 @@ The generator only inserts a single deferred script tag and refuses mismatched i
 ## Permanent installation (manual, after review)
 
 1. Verify actual installed firmware and stock file hashes; stop if unexpected. Back up stock index.html and any previous q2-box.js privately on and off the printer. Preserve owner/mode and record checksums.
-2. Stage and verify the prepared index.html and reviewed q2-box.js. In an exclusive cold/idle maintenance window, install JS in `/home/qidi/fluidd/assets/q2-box.js` and replace `/home/qidi/fluidd/index.html` with the prepared HTML using same-filesystem temporary files and atomic renames. Preserve original index permissions. Do not replace the original hashed bundle. For an existing 0.2–0.5.1 installation the loader is already identical; back up and replace only JS, checking the previous hash.
+2. Stage and verify the prepared index.html and reviewed q2-box.js. In an exclusive cold/idle maintenance window, install JS in `/home/qidi/fluidd/assets/q2-box.js` and replace `/home/qidi/fluidd/index.html` with the prepared HTML using same-filesystem temporary files and atomic renames. Preserve original index permissions. Do not replace the original hashed bundle. For an existing 0.2–0.5.2 installation the loader is already identical; back up and replace only JS, checking the previous hash.
 3. For the editor, verify the real files `/home/qidi/QIDI_Client/resource/filament_config/filament-{0.2,0.4,0.6,0.8}.json`. Create a new `/home/qidi/fluidd/assets/q2-filaments` directory and only four individual symlinks to those files (not the whole resource tree); do not overwrite existing files. Check each local HTTP URL `/assets/q2-filaments/filament-0.4.json` etc. with curl and cmp against the source. Same-origin access only; no external catalog service or vendor material file modification.
 4. Hard-reload Fluidd. Verify native QIDI Box card plus ordinary dashboard, thermals, connection state and material data. Test explicitly while idle, first on a known inserted spool; compare firmware data and displayed material. Do not assign incorrect materials for subsequent printing. Restore actual material metadata after testing. For Load/Unload, verify the physical material matches its profile, confirm a clear path and print area, and supervise the native operation throughout. Verify the buttons are disabled during the flow and re-enabled only after confirmed completion; never start further commands if status is uncertain.
 
@@ -89,8 +101,8 @@ No service restart was necessary on the audit printer. Firmware updates may over
 
 ## Rollback
 
-Restore verified original index.html and remove only the added JS and four links/directory if they were created for F17 (do not delete the symlink targets). For 0.5.2 → an earlier F17 version restore the verified previous JS from backup instead; the loader can remain. Hard-reload and verify. Removing F17 does not undo material changes already stored by the printer. Use the vendor interface to restore correct material metadata if necessary.
+Restore verified original index.html and remove only the added JS and four links/directory if they were created for F17 (do not delete the symlink targets). For 0.5.3 → an earlier F17 version restore the verified previous JS from backup instead; the loader can remain. Hard-reload and verify. Removing F17 does not undo material changes already stored by the printer. Use the vendor interface to restore correct material metadata if necessary.
 
 ## Validation limits
 
-Node syntax and mocked Vue/Vuex tests passed. Local testing also used private real QIDI catalog files; the public synthetic fixture is deliberately smaller. No actual browser automation, all firmware variants, multiple Boxes, multicolor editing, interrupted operations, external spool updates or live printing regression are certified. RFID tag decoding is unverified. Basic Load/Unload and the corrected UI lock were reported working on one Q2; repeated-cycle reliability, failed flows, multiple Boxes, concurrent clients, external spool motion and Eject are untested. No post-change print-quality conclusion.
+Node syntax and mocked Vue/Vuex tests passed, including 0.5.3 instance-binding regressions. Hardware observations below refer to 0.5.2 or earlier; 0.5.3 is offline-tested only. Local testing also used private real QIDI catalog files; the public synthetic fixture is deliberately smaller. No actual browser automation, all firmware variants, multiple Boxes, multicolor editing, interrupted operations, external spool updates or live printing regression are certified. RFID tag decoding is unverified. Basic Load/Unload and the corrected UI lock were reported working on one Q2; repeated-cycle reliability, failed flows, multiple Boxes, concurrent clients, external spool motion and Eject are untested. No post-change print-quality conclusion.

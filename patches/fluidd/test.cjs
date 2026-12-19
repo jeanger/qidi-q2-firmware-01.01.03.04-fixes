@@ -37,7 +37,9 @@ snapshot.print_stats={state:'standby'};
 snapshot.idle_timeout={state:'Ready'};
 snapshot.virtual_sdcard={is_active:false};
 for(let i=0;i<4;i++) snapshot['box_stepper slot'+i]={runout_button:0,rfid_state:0};
-const store={state:{socket:{acceptingNotifications:true},printer:{printer:snapshot},config:{}},getters:{'socket/getConnectionState':true,'printer/getKlippyConnected':true}};
+const origin='http://printer.example.test', socketUrl='ws://printer.example.test/websocket';
+const localConfig=()=>({apiUrl:origin,socketUrl,instances:[{apiUrl:origin,socketUrl,active:true}]});
+const store={state:{socket:{acceptingNotifications:true,apiConnected:true,ready:true,connectionId:42},printer:{printer:snapshot},config:localConfig()},getters:{'socket/getConnectionState':true,'printer/getKlippyConnected':true}};
 function h(tag, props, children){if(arguments.length===2){children=props;props={}}return {tag,props,children};}
 class FakeVue {
  constructor(opts){this.opts=opts;Object.assign(this,opts.data());instance=this;}
@@ -52,15 +54,15 @@ let confirmResult=true, confirmHook; const window={confirm:()=>{confirmHook?.();
 const doc={documentElement:new El(),getElementById:()=>({__vue__:root})};
 const pending=[];const flush=()=>{let n=0;while(pending.length){assert(++n<20);pending.shift()()}};
 let catalogRequests=[];
-let timerCallback, tick, failStatus=false, partialStatus=false, statusCalls=0;
-const ctx={AbortSignal,setInterval:f=>{tick=f;return 1},clearInterval:()=>{},
+let timerCallback, tick, failStatus=false, partialStatus=false, statusCalls=0, responseHook;
+const ctx={AbortSignal,URL,location:{origin},setInterval:f=>{tick=f;return 1},clearInterval:()=>{},
  fetch:async(url)=>{
   if(url.startsWith('/printer/objects/query?')){
    statusCalls++;
    if(failStatus) throw Error('HTTP unavailable');
    const data=JSON.parse(JSON.stringify(snapshot));
    if(partialStatus) delete data.multi_color_controller.task.flow_id;
-   return {ok:true,json:async()=>({result:{status:data}})};
+   return {ok:true,json:async()=>{responseHook?.();return {result:{status:data}};}};
   }
   catalogRequests.push(url);return {ok:true,json:async()=>syntheticCatalog}
  },window,document:doc,requestAnimationFrame:f=>pending.push(f),setTimeout:f=>{timerCallback=f;return 1},clearTimeout:()=>{},MutationObserver:class{constructor(f){obs=f}observe(){}disconnect(){disconnected=true}}};
@@ -185,8 +187,111 @@ assert.equal(instance.pendingSlot,3);assert(motion('Load Slot 4').props.attrs.di
 Object.assign(operation,{box_button_state:0,operate_state:0,active_slot:'slot16'});
 Object.assign(task,{flow_id:null,current_queue:[],current_step:''});
 snapshot.extruder.target=0;input.filament_detected=false;update();flush();await poll();assert.equal(instance.pendingSlot,null);
+// Binding failures must block even stale click callbacks, not just disabled buttons.
+const initialCount=sent.length;
+const staleClick=motion('Load Slot 4').props.on.click;
+const staleRfid=getRFID(instance.vnode())[0].props.on.click;
+const staleEdit=edit('Slot 4').props.on.click;
+const config=store.state.config;
+const socket=store.state.socket;
+for(const invalidate of [
+ ()=>{config.apiUrl='http://other.example.test'},
+ ()=>{config.apiUrl=origin+'/proxy'},
+ ()=>{config.socketUrl='ws://other.example.test/websocket'},
+ ()=>{config.socketUrl='ws://printer.example.test:81/websocket'},
+ ()=>{config.socketUrl='wss://printer.example.test/websocket'},
+ ()=>{config.socketUrl=socketUrl+'?different=1'},
+ ()=>{config.instances[0].apiUrl='http://other.example.test'},
+ ()=>{config.instances[0].socketUrl='ws://other.example.test/websocket'},
+ ()=>{config.instances.push({...config.instances[0]})},
+ ()=>{config.instances[0].active=false},
+ ()=>{delete config.instances},
+ ()=>{delete config.apiUrl},
+ ()=>{delete socket.connectionId},
+ ()=>{socket.connectionId=0},
+ ()=>{socket.ready=false},
+ ()=>{socket.apiConnected=false},
+ ()=>{socket.acceptingNotifications=false},
+ ()=>{socket.connecting=true},
+ ()=>{socket.disconnecting=true}
+]){
+ invalidate();
+ // Do not deliver a watcher notification before the stale click.
+ const calls=statusCalls;
+ await staleClick();await staleRfid();await staleEdit();
+ assert.equal(sent.length,initialCount);
+ assert.equal(statusCalls,calls,'invalid target must not be queried');
+ assert(!instance.edit);
+ update();flush();await poll();
+ assert.match(text(),/Controls blocked/);
+ assert(motion('Load Slot 4').props.attrs.disabled);
+ assert(getRFID(instance.vnode()).every(x=>x.props.attrs.disabled));
+ Object.assign(config,localConfig());
+ Object.assign(socket,{connectionId:42,ready:true,apiConnected:true,acceptingNotifications:true,connecting:false,disconnecting:false});
+ update();flush();await poll();
+ assert(!motion('Load Slot 4').props.attrs.disabled);
+}
+// A new connection during the asynchronous response invalidates the response.
+responseHook=()=>{socket.connectionId++;responseHook=null};
+await staleClick();assert.equal(sent.length,initialCount);assert.match(text(),/Controls blocked/);
+await poll();assert(!motion('Load Slot 4').props.attrs.disabled);
+// Switching connection after operator confirmation must require a new confirmation.
+confirmHook=()=>{socket.connectionId++};
+await staleClick();assert.equal(sent.length,initialCount);confirmHook=null;
+await poll();
+// Opening an editor on an old connection cannot authorize a later save.
+await edit('Slot 4').props.on.click();await wait();
+instance.edit.color='#112233';
+socket.connectionId++;update();flush();await poll();
+assert(save().props.attrs.disabled);
+await save().props.on.click();assert.equal(sent.length,initialCount);
+assert(!instance.edit);
+// A native flow observed on the old connection cannot complete on a new one.
+await staleClick();assert.equal(sent.length,initialCount+1);
+Object.assign(operation,{box_button_state:1,operate_state:1,active_slot:'slot3'});
+Object.assign(task,{flow_id:1,current_queue:['BOX_HEAT'],current_step:'BOX_HEAT'});
+update();flush();await poll();
+socket.connectionId++;update();flush();
+Object.assign(operation,{box_button_state:0,operate_state:0,active_slot:'slot16'});
+Object.assign(task,{flow_id:null,current_queue:[],current_step:''});
+b.loaded_slot=b.last_load_slot='slot3';input.filament_detected=true;
+await poll();
+assert.equal(instance.pendingSlot,3);
+assert.match(text(),/connection changed during request/);
+assert.doesNotMatch(text(),/completed according/);
+assert(motion('Unload Slot 4').props.attrs.disabled);
+await motion('Unload Slot 4').props.on.click();assert.equal(sent.length,initialCount+1);
+// Simulate an explicit page reload after local physical verification.
+const reload=async()=>{
+ window.q2BoxPreviewRemove();
+ vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'q2-box.js'),'utf8'),ctx);
+ flush();await wait();
+};
+b.loaded_slot=b.last_load_slot='slot16';input.filament_detected=false;
+await reload();
+assert(!motion('Load Slot 4').props.attrs.disabled);
+// Pending RFID/material results cannot be accepted from a replacement connection.
+await getRFID(instance.vnode())[3].props.on.click();
+assert.equal(sent.at(-1),'READ_RFID SLOT=3');
+snapshot.box_extras.boxes[0].filament_info[3].read_rfid_state=1;
+snapshot['box_stepper slot3'].rfid_state=1;update();flush();await poll();
+socket.connectionId++;
+snapshot.box_extras.boxes[0].filament_info[3].read_rfid_state=0;
+snapshot['box_stepper slot3'].rfid_state=0;update();flush();await poll();
+timerCallback();assert.equal(instance.pendingSlot,3);
+assert.doesNotMatch(text(),/reading ended/);
+await reload();
+await edit('Slot 4').props.on.click();await wait();
+instance.edit.color='#112233';await save().props.on.click();
+assert.match(sent.at(-1),/^UPDATE_FILAMENT_INFORMATION SLOT=3 /);
+socket.connectionId++;
+snapshot.box_extras.boxes[0].filament_info[3].color_rgb_str=['#112233'];
+update();flush();await poll();timerCallback();
+assert.equal(instance.pendingSlot,3);
+assert.doesNotMatch(text(),/confirmed by printer/);
+await reload();
 // A request that never reaches observed flow remains locked on timeout.
-await motion('Load Slot 4').props.on.click();assert.equal(sent[5],'LOAD_FILAMENT_CONTROL SLOT=3');timerCallback();
+await motion('Load Slot 4').props.on.click();assert.equal(sent.at(-1),'LOAD_FILAMENT_CONTROL SLOT=3');timerCallback();
 assert.equal(instance.pendingSlot,3);assert.match(text(),/Controls locked/);
 assert(motion('Load Slot 4').props.attrs.disabled);
 let button=instance.vnode().props.scopedSlots['collapse-button']();button.props.on.click();
@@ -200,6 +305,6 @@ store.state.config.layoutMode=false;update();flush();await poll();assert.equal(c
 root.$children=[];obs([{target:col}]);flush();assert.equal(col.children.length,1);assert(instance.destroyed);
 root.$children=[thermal];obs([{target:col}]);flush();assert.equal(col.children.length,2);
 window.q2BoxPreviewRemove();assert.equal(col.children.length,1);assert(unwatched&&disconnected);
-console.log('PASS: full-status query with partial Vuex task replay, failed/incomplete HTTP blocking, load/unload observed-flow replay, duplicate lock, confirmation cancellation and recheck, external sensor guard, timeout lock; material edit, vendor reset, catalogs, confirmation, stale state, busy guards, external mock; native component selection, synthetic data, collapse, disconnect, route/layout cleanup');
+console.log('PASS: local API/socket/instance binding, invalid targets, connection changes during response/confirmation/editor/native flow; full-status query with partial Vuex task replay, failed/incomplete HTTP blocking, load/unload observed-flow replay, duplicate lock, confirmation cancellation and recheck, external sensor guard, timeout lock; material edit, vendor reset, catalogs, confirmation, stale state, busy guards, external mock; native component selection, synthetic data, collapse, disconnect, route/layout cleanup');
 
 })().catch(e=>{console.error(e);process.exitCode=1});
