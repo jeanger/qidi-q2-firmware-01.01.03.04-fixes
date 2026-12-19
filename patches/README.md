@@ -74,3 +74,7 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 ## F18 — Box stepper in PAUSE
 
 [Minimal macro diff, exact hashes for four macro baselines, offline tests, install order and rollback](pause/README.md). Independent of F15 and L01; applied last to the macro and rolled back before L01 or F15. No change to sensor or buffer protection. Live pause verification pending. [F19](../docs/19-box-sync.md) investigates silent loss of extrusion separately; no F19 patch exists.
+
+## F20 — reduced startup purge (work in progress)
+
+[Investigation, exact-input offline preview and rollback](../docs/20-reduced-startup-purge.md). Optional two-line candidate, no device installation or measured benefit. Uses the existing offline generator; no new installer.

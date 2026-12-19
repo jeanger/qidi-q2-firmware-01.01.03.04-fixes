@@ -3,6 +3,7 @@
 import argparse
 import ast
 import difflib
+import hashlib
 import re
 from pathlib import Path
 
@@ -34,11 +35,50 @@ SAVE_NEW = '''            if os.system("sync") != 0:
             self.save_config_pending = bool(pending)'''
 
 
+# F20 v0.1.0: only the operator-reported F04 + F15 + L01 0.1.2 + F18 baseline.
+PURGE_INPUT_SHA256 = '9561860cb2833583f2bb945d2fbee57bf9bf1e4baa1cd5df45dc259020c3936c'
+PURGE_OLD = '    G1 E80 F300\n'
+PURGE_NEW = "    G1 E{40 if params.REDUCED_PURGE|default('0') == '1' else 80} F300\n"
+PURGE_CALL_OLD = '    CLEAR_NOZZLE HOTEND={hotendtemp}\n'
+PURGE_CALL_NEW = '    CLEAR_NOZZLE HOTEND={hotendtemp} REDUCED_PURGE=1\n'
+
+
+def reduced_startup_purge(source):
+    sections = list(re.finditer(r'^\[[^\]\n]+\][ \t]*$', source, re.M))
+    edits = []
+    for name, old, new, context in (
+        ('CLEAR_NOZZLE', PURGE_OLD, PURGE_NEW,
+         '    G92 E0\n    G1 E5 F80\n    G92 E0\n' + PURGE_OLD
+         + '    G92 E0\n    G1 E-2 F200\n'),
+        ('PRINT_START', PURGE_CALL_OLD, PURGE_CALL_NEW,
+         '    SET_PRINT_SUB_STATUS SUB_STATUS=clear_nozzle\n' + PURGE_CALL_OLD),
+    ):
+        matches = [i for i, m in enumerate(sections)
+                   if m.group().strip().lower() == f'[gcode_macro {name.lower()}]']
+        if len(matches) != 1:
+            raise ValueError(f'Expected exactly one {name} macro section')
+        i = matches[0]
+        start = sections[i].start()
+        end = sections[i+1].start() if i+1 < len(sections) else len(source)
+        block = source[start:end]
+        if block.count(context) != 1 or block.count(old) != 1 or 'REDUCED_PURGE' in block:
+            raise ValueError(f'Unexpected {name} purge context; refusing patch')
+        edits.append((start, end, block.replace(old, new, 1)))
+    for start, end, block in sorted(edits, reverse=True):
+        source = source[:start] + block + source[end:]
+    return source
+
+
 def transform(kind, raw):
     crlf = b'\r\n' in raw
     if b'\r' in raw.replace(b'\r\n', b'') or (crlf and b'\n' in raw.replace(b'\r\n', b'')):
         raise ValueError('Mixed or unsupported line endings; refusing patch')
     source = raw.decode('utf-8').replace('\r\n', '\n')
+    if kind == 'reduced-startup-purge':
+        if hashlib.sha256(raw).hexdigest() != PURGE_INPUT_SHA256:
+            raise ValueError('F20 requires the exact audited input SHA-256')
+        result = reduced_startup_purge(source)
+        return result.replace('\n', '\r\n' if crlf else '\n').encode('utf-8')
     if kind == 'adaptive-mesh':
         old, new = MESH_OLD, MESH_NEW
         sections = list(re.finditer(r'^\[[^\]\n]+\][ \t]*$', source, re.M))
@@ -77,7 +117,7 @@ def transform(kind, raw):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('kind', choices=['adaptive-mesh', 'save-config'])
+    parser.add_argument('kind', choices=['adaptive-mesh', 'save-config', 'reduced-startup-purge'])
     parser.add_argument('source', type=Path)
     parser.add_argument('--output', type=Path, help='Create a new file, never overwrite')
     args = parser.parse_args()
@@ -85,7 +125,6 @@ def main():
         raw = args.source.read_bytes()
         result = transform(args.kind, raw)
         print(''.join(difflib.unified_diff(raw.decode().splitlines(True), result.decode().splitlines(True), fromfile='original', tofile='patched')), end='')
-        import hashlib
         print(f'Original SHA-256: {hashlib.sha256(raw).hexdigest()}')
         print(f'Patched  SHA-256: {hashlib.sha256(result).hexdigest()}')
         if args.output:
