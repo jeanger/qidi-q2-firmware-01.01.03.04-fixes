@@ -4,6 +4,7 @@
 
 - 🇬🇧 [English – Inside the QIDI Q2 Firmware](Description.md)
 - 🇩🇪 [Deutsch – QIDI Q2 im Firmware-Check](Beschreibung.md)
+- [Known issues — upstream reports, local findings and validation status](KNOWN_ISSUES.md)
 
 Independent technical investigation of the QIDI Q2 stock firmware. The project documents observed defects, upstream fixes, local workarounds and measured results without replacing the original printer control stack.
 
