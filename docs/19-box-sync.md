@@ -22,9 +22,27 @@ Related independent community reports:
 - [Issue #32](https://github.com/QIDITECH/QIDI_Q2/issues/32) concerns a different Box runout/toolchange failure.
 These reports are not vendor confirmation of a shared root cause.
 
+## Supervised Benchy on 19 December 2026
+
+The operator confirmed a clean, complete print from physical Box slot 3 (`slot2`) with SUNLU High Speed PLA+ and the lid removed. Klipper reported `complete` at 02:06:25. The local monitor captured 641 snapshots from 01:34:56 to 02:07:04, typically three seconds apart (range 2–4 s).
+
+For the comparison we used the 442 samples from 01:43:19 through 02:05:28, starting when both drives were enabled after preparation and ending just before the filament switch was disabled during shutdown.
+
+| Signal | Observed in that window |
+|---|---|
+| Nozzle | Target 210 °C throughout, measured 208.83–211.41 °C |
+| Chamber | 23.04–30.97 °C |
+| Hotend fan | 100% command, approximately 15,749–16,072 rpm |
+| Feed state | Extruder and slot2 enabled, loaded_slot and saved slot_sync both slot2, load_retry_num zero |
+| Filament switch | Enabled and reporting filament present in every sample |
+
+The exposed buffer Hall/photo values stayed zero/false even on this successful run. Their relationship to PB0 remains unverified. Motor enable flags, commanded E motion and a presence switch cannot establish how far the filament actually moved. Short transitions between samples could be missed. This trace covers the successful run only.
+
+The failure did not recur here. The nozzle target and chamber temperature differed from the failed job, and equivalent geometry, duration, retractions and flow demand have not been established. The comparison cannot identify heat creep, exclude an intermittent Box problem or validate F18's PAUSE path. For a more informative comparison, use the original model and matching toolpaths if available, record the feed path, temperatures and layer at any symptom, and follow the supervised comparison below.
+
 ## Read-only monitoring
 
-The operator started a supervised Benchy comparison with the lid removed on 19 December, using a local polling script. Results pending. [monitor_box.py](../tools/monitor_box.py) provides the same read-only API fields at a two-second interval (slot2; select the matching physical slot for other tests). It uses localhost Moonraker and writes only JSON lines to stdout; no G-code, motion or writes to printer settings. The packaged script was syntax-checked, not separately run on the printer. For standalone execution with Python 3.9+ on the printer, review the script offline and copy only this unprivileged monitor to a private location. Run it on the printer with:
+[monitor_box.py](../tools/monitor_box.py) queries the same read-only API fields and sleeps two seconds after each request (slot2; select the matching physical slot for other tests). It uses localhost Moonraker and writes only JSON lines to stdout; no G-code, motion or writes to printer settings. The packaged script was syntax-checked, not separately run on the printer. For standalone execution with Python 3.9+ on the printer, review the script offline and copy only this unprivileged monitor to a private location. Run it on the printer with:
 
 ```sh
 python3 -u monitor_box.py --slot 2 | tee "/tmp/q2-f19-$(date +%Y%m%d-%H%M%S).jsonl"
@@ -32,6 +50,6 @@ python3 -u monitor_box.py --slot 2 | tee "/tmp/q2-f19-$(date +%Y%m%d-%H%M%S).jso
 
 Stop with Ctrl+C. Keep the captured logs private and inspect/redact before sharing. API status and commanded extrusion velocity are not measured filament motion. A missing field or error is not proof of a fault. Avoid polling at high rates on the resource-limited host.
 
-First clear the obstruction using the normal supported process, confirm extrusion and fan function and supervise any normal print. Stop at loss of extrusion; do not intentionally jam, obstruct sensors or force wrapping errors. Compare external spool versus Box with the same material and print profile, adequate ventilation (lid removed), comparable thermal conditions and same print geometry; change only the feed path between the comparison runs. A successful short print does not exclude long-duration faults.
+If an obstruction is present, clear it using the normal supported process, confirm extrusion and fan function and supervise any normal print. Stop at loss of extrusion; do not intentionally jam, obstruct sensors or force wrapping errors. Compare external spool versus Box with the same material and print profile, adequate ventilation (lid removed), comparable thermal conditions and same print geometry; change only the feed path between the comparison runs. A successful short print does not exclude long-duration faults.
 
 No F19 firmware change has been proposed or installed.
