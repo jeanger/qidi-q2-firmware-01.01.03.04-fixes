@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch printer configuration directory
+
+[Path]
+PathChanged=/home/qidi/printer_data/config
+
+[Install]
+WantedBy=multi-user.target

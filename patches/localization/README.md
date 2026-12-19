@@ -109,4 +109,6 @@ SMART_STATUS Status updated: MODE=1, SCREEN=0, TIMELAPSE=1
 [smart_output_pin caselight] Lighting sync: SCREEN=OFF, PRINT=standby, AI=0, TIMELAPSE=1 -> LIGHT=OFF
 ```
 
+The 19 December follow-up reported L02 0.2.0 still installed (probe.py prefix `7592b271…`). L02 0.2.1 is published but has not been installed on this device.
+
 This confirms startup and selected English messages, not a full print, AI detection, power-loss recovery, cloud/Box operation, or live rollback test. The captured startup still contained two Chinese diagnostics: weight-sensor configuration success (located in a compiled cs1237 module) and an unavailable serial port (origin not established). The missing serial interface is a real unresolved warning, not a translation failure. No compiled extension is modified. Help strings, API responses, exceptions, potentially machine-read recovery messages and Chinese comments remain deliberately outside the scope. Proprietary client parsing of changed log/console strings cannot be ruled out. No claims are made about improved print quality.

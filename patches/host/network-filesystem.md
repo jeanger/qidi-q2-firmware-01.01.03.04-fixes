@@ -18,6 +18,66 @@ The helper deliberately targets the observed failed service (exit status 100) an
 
 **Power-loss recovery is not validated.** An async filesystem can lose recent writes during sudden power loss; no claim of equivalent crash durability is made. Do not apply if this tradeoff is unacceptable. Full eMMC recovery is untested.
 
+### Optional configuration writeback mitigation (F03 / audit A-04)
+
+[The two systemd templates](config-sync/) watch the top-level configuration directory and request filesystem writeback after a two-second delay. See [F03](../../docs/03-rockchip.md#configuration-durability) for the source analysis. This is not a transactional SAVE_CONFIG fix, a replacement for off-device backups, or a prerequisite for F03.
+
+`PathChanged` is non-recursive and triggers a oneshot service. The delay is intended to collect the temporary-file write and subsequent renames in one invocation; events can coalesce while the service is running, and a distinct invocation for every change is not guaranteed. `sync -f` flushes the filesystem containing the directory, not only its files. The nominal delay plus scheduling and writeback latency is an estimate, not a measured or guaranteed residual loss window. Changes such as SAVE_VARIABLE may also trigger the service during printing; F12 already fsyncs its own saved-variable data. The sync runs in a separate process, but storage contention and scheduling effects remain possible.
+
+**Installation** (manual, not part of the drop-in installer): review both files and verify the actual configuration directory, systemd version and availability of `/bin/sleep` and `/bin/sync -f`. Confirm that neither unit exists (including overrides), keep verified off-device backups of configuration and any relevant unit state, and follow [AGENTS.md](../../AGENTS.md) and the [cold/idle preflight](../README.md). The template SHA-256 values are:
+
+| File | SHA-256 |
+|---|---|
+| q2-config-sync.path | `d9553b691de8f18475da43afb4da5dc267367ac82b0ed2d6147e6b274463c6bc` |
+| q2-config-sync.service | `dc532016e1b92a6438b00d36d7e72cc25a6d5569ad15d44ec428f3c411101325` |
+
+From a protected, reviewed repository checkout on the printer, as root and only with exclusive cold/idle maintenance and explicit approval:
+
+```sh
+test ! -e /etc/systemd/system/q2-config-sync.service &&
+test ! -L /etc/systemd/system/q2-config-sync.service &&
+test ! -e /etc/systemd/system/q2-config-sync.path &&
+test ! -L /etc/systemd/system/q2-config-sync.path &&
+install -m 0644 patches/host/config-sync/q2-config-sync.service /etc/systemd/system/ &&
+install -m 0644 patches/host/config-sync/q2-config-sync.path /etc/systemd/system/ &&
+systemctl daemon-reload &&
+systemctl enable --now q2-config-sync.path
+```
+
+Verify the path is active (waiting). Record the service timestamp before a test; while still cold/idle, create and remove a new empty test file in the watched directory (do not overwrite an existing file). For example, after recording the initial timestamp and obtaining approval for the test:
+
+```sh
+testfile=$(mktemp /home/qidi/printer_data/config/.q2-sync-test.XXXXXX) &&
+rm -- "$testfile"
+```
+
+Allow the service to complete and check for a new timestamp and zero exit status:
+
+```sh
+systemctl show q2-config-sync.service -p ExecMainStartTimestamp -p ExecMainStatus
+systemctl status q2-config-sync.path q2-config-sync.service --no-pager
+```
+
+An inactive (dead) oneshot after successful completion is normal; status may return nonzero for the inactive service. Require the updated timestamp and successful exit, not a continuously running service.
+
+On the audited Debian 11 / systemd 247.3-7+deb11u4 device, the manually installed path was active (waiting) from 14:06:45 on 19 December 2026. Creating and deleting `.q2-sync-test` triggered the service at 14:08:51; sync started at 14:08:53 and returned 0/SUCCESS. The operator reported that journalctl showed "No entries" despite service execution; do not rely solely on journal start/finish messages. A real SAVE_CONFIG trigger, reboot persistence, printing under sustained load and power-loss recovery are not validated. Until an actual SAVE_CONFIG has been checked, additionally run `sync` manually after SAVE_CONFIG and wait for successful completion before a normal shutdown. Never induce power loss to test this.
+
+**Rollback:** while cold/idle, compare both installed files with the reviewed templates; stop if they differ or have other owners/uses. Disable the path, let an in-flight sync finish, remove only these two newly installed files, reload systemd, and verify that the path is inactive and no longer enabled:
+
+```sh
+systemctl disable --now q2-config-sync.path
+```
+
+After confirming the service has finished, as root:
+
+```sh
+rm -- /etc/systemd/system/q2-config-sync.service /etc/systemd/system/q2-config-sync.path
+systemctl daemon-reload
+systemctl status q2-config-sync.path q2-config-sync.service --no-pager
+```
+
+The unit files should no longer load. Restore any pre-existing configuration from backup rather than deleting it. This rollback does not change F03 mount settings.
+
 ## ADB and remote services
 
 ADB uses the vendor profile override and preserves USB gadget settings. After reboot check TCP 5555 is absent and review all listeners. USB ADB remains untested. The VPN helper disables the known units at boot, including frpc if previously enabled. It does not stop live services or delete configuration. Preserve the recorded original enable states for rollback. Check service inactivity as well as enable state after reboot; xl2tpd previously remained active despite disable --now. This is not a guarantee of cloud isolation; MQTT can still reconnect and other activation paths may exist. Router-level IPv4/IPv6 rules are independent.

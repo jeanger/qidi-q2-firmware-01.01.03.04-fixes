@@ -89,13 +89,13 @@ The [README finding table](README.md#findings-inventory) is the authoritative lo
 
 | Finding | Classification and current evidence |
 |---|---|
-| [F03](docs/03-rockchip.md) | Integration defect; filesystem workaround verified after reboot; power-loss recovery untested. |
+| [F03](docs/03-rockchip.md) | Integration defect; filesystem workaround verified after reboot; optional configuration writeback template triggered by a test file only; actual SAVE_CONFIG and power-loss recovery untested. |
 | [F05](docs/05-save-config.md) | Pending-status inconsistency after F04; offline tests, live verification pending. |
 | [F07](docs/07-host-tuning.md) | Optional resource management, not a proven performance fix. |
 | [F08](docs/08-m204.md) | Macro defect; console checks passed; optional acceleration trial is separate. |
 | [F09](docs/09-electronics.md) | Optional monitoring; unsupported mainboard sensor rolled back. |
 | [F12](patches/variables/README.md) | In-place persistence risk; atomic replacement tested locally, power-loss behaviour untested. |
-| [F13](patches/probe/README.md) | Retry logic correction; offline tests and normal probing, hardware retry path untested. |
+| [F13](patches/probe/README.md) | Retry logic correction; offline tests and normal probing, hardware retry path untested. Review F15 before or alongside F13 because PRINT_START errors can reach the Z-offset save path. |
 | [F18](patches/pause/README.md) | Incorrect motor name confirmed; offline rendering passed, installed pause path not hardware validated. |
 | [F16](docs/16-zram.md) | Deferred optional memory optimization; no implementation or kernel replacement. |
 | [F19](docs/19-box-sync.md) | Motion continued without extrusion at 230 °C. A monitored XYZ calibration cube from the same Box slot finished cleanly at 210 °C with the lid removed. The exposed buffer fields stayed zero/false even on the clean run. Cause unresolved, no patch. |

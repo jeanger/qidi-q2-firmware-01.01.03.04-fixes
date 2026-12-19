@@ -1,0 +1,7 @@
+[Unit]
+Description=Flush printer configuration changes to storage
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 2
+ExecStart=/bin/sync -f /home/qidi/printer_data/config

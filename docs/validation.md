@@ -23,7 +23,8 @@
 | Cold boot / internal Voron Cube | Completed before F08/F09 |
 | QIDI Box initialization | Observed |
 | AI service disabled | Verified; AI unavailable |
-| Async/noatime after reboot | Verified |
+| Async/noatime after reboot | Verified; 19 December ext4 options included delalloc, auto_da_alloc, data=ordered, commit=5, barrier, errors=continue. |
+| [Optional configuration writeback](../patches/host/network-filesystem.md#optional-configuration-writeback-mitigation-f03--audit-a-04) | Operator-reported manual installation on Debian 11/systemd 247.3-7+deb11u4; path active, test-file trigger observed, sync exited 0. Real SAVE_CONFIG, reboot persistence and power-loss recovery unverified. Two seconds is the configured delay, not a measured durability bound. |
 | SAVE_CONFIG_QD patch | Offline syntax and synthetic logic tests passed; next-print behavior unverified |
 | Newly packaged shell helpers and preflight API queries | Physical execution untested |
 | Adaptive mesh purge/edge/multi-object fallback | Unverified |
@@ -32,6 +33,18 @@
 | Wired Ethernet, USB ADB, full camera/timelapse regression | Untested |
 | Sustained worst-case load | Untested |
 | Full eMMC restore | Untested |
+
+## Read-only follow-up on 19 December 2026
+
+Operator-reported SHA-256 prefixes, matched to the published expected digests (prefixes only, not a new independent full-file verification):
+
+| File | Reported prefix | Matching published variant |
+|---|---|---|
+| gcode_macro.cfg | `9561860c…` | F15 + L01 0.1.2 + F18 |
+| probe.py | `7592b271…` | F13 + L02 |
+| gcode_move.py | `d85694a1…` | F15 patched counterpart |
+
+The reported hashes support the presence of the complete F15 pair; L02 on the device remains 0.2.0, not the published 0.2.1. The audit reports printer.cfg line 569 contains `on_error_gcode: CANCEL_PRINT`; the [F13/F15 interaction](../patches/probe/README.md) is a source-based risk assessment, not a live fault test. The current unrotated klippy.log had zero matches for "Timer too close" or "Missed scheduling"; no F11 rejection messages were found in the searched klippy.log* files. Neither finding proves absence of stalls or heater-limit violations. Compiled-module string evidence is described in the [F11 notes](../patches/box/README.md).
 
 Before changing anything, keep off-device backups of original files, configs, service states, a consistent Moonraker database, vendor package and verified toolhead snapshots. Local backups written by helpers are not a substitute; copy them off-device securely. QIDI issue #43 independently reports deletion of configuration and calibration files during updates on 01.01.03.02 and 01.01.03.04. A firmware version check alone is not proof that a package matches the running files. An application snapshot is not a full flash backup. Plan full eMMC imaging offline with a proven restore procedure. Never publish raw private backups.
 

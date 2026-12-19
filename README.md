@@ -45,7 +45,7 @@ F14 is absent from the current numbering; no finding is documented under that id
 |---|---|---|
 | [F01: LIS2DW sampling](docs/01-accelerometer.md) | Firmware defect | 389.08 → 1598.35 Hz; recorded flash read-back verification |
 | [F02: AI application](docs/02-algo-app.md) | Startup failure; packaging defect reported independently | Service disabled on test printer, not repaired |
-| [F03: Rockchip initialization](docs/03-rockchip.md) | Integration defect and optional workaround | Async/noatime verified after reboot; power-loss recovery untested |
+| [F03: Rockchip initialization](docs/03-rockchip.md) | Integration defect and optional workaround | Async/noatime verified after reboot; optional config writeback template triggered by a test file; real SAVE_CONFIG and power-loss recovery untested |
 | [F04: Adaptive mesh](docs/04-adaptive-mesh.md) | Experimental change | 3×3 profiles on two objects; purge geometry must be checked |
 | [F05: SAVE_CONFIG_QD](docs/05-save-config.md) | Status inconsistency after F04 | Offline tests passed; live post-patch print verification pending |
 | [F06: Networking](docs/06-network.md) | Integration and local hardening | Partial validation; wired Ethernet and USB ADB untested |

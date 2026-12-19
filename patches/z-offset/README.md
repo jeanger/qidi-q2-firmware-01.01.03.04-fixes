@@ -13,6 +13,8 @@ In the audited macros, PRINT_START resets the G-code Z offset to zero before loa
 
 The change does not prevent every kind of wrong offset. F12 protects persistence of bytes but cannot decide whether a value should be saved. F15 addresses the specific temporary-reset path, not physical probe calibration. Keep the vendor macros if no relevant issue exists or compatibility cannot be established.
 
+The 19 December read-only follow-up reported `on_error_gcode: CANCEL_PRINT` in printer.cfg, and hash prefixes consistent with both components of F15 (macro with L01 and F18). A bounded F13 failure during PRINT_START can reach the cancellation/save_zoffset path; prefer F15 before or with F13 where compatible. The guard covers the temporary-reset window described above, not every possible cancellation state. See [F13](../probe/README.md) and [validation](../../docs/validation.md#read-only-follow-up-on-19-december-2026).
+
 ## Offline verification
 
 Use an unprivileged Linux account with Python 3.9+, Jinja2 and GNU patch. Put private copies of both exact input files in one directory and preserve mixed line endings. The runner verifies the input and patch hashes, applies and reverses the patch in temporary copies, then runs the real Python methods with mocked printer dependencies and renders selected macros with Jinja2. It neither writes live settings nor connects to hardware.

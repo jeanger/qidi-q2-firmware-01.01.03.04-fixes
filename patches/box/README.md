@@ -24,6 +24,10 @@ After restarting the Klipper service with both files, Klipper reported ready. Bo
 
 Fluidd accepted 40 °C without the warning and displayed 100% requested power. The operator reported that zero also worked. The zero-power API reading above preceded that test. There was no separate post-test power capture, sustained drying test, cold boot validation, physical multi-Box test or hardware boundary test.
 
+### Read-only follow-up (19 December 2026)
+
+The operator reported the string `set_temp` in box2base.so, box_extras.so, closed_loop.so and heater_air_core.cpython-39-aarch64-linux-gnu.so. This makes direct setter calls from proprietary components plausible, but neither establishes calls on Box heater instances nor proves that every target-setting path passes the F11 guards. No "Invalid target for" or "Invalid internal target" matches were reported in the searched klippy.log* files. This is not evidence of complete runtime coverage or absence of invalid requests. Keep boundary testing offline.
+
 ## Offline verification
 
 Use a trusted checkout, Python 3.9+ and GNU patch as an unprivileged user on a separate computer. Supply private byte-for-byte copies of box_config.py and heaters.py from klippy/extras. Preserve CRLF. Review the [SHA-256 manifest](hashes.json) and test code before running. The suite executes the verified modules with mocked hardware.

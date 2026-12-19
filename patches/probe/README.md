@@ -8,6 +8,12 @@ The stock Python probe session increments its retry counter when a sample set ex
 
 Credit to the [Q2 Tweaked probe retry module](https://github.com/muchak1994-lpg/qidi-q2-0204-tweaked/blob/0fc11f53d1122459c6391c7bb9db195e01efad78/modules/probe-retry-fix/module.json) for identifying this issue and the repair approach. That module credits Valve-Oil (thelegendtubaguy) and the Max4/Plus5 work. Its stock probe.py for 01.01.02.04 matches the original hash on this 01.01.03.04 test device. This is a separate, narrowly scoped implementation; matching this one file is not proof of firmware-wide compatibility.
 
+## Interaction with F15
+
+On 19 December the operator reported `on_error_gcode: CANCEL_PRINT` at line 569 of printer.cfg. A probe retry exhaustion during PRINT_START can therefore reach CANCEL_PRINT and save_zoffset. If this happens after the temporary Z reset but before the saved offset is reloaded, the original macros may persist the temporary zero over a nonzero saved offset. F15 guards that specific path; the reported macro and gcode_move.py hashes match the patched pair (including subsequent L01/F18 macro changes).
+
+Review [F15](../z-offset/README.md) before applying F13; where the exact baselines and recovery conditions are met, prefer F15 before or alongside F13. This is a risk-based recommendation, not an installer dependency. No actual probe-fault cancellation or nonzero-offset loss was reproduced on the printer. Do not induce a fault to test it.
+
 ## Scope of the evidence
 
 The Q2 uses probe_air, not the standard [probe] configuration. Its Python loader imports air.PrinterAirProbe. The live process mapped air, cs1237 and hx711 shared objects; strings in air refer to ProbeSessionHelper and WeighEndstopWrapper.home_zero. This supports reuse of the Python session helper but does not establish all runtime paths or the internal sensor semantics. No compiled extension is modified. Eight retained Klipper logs from 8–18 December contained no matching probe tolerance retry messages before the patch.
