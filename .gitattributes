@@ -10,3 +10,4 @@ patches/z-offset/F15.patch -text -whitespace
 
 evidence/recalibration/*.csv -text
 patches/fluidd/q2-box.js -text
+patches/pause/F18.patch -text -whitespace
