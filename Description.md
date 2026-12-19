@@ -100,6 +100,10 @@ Version 0.5 added Load and Unload, invoking only the original QIDI commands. Hea
 
 The card, RFID operation and material editor have been tried on one Q2. A completed RFID operation is not proof of a successful tag read. External spool writes, persistence after material changes and touchscreen synchronization remain unverified. Eject, failure cases and multi-Box motion have not been validated. [F17 preview, source and installation details](patches/fluidd/README.md).
 
+### When filament feed stops but printing continues
+
+An invalid motor name in the PAUSE macro was observed alongside a wrapping-filament warning. [F18](patches/pause/README.md) changes only the motor name; offline checks passed and installation was confirmed, but the corrected pause sequence has not been tested on hardware. A later PLA+ print lost extrusion without pausing. The extracted filament was wavy and marked by gear teeth. Similar incidents have been reported by other Q2 owners. [F19](docs/19-box-sync.md) investigates the Box feed, buffer, mechanical resistance and hotend cooling independently. A read-only monitor and supervised comparisons are planned or underway; there is no F19 fix yet.
+
 ## Which chip are we measuring?
 
 Two lines of configuration brought the Linux processor’s temperature into Fluidd. In a spot check, Linux and Klipper both reported 32.6 °C. The microcontroller on the toolhead also returned a reading, around 22.5 °C. That’s useful for tracking how warm the chip gets. A separate sensor measures the nozzle temperature.
