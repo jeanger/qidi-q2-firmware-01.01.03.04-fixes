@@ -24,6 +24,6 @@ After reviewing and backing up, run as root with the additional flag --apply. Th
 
 Inspect systemctl cat and systemctl show after systemctl daemon-reload. Activate only while cold and idle, preferably through a planned reboot. Confirm printer readiness, correct MCU communication and relevant service logs. For rollback, compare the installed file against the original template; remove only the specific file created by this procedure, reload and reboot while idle. Restore any pre-existing configuration from backup rather than deleting it.
 
-A separate optional [configuration writeback path/service pair](network-filesystem.md#optional-configuration-writeback-mitigation-f03--audit-a-04) is installed manually, not through the drop-in helper. A test-file trigger was observed on one device; actual SAVE_CONFIG and durability remain unverified.
+A separate optional [configuration writeback path/service pair](network-filesystem.md#optional-configuration-writeback-mitigation-f03--audit-a-04) is installed manually, not through the drop-in helper. A test-file trigger and two normal SAVE_CONFIG triggers were observed on one device (operator report); SAVE_CONFIG_QD triggering, reboot persistence and power-loss durability remain unverified.
 
 See [filesystem and network workarounds](network-filesystem.md) for the optional Rockchip/root mount, TCP ADB, remote services and Ethernet MAC helpers. CPU/IRQ and SSH remain documented manual changes.

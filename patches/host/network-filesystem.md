@@ -60,7 +60,20 @@ systemctl status q2-config-sync.path q2-config-sync.service --no-pager
 
 An inactive (dead) oneshot after successful completion is normal; status may return nonzero for the inactive service. Require the updated timestamp and successful exit, not a continuously running service.
 
-On the audited Debian 11 / systemd 247.3-7+deb11u4 device, the manually installed path was active (waiting) from 14:06:45 on 19 December 2026. Creating and deleting `.q2-sync-test` triggered the service at 14:08:51; sync started at 14:08:53 and returned 0/SUCCESS. The operator reported that journalctl showed "No entries" despite service execution; do not rely solely on journal start/finish messages. A real SAVE_CONFIG trigger, reboot persistence, printing under sustained load and power-loss recovery are not validated. Until an actual SAVE_CONFIG has been checked, additionally run `sync` manually after SAVE_CONFIG and wait for successful completion before a normal shutdown. Never induce power loss to test this.
+On the audited Debian 11 / systemd 247.3-7+deb11u4 device, the manually installed path was active (waiting) from 14:06:45 on 19 December 2026. Creating and deleting `.q2-sync-test` triggered the service at 14:08:51; sync started at 14:08:53 and returned 0/SUCCESS. The operator reported that journalctl showed "No entries" despite service execution; do not rely solely on journal start/finish messages.
+
+#### Device follow-up: normal SAVE_CONFIG (19 December 2026)
+
+The operator subsequently tested normal SAVE_CONFIG twice on the same Debian 11 / systemd 247.3-7+deb11u4 device. Before the test, save_config_pending was false and no other unsaved changes were reported. The following is the recorded sequence, not a required installation step.
+
+| Fluidd console sequence | ExecMainStartTimestamp (CET) | Reported result |
+|---|---|---|
+| `BED_MESH_PROFILE LOAD=kamp`, `BED_MESH_PROFILE SAVE=q2synctest`, `SAVE_CONFIG` | 14:25:08 | ExecMainStatus=0; printer.cfg contained `#*# [bed_mesh q2synctest]` at line 622. |
+| `BED_MESH_PROFILE REMOVE=q2synctest`, `SAVE_CONFIG` | 14:26:22 | New sync timestamp; q2synctest no longer present in printer.cfg. A separate exit-status value for this run was not reported. |
+
+This establishes triggering after both real SAVE_CONFIG runs, in addition to the earlier test-file trigger. Two additional dated `printer-<date>.cfg` backups were created by SAVE_CONFIG; no movement, temperature or calibration changes were reported. The quoted timestamps are the start of sync after the two-second sleep, not the time of the configuration save or the completion of writeback. The elapsed time from saving to sync was not measured. A roughly two-second residual window remains a design estimate; scheduling and writeback latency are additional.
+
+Use `systemctl show q2-config-sync.service -p ExecMainStartTimestamp -p ExecMainStatus` for verification because the service start/finish messages were not observed in the journal. Only normal SAVE_CONFIG was tested. The separate SAVE_CONFIG_QD path used by G29 during print startup itself calls sync; triggering the path unit there is expected but has not been separately observed. Reboot persistence remains unverified: after a separately approved normal reboot, `systemctl is-active q2-config-sync.path` should report `active`. Sustained printing/load impact and actual power-loss recovery remain untested; never induce power loss. A complete source-level fsync correction has not been implemented. The unit is a mitigation intended to reduce exposure, not a durability guarantee. For normal shutdown, a manual `sync` with successful completion remains an additional precaution.
 
 **Rollback:** while cold/idle, compare both installed files with the reviewed templates; stop if they differ or have other owners/uses. Disable the path, let an in-flight sync finish, remove only these two newly installed files, reload systemd, and verify that the path is inactive and no longer enabled:
 

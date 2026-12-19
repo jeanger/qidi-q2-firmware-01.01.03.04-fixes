@@ -24,7 +24,7 @@
 | QIDI Box initialization | Observed |
 | AI service disabled | Verified; AI unavailable |
 | Async/noatime after reboot | Verified; 19 December ext4 options included delalloc, auto_da_alloc, data=ordered, commit=5, barrier, errors=continue. |
-| [Optional configuration writeback](../patches/host/network-filesystem.md#optional-configuration-writeback-mitigation-f03--audit-a-04) | Operator-reported manual installation on Debian 11/systemd 247.3-7+deb11u4; path active, test-file trigger observed, sync exited 0. Real SAVE_CONFIG, reboot persistence and power-loss recovery unverified. Two seconds is the configured delay, not a measured durability bound. |
+| [Optional configuration writeback](../patches/host/network-filesystem.md#optional-configuration-writeback-mitigation-f03--audit-a-04) | Operator-reported manual installation on Debian 11/systemd 247.3-7+deb11u4; test-file trigger at 14:08:53; two normal SAVE_CONFIG triggers at 14:25:08 (status 0 and test profile saved) and 14:26:22 (test profile removed), CET, 19 December 2026. SAVE_CONFIG_QD trigger, reboot persistence, sustained load and power-loss recovery unverified. Two seconds is the configured delay, not a measured durability bound. |
 | SAVE_CONFIG_QD patch | Offline syntax and synthetic logic tests passed; next-print behavior unverified |
 | Newly packaged shell helpers and preflight API queries | Physical execution untested |
 | Adaptive mesh purge/edge/multi-object fallback | Unverified |

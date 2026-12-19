@@ -89,7 +89,7 @@ The [README finding table](README.md#findings-inventory) is the authoritative lo
 
 | Finding | Classification and current evidence |
 |---|---|
-| [F03](docs/03-rockchip.md) | Integration defect; filesystem workaround verified after reboot; optional configuration writeback template triggered by a test file only; actual SAVE_CONFIG and power-loss recovery untested. |
+| [F03](docs/03-rockchip.md) | Integration defect; filesystem workaround verified after reboot; optional configuration writeback triggered by a test file and two normal SAVE_CONFIG runs; SAVE_CONFIG_QD trigger, reboot persistence and power-loss recovery untested. |
 | [F05](docs/05-save-config.md) | Pending-status inconsistency after F04; offline tests, live verification pending. |
 | [F07](docs/07-host-tuning.md) | Optional resource management, not a proven performance fix. |
 | [F08](docs/08-m204.md) | Macro defect; console checks passed; optional acceleration trial is separate. |
