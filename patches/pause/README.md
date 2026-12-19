@@ -12,12 +12,14 @@ F18 does not depend on F15 or L01. Its single PAUSE line is identical in all fou
 
 | Input baseline | Input SHA-256 | Patched SHA-256 |
 |---|---|---|
-| OEM | `26e1971889b196095137bf2a30a7c4887c26c877cc32aa5e6465186805253314` | derived by the runner (not yet recorded) |
-| F15 | `c3a70d58daab8a4eccf7bdd329a7b090d87c3dc16e344da7b0d78e25da12875c` | derived by the runner (not yet recorded) |
-| OEM + L01 0.1.2 | `8c0fdcdbe43066175cb15a377a89979e4e078533f5cad0f117bef102025ec53d` | derived by the runner (not yet recorded) |
-| F15 + L01 0.1.2 | `5404de269649eabf07d8cc85a0c1aede9651171a327d1b9d713ee6479be23219` | `9561860cb2833583f2bb945d2fbee57bf9bf1e4baa1cd5df45dc259020c3936c` (recorded) |
+| Audited base (contains F04) | `26e1971889b196095137bf2a30a7c4887c26c877cc32aa5e6465186805253314` | derived by the runner (not yet recorded) |
+| F15 (contains F04) | `c3a70d58daab8a4eccf7bdd329a7b090d87c3dc16e344da7b0d78e25da12875c` | derived by the runner (not yet recorded) |
+| Audited base + L01 0.1.2 | `8c0fdcdbe43066175cb15a377a89979e4e078533f5cad0f117bef102025ec53d` | derived by the runner (not yet recorded) |
+| F15 + L01 0.1.2 (contains F04) | `5404de269649eabf07d8cc85a0c1aede9651171a327d1b9d713ee6479be23219` | `9561860cb2833583f2bb945d2fbee57bf9bf1e4baa1cd5df45dc259020c3936c` (recorded) |
 
 F18.patch: `07c32934c0d7b596092f54c6601d4d5db0906bb3c690012d3d52e635faa20529`.
+
+The macro hash `26e19…`, called "original" elsewhere in this repository, is not the vendor macro: it already contains the [F04](../../docs/04-adaptive-mesh.md) adaptive-mesh change. A read-only device check on 19 December 2026 found `ADAPTIVE=1` in G29 of the installed macro with hash `9561860…`; F15, L01 and F18 do not change G29, so every baseline in this table contains F04. A true vendor macro has a different, unpublished hash and is refused.
 
 Only the F15 + L01 result was recorded from an actual preparation. The repository does not contain the private macro files, so the other three patched hashes cannot be published here. The runner derives them and anchors each one to the recorded value: it applies the hash-verified F15 macro hunks and the L01 macro rule to the input and to the F18 result. They must reproduce `5404de…` and `9561860…` exactly. Record the printed patched hash for your baseline before installation.
 

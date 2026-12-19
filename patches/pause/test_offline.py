@@ -29,10 +29,10 @@ ASSETS = {
 
 # Published macro baselines: SHA-256 -> (label, has F15, has L01 0.1.2).
 VARIANTS = {
-    "26e1971889b196095137bf2a30a7c4887c26c877cc32aa5e6465186805253314": ("OEM", False, False),
-    "c3a70d58daab8a4eccf7bdd329a7b090d87c3dc16e344da7b0d78e25da12875c": ("F15", True, False),
-    "8c0fdcdbe43066175cb15a377a89979e4e078533f5cad0f117bef102025ec53d": ("OEM + L01 0.1.2", False, True),
-    "5404de269649eabf07d8cc85a0c1aede9651171a327d1b9d713ee6479be23219": ("F15 + L01 0.1.2", True, True),
+    "26e1971889b196095137bf2a30a7c4887c26c877cc32aa5e6465186805253314": ("Audited base (F04)", False, False),
+    "c3a70d58daab8a4eccf7bdd329a7b090d87c3dc16e344da7b0d78e25da12875c": ("F15 (with F04)", True, False),
+    "8c0fdcdbe43066175cb15a377a89979e4e078533f5cad0f117bef102025ec53d": ("Audited base (F04) + L01 0.1.2", False, True),
+    "5404de269649eabf07d8cc85a0c1aede9651171a327d1b9d713ee6479be23219": ("F15 (with F04) + L01 0.1.2", True, True),
 }
 # Every baseline normalized through F15 and L01 must equal NORMAL_INPUT,
 # and every F18 result normalized the same way must equal NORMAL_OUTPUT.
