@@ -17,7 +17,7 @@
 | [18 December recalibration](../evidence/recalibration/README.md) | Six stationary captures ~1598 Hz, matching repeated X peak, Y scan, MZV trial persisted after restart. Subjective cube comparison inconclusive. |
 | [F17](../patches/fluidd/README.md) | Native card, RFID and editor reported working on one Q2; slot color round trip confirmed via API. Native Load confirmed in console, Unload returned idle; v0.5.1 needed reload, v0.5.2 repeat cycle reported working after full-status correction. External spool write, Eject, failed-flow and live print regression untested. Material persistence and touch-display synchronization unverified. |
 | [F18](../patches/pause/README.md) | Exact diff and all other bytes verified; synthetic Jinja cases passed, input includes earlier macro modifications. Installed per operator; corrected PAUSE path not verified on hardware. |
-| [F19](19-box-sync.md) | Post-F18 print continued without extrusion and was cancelled; temperature and API snapshots recorded. A supervised comparison is underway; no root cause or fix demonstrated. |
+| [F19](19-box-sync.md) | Post-F18 print continued without extrusion and was cancelled; temperature and API snapshots recorded. A supervised Benchy from the same Box slot finished cleanly at 210 °C with the lid removed. Different conditions leave the cause unresolved. No F19 patch. |
 | Adaptive 3×3 mesh | Two saved profiles verified |
 | Cold boot / internal Voron Cube | Completed before F08/F09 |
 | QIDI Box initialization | Observed |
