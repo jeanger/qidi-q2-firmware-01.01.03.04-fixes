@@ -22,7 +22,15 @@ Related independent community reports:
 - [Issue #32](https://github.com/QIDITECH/QIDI_Q2/issues/32) concerns a different Box runout/toolchange failure.
 These reports are not vendor confirmation of a shared root cause.
 
-## Supervised Benchy on 19 December 2026
+## Comparing the two failed attempts
+
+Moonraker history lists the same job filename for both attempts. The first job paused with a wrapping alert and was later cancelled (542.1 mm reported). The second continued moving without extrusion until manual cancellation (2,398.2 mm reported). The second value includes any commanded feed after flow stopped. Neither the history totals nor SD byte offsets establish the physical length fed before failure. These records cannot test a recurring distance threshold.
+
+Both attempts logged an automatic buffer reset followed by successful initialization during startup. The clean cube below also logged a reset at 01:42:34 and successful initialization at 01:42:51, before both drives were enabled at 01:43:19. The startup message alone does not distinguish success from failure.
+
+## Supervised XYZ calibration cube on 19 December 2026
+
+Moonraker identifies the 01:35 job as `xyzCalibration_cube.gcode.3mf` (1,735.2 mm reported for the whole job).
 
 The operator confirmed a clean, complete print from physical Box slot 3 (`slot2`) with SUNLU High Speed PLA+ and the lid removed. Klipper reported `complete` at 02:06:25. The local monitor captured 641 snapshots from 01:34:56 to 02:07:04, typically three seconds apart (range 2–4 s).
 
