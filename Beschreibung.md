@@ -94,6 +94,10 @@ Ab Version 0.5 kamen Laden und Entladen hinzu. Der Helfer ruft nur die originale
 
 Die Anzeige, RFID-Leseoperation und Materialbearbeitung wurden an einem Q2 erprobt. Das Ende eines RFID-Lesevorgangs beweist noch nicht, dass tatsächlich ein Tag erkannt wurde. Die externe Spule, Persistenz nach Materialwechsel und Synchronisation mit dem Touchscreen sind noch nicht vollständig geprüft. Auswerfen (Eject), Fehlerfälle und mehrere Boxen sind für die Bewegungsfunktionen nicht validiert. [F17: Vorschau, Quelltext und Installationsdetails](patches/fluidd/README.md).
 
+### Wenn der Filamentvorschub aussetzt und der Druck weiterläuft
+
+Bei einer vermeintlichen Filamentverhedderung fiel im PAUSE-Makro ein falscher Motorname auf. [F18](patches/pause/README.md) korrigiert nur diesen Namen. Die Offline-Tests waren erfolgreich und die Installation wurde bestätigt, die korrigierte Pause-Sequenz ist am Gerät aber noch nicht geprüft. Bei einem späteren PLA+-Druck setzte der Vorschub ohne automatische Pause aus. Das entnommene Filament war gewellt und zeigte Zahnradabdrücke. Andere Q2-Besitzer berichten ähnliche Störungen. [F19](docs/19-box-sync.md) untersucht deshalb Box, Buffer, mechanischen Widerstand und Hotend-Kühlung getrennt. Lesende Laufzeitmessungen und beaufsichtigte Vergleichsdrucke laufen beziehungsweise stehen an. Einen F19-Patch gibt es noch nicht.
+
 ## Welcher Chip ist eigentlich wie warm?
 
 Die Temperatur des Rechners im Drucker ließ sich mit zwei Konfigurationszeilen in Fluidd sichtbar machen. Linux und Klipper meldeten bei einer Stichprobe übereinstimmend 32,6 °C. Auch der Mikrocontroller am Druckkopf lieferte einen Wert, rund 22,5 °C. Der eignet sich zur Beobachtung des Temperaturverlaufs am Chip. Die Düsentemperatur misst ein anderer Fühler.
