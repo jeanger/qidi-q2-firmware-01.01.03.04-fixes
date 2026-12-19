@@ -13,9 +13,9 @@ Install L01 first; L02 is a separate extension. Some files overlap between the s
 
 ## Exact compatibility and patch ordering
 
-The scripts contain full-file SHA-256 allowlists and expected replacement counts, not a generic Chinese-to-English substitution. A different hash is a blocker. An OEM/F15 label identifies the macro variant, not the entire installed firmware. Other files are individually checked, and other firmware variants are not validated.
+The scripts contain full-file SHA-256 allowlists and expected replacement counts, not a generic Chinese-to-English substitution. A different hash is a blocker. The helpers’ unchanged legacy "OEM" output identifies the audited base macro containing F04, not a pristine vendor macro or the entire installed firmware. Both the OEM-labelled and F15 macro variants contain F04. Other files are individually checked, and other firmware variants are not validated.
 
-* L01 supports the audited original macro hash and the exact [F15](../z-offset/README.md) macro hash. If using F15, install F15 before L01. L01 does not touch gcode_move.py or verify the entire F15 pair; check F15 independently.
+* L01 supports the audited base macro hash (contains F04) and the exact [F15](../z-offset/README.md) macro hash. If using F15, install F15 before L01. L01 does not touch gcode_move.py or verify the entire F15 pair; check F15 independently.
 * **L02 requires L01 0.1.2 and the exact F13-patched probe.py** (SHA-256 `d4fc965febc015f59f48eaa310a4d60077868753bd2743f5de7cd333785ab6c7`). The captured source archive already contained this file. The stock probe.py hash is not accepted. Do not install a motion-related fix merely to obtain a cosmetic translation; L01 alone is an alternative. See [F13](../probe/README.md).
 * Before changing or rolling back F13, roll back L02. Before changing or rolling back F15, roll back L02 (if present), then L01. The F13/F15 tools are themselves hash-bound. Installation of F15 over an already localized macro is not supported.
 * L02 checks the L01 prerequisites and its own baseline. While L02 is applied, the standalone L01 check will reject overlapping modified files; use the L02 check instead. This is intentional.
@@ -26,8 +26,10 @@ Known macro hashes:
 
 | Baseline | SHA-256 before L01 | SHA-256 after L01 |
 |---|---|---|
-| Original macro | `26e1971889b196095137bf2a30a7c4887c26c877cc32aa5e6465186805253314` | `8c0fdcdbe43066175cb15a377a89979e4e078533f5cad0f117bef102025ec53d` |
-| F15 macro | `c3a70d58daab8a4eccf7bdd329a7b090d87c3dc16e344da7b0d78e25da12875c` | `5404de269649eabf07d8cc85a0c1aede9651171a327d1b9d713ee6479be23219` |
+| Audited base macro (contains F04) | `26e1971889b196095137bf2a30a7c4887c26c877cc32aa5e6465186805253314` | `8c0fdcdbe43066175cb15a377a89979e4e078533f5cad0f117bef102025ec53d` |
+| F15 macro (contains F04) | `c3a70d58daab8a4eccf7bdd329a7b090d87c3dc16e344da7b0d78e25da12875c` | `5404de269649eabf07d8cc85a0c1aede9651171a327d1b9d713ee6479be23219` |
+
+The audited macro baseline contains [F04](../../docs/04-adaptive-mesh.md); a true vendor macro has a different, unpublished hash and is rejected. Rolling back F18, L01 and F15 in the documented order returns the macro to `26e19…` (vendor state plus F04), not to the unmodified vendor macro. Complete macro rollback requires a separate verified pre-F04 backup or the exact matching macro from the SoC package; do not overwrite other changes or calibration. Do not apply F04 solely to satisfy this hash.
 
 ## Review and offline test
 
@@ -43,7 +45,7 @@ From a reviewed offline checkout, compare the scripts against these hashes (Core
 
 0.2.1 differs from 0.2.0 only in the macro variant check described above (F18 recognition). Manifest, replacement rules, backup directory (`/var/backups/qidi-q2-localization-0.2.0`) and write logic are unchanged, so 0.2.1 can check and roll back an installation made with 0.2.0. 0.2.0 remains available in the Git history (last present at commit 50b4d5a). 0.2.1 has been tested offline only; it has not run on a printer.
 
-An optional local regression runner requires a private gzip tar archive containing the exact audited input files at their paths relative to /home/qidi, including the F13-patched probe.py and pre-F15 gcode_macro.cfg. It reads only named members, constructs temporary trees and reconstructs the known F15 macro variant. It does not contain or redistribute vendor code.
+An optional local regression runner requires a private gzip tar archive containing the exact audited input files at their paths relative to /home/qidi, including the F13-patched probe.py and pre-F15 gcode_macro.cfg containing F04. It reads only named members, constructs temporary trees and reconstructs the known F15 macro variant. It does not contain or redistribute vendor code.
 
 ```sh
 python3 -I -B patches/localization/test_offline.py /path/to/private-source.tar.gz
@@ -89,7 +91,7 @@ The localization helpers are not the repository's interactive shell wrappers. Th
    systemctl is-active klipper moonraker
    ```
 
-Default local backups: L01 original macro variant /var/backups/qidi-q2-localization-0.1.0; L01 F15 macro variant /var/backups/qidi-q2-localization-f15; L02 /var/backups/qidi-q2-localization-0.2.0. Keep them private and do not delete, overwrite or swap them.
+Default local backups: L01 audited base macro variant (contains F04) /var/backups/qidi-q2-localization-0.1.0; L01 F15 macro variant /var/backups/qidi-q2-localization-f15; L02 /var/backups/qidi-q2-localization-0.2.0. Keep them private and do not delete, overwrite or swap them.
 
 ## Rollback
 

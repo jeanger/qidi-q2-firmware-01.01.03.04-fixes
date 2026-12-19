@@ -40,7 +40,7 @@ Operator-reported SHA-256 prefixes, matched to the published expected digests (p
 
 | File | Reported prefix | Matching published variant |
 |---|---|---|
-| gcode_macro.cfg | `9561860c…` | F15 + L01 0.1.2 + F18 |
+| gcode_macro.cfg | `9561860c…` | F04 + F15 + L01 0.1.2 + F18 |
 | probe.py | `7592b271…` | F13 + L02 |
 | gcode_move.py | `d85694a1…` | F15 patched counterpart |
 
