@@ -1,0 +1,38 @@
+name: Repository checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Install test dependencies
+        run: python -m pip install Jinja2==3.1.6 MarkupSafe==3.0.2
+      - name: Check Python syntax
+        run: git ls-files -z '*.py' | xargs -0 -r python -m py_compile
+      - name: Run public offline checks
+        shell: bash
+        run: |
+          set -o pipefail
+          bash tools/check_repo.sh 2>&1 | tee "$RUNNER_TEMP/check_repo.log"
+          if grep -Eq 'skipped=|\.\.\. skipped ' "$RUNNER_TEMP/check_repo.log"; then
+            echo "Unexpected skipped public test"
+            exit 1
+          fi
