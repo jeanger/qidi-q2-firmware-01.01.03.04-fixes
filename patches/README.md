@@ -57,7 +57,7 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 
 ## L — optional English localization
 
-[Core L01 and extension L02](localization/README.md) translate selected QIDI console/log strings, using exact SHA-256 baselines and separate rollback stages. L01 accepts the documented original or F15 macro; L02 requires L01 and the F13-patched probe. The Python helpers are separate from the interactive shell wrappers: they require explicit positional actions and stopped services, not an automatic cold/idle query. Perform the repository's separate preflight and operator approvals, review dry-run output, and verify private off-device backups before use. Startup and selected translated output were verified on one device; full runtime validation remains pending.
+[Core L01 and extension L02](localization/README.md) translate selected QIDI console/log strings, using exact SHA-256 baselines and separate rollback stages. L01 accepts the documented original or F15 macro; L02 requires L01 and the F13-patched probe. L02 0.2.1 can be checked and rolled back while F18 is installed. The Python helpers are separate from the interactive shell wrappers: they require explicit positional actions and stopped services, not an automatic cold/idle query. Perform the repository's separate preflight and operator approvals, review dry-run output, and verify private off-device backups before use. Startup and selected translated output were verified on one device; full runtime validation remains pending.
 
 ## F15 — temporary Z-offset persistence
 
@@ -73,4 +73,4 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 
 ## F18 — Box stepper in PAUSE
 
-[Minimal macro diff, exact modified-baseline hashes, offline tests and rollback](pause/README.md). No change to sensor or buffer protection. Live pause verification pending. [F19](../docs/19-box-sync.md) investigates silent loss of extrusion separately; no F19 patch exists.
+[Minimal macro diff, exact hashes for four macro baselines, offline tests, install order and rollback](pause/README.md). Independent of F15 and L01; applied last to the macro and rolled back before L01 or F15. No change to sensor or buffer protection. Live pause verification pending. [F19](../docs/19-box-sync.md) investigates silent loss of extrusion separately; no F19 patch exists.

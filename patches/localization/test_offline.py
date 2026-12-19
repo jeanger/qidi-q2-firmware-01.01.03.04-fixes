@@ -9,7 +9,7 @@ if len(sys.argv) != 2 or os.geteuid() == 0:
  raise SystemExit("Run offline as a non-root user: test_offline.py /path/to/private-source.tar.gz")
 archive=pathlib.Path(sys.argv[1]).resolve()
 here=pathlib.Path(__file__).resolve().parent
-m=runpy.run_path(str(here/'qidi-q2-localization-0.2.0.py'))
+m=runpy.run_path(str(here/'qidi-q2-localization-0.2.1.py'))
 core=runpy.run_path(str(here/'qidi-q2-localization-0.1.2.py'))
 sha=lambda b:hashlib.sha256(b).hexdigest()
 for variant in ('OEM','F15'):
@@ -72,5 +72,24 @@ for variant in ('OEM','F15'):
    except OSError: pass
    else: raise AssertionError('injected failure not raised')
   state(baseline)
+  # F18 over L01: L02 check/rollback keep F18 byte-exact; L02 apply/dry-run and L01 rollback refuse.
+  run(m,'apply',backup);state(expected)
+  mac=root/core['MACRO'];l01m=mac.read_bytes()
+  assert l01m.count(m['F18_ORIGINAL'])==1 and l01m.count(m['F18_PATCHED'])==0
+  f18m=l01m.replace(m['F18_ORIGINAL'],m['F18_PATCHED']);mac.write_bytes(f18m)
+  if variant=='F15': assert sha(f18m)=='9561860cb2833583f2bb945d2fbee57bf9bf1e4baa1cd5df45dc259020c3936c'
+  assert '+ F18' in run(m,'check',backup)
+  for action in ('apply','dry-run'):
+   try: run(m,action,backup)
+   except RuntimeError as e: assert 'F18 detected' in str(e)
+   else: raise AssertionError('L02 '+action+' over F18 accepted')
+  state({**expected,core['MACRO']:f18m})
+  try: run(core,'rollback',core_backup)
+  except RuntimeError as e: assert 'Unknown macro checksum' in str(e)
+  else: raise AssertionError('L01 rollback over F18 accepted')
+  run(m,'rollback',backup);state({**baseline,core['MACRO']:f18m})
+  run(m,'rollback',backup);state({**baseline,core['MACRO']:f18m})
+  print('PASS',variant,'+ F18: L02 check/rollback keep F18; L02 apply/dry-run and L01 rollback refused; F18 macro SHA-256',sha(f18m))
+  mac.write_bytes(l01m);state(baseline)
   run(core,'rollback',core_backup);state(initial)
   print('PASS',variant,'prerequisite, read-only, apply, hashes, backups, exact cache removal, repeat apply and rollback, corrupt backup / hash mismatch, failed write recovery, full two-stage rollback')

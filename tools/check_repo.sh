@@ -2,7 +2,7 @@
 # Offline syntax and public fixture tests only; no root or printer connection needed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for dependency in python3 node; do
+for dependency in python3 node patch; do
     if ! command -v "$dependency" >/dev/null 2>&1; then
         printf 'Missing %s. Install it on the offline test computer, not the printer.\n' "$dependency" >&2
         exit 1
