@@ -1,4 +1,4 @@
-# F20 — Reduced startup purge (v0.1.0)
+# F20 — Reduced startup purge (v0.1.1)
 
 **Classification:** optional material-saving experiment, not a confirmed firmware defect.
 **Status:** work in progress / investigation. Offline generator and synthetic tests only; not installed or tested on the audit printer.
@@ -29,6 +29,8 @@ Less purge may leave residual material, incomplete priming or inadequate nozzle 
 
 ## Offline preview only
 
+On the audited printer, the v0.1.0 preview passed the idle/cold check but refused mixed line endings before checking the input digest. No active configuration change was made. v0.1.1 preserves per-line endings; the exact input digest and two-line edit requirements remain unchanged. The revised generator has synthetic mixed-ending coverage; real-file preview remains pending.
+
 On a local test computer, privately copy the exact installed `gcode_macro.cfg` from `/home/qidi/printer_data/config/klipper-macros-qd/`. Keep its original bytes, ownership and mode recorded; do not upload the file or a backup to GitHub. From the repository checkout:
 
 ```sh
@@ -37,7 +39,7 @@ python3 tools/prepare_patch.py reduced-startup-purge ./gcode_macro.cfg --output 
 bash tools/check_repo.sh
 ```
 
-The generator requires the full input SHA-256 above and exact anchors within the two named macro sections. It prints the diff and calculated input/output SHA-256, preserves uniform line endings and writes only a new output file on request. The output digest for the real baseline has not been independently computed in this repository because the full private input was not available. No other baseline is supported. Do not edit the digest to bypass rejection. The synthetic tests exercise scoped changes, rejection and Jinja rendering, not the actual complete private file or QIDI runtime.
+The generator requires the full input SHA-256 above and exact anchors within the two named macro sections. It prints the diff and calculated input/output SHA-256, preserves each original LF or CRLF line ending, including mixed files and writes only a new output file on request. The output digest for the real baseline has not been independently computed in this repository because the full private input was not available. No other baseline is supported. Do not edit the digest to bypass rejection. The synthetic tests exercise scoped changes, rejection and Jinja rendering, not the actual complete private file or QIDI runtime.
 
 There is no automatic installer and no recommendation for general deployment. Before any separately approved device trial, follow [AGENTS.md](../AGENTS.md): verify exact inputs, review the two-line diff, confirm exclusive cold/idle readiness and verified private off-device backup, preserve ownership/mode, then restart Klipper only while cold and idle. Verify ready status before any separately approved supervised print. Compare normal starts with the same material/slot, temperatures and slicer profile; observe waste, cleaning, probing and first-layer extrusion. Stop on abnormal cleaning, extrusion, probing or motion; restore the original rather than reducing further. Do not provoke jams or run hazardous tests.
 

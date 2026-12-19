@@ -35,7 +35,7 @@ SAVE_NEW = '''            if os.system("sync") != 0:
             self.save_config_pending = bool(pending)'''
 
 
-# F20 v0.1.0: only the operator-reported F04 + F15 + L01 0.1.2 + F18 baseline.
+# F20 v0.1.1: only the operator-reported F04 + F15 + L01 0.1.2 + F18 baseline.
 PURGE_INPUT_SHA256 = '9561860cb2833583f2bb945d2fbee57bf9bf1e4baa1cd5df45dc259020c3936c'
 PURGE_OLD = '    G1 E80 F300\n'
 PURGE_NEW = "    G1 E{40 if params.REDUCED_PURGE|default('0') == '1' else 80} F300\n"
@@ -70,15 +70,25 @@ def reduced_startup_purge(source):
 
 
 def transform(kind, raw):
+    if kind == 'reduced-startup-purge':
+        if hashlib.sha256(raw).hexdigest() != PURGE_INPUT_SHA256:
+            raise ValueError('F20 requires the exact audited input SHA-256')
+        if b'\r' in raw.replace(b'\r\n', b''):
+            raise ValueError('Unsupported bare CR; refusing patch')
+        # Match against LF text, then restore each original line terminator.
+        # The candidate changes two line bodies, never their endings.
+        source = raw.decode('utf-8')
+        original = source.split('\n')
+        normalized = source.replace('\r\n', '\n').split('\n')
+        result = reduced_startup_purge('\n'.join(normalized)).split('\n')
+        if len(result) != len(original) or sum(a != b for a, b in zip(normalized, result)) != 2:
+            raise ValueError('Expected exactly two changed lines; refusing patch')
+        return '\n'.join(new + ('\r' if old.endswith('\r') else '')
+                         for old, new in zip(original, result)).encode('utf-8')
     crlf = b'\r\n' in raw
     if b'\r' in raw.replace(b'\r\n', b'') or (crlf and b'\n' in raw.replace(b'\r\n', b'')):
         raise ValueError('Mixed or unsupported line endings; refusing patch')
     source = raw.decode('utf-8').replace('\r\n', '\n')
-    if kind == 'reduced-startup-purge':
-        if hashlib.sha256(raw).hexdigest() != PURGE_INPUT_SHA256:
-            raise ValueError('F20 requires the exact audited input SHA-256')
-        result = reduced_startup_purge(source)
-        return result.replace('\n', '\r\n' if crlf else '\n').encode('utf-8')
     if kind == 'adaptive-mesh':
         old, new = MESH_OLD, MESH_NEW
         sections = list(re.finditer(r'^\[[^\]\n]+\][ \t]*$', source, re.M))

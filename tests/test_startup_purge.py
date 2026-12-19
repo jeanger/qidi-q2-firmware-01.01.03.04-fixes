@@ -48,9 +48,20 @@ class StartupPurgeTests(unittest.TestCase):
         self.assertEqual(self.generate_fixture(FIXTURE.replace(b'\n', b'\r\n')),
                          self.generate_fixture(FIXTURE).replace(b'\n', b'\r\n'))
 
-    def test_mixed_endings_refused(self):
-        with self.assertRaises(ValueError):
-            self.generate_fixture(FIXTURE.replace(b'\n', b'\r\n', 1))
+    def test_mixed_endings_preserved(self):
+        expected = self.generate_fixture(FIXTURE)
+        original_lines = FIXTURE.split(b'\n')
+        expected_lines = expected.split(b'\n')
+        for mixed_index in range(len(original_lines) - 1):
+            with self.subTest(mixed_index=mixed_index):
+                def mixed(lines):
+                    return b'\n'.join(line + (b'\r' if i == mixed_index else b'')
+                                       for i, line in enumerate(lines))
+                self.assertEqual(self.generate_fixture(mixed(original_lines)), mixed(expected_lines))
+
+    def test_bare_cr_refused(self):
+        with self.assertRaisesRegex(ValueError, 'bare CR'):
+            self.generate_fixture(FIXTURE.replace(b'\n', b'\r', 1))
 
     def test_wrong_context_refused(self):
         for raw in (FIXTURE.replace(b'G1 E5 F80', b'G1 E6 F80'),
