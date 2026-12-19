@@ -41,7 +41,7 @@ Start with the [recorded toolhead flash procedure](toolhead/README.md), the prin
 
 See [filesystem and network workarounds](host/network-filesystem.md) for the Rockchip/root filesystem, TCP ADB, VPN/remote services and stable Ethernet MAC scripts, plus journald. Preview before applying; all new wrappers, including the exact preflight API queries, remain untested on physical hardware. See [technical review](../docs/review.md) for what the offline checks cover.
 
-Licensing decisions remain pending; see [LICENSING.md](../LICENSING.md).
+See [LICENSING.md](../LICENSING.md) for repository licensing and applicable upstream terms.
 
 ## F10 / F11 — QIDI Box
 
@@ -62,6 +62,10 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 ## F15 — temporary Z-offset persistence
 
 [Review both files, offline tests and device evidence](z-offset/README.md). Preserve calibration and saved variables; keep the two changes together. Do not induce failures or change physical offsets to test persistence.
+
+## F16 — deferred memory optimization
+
+[Investigation only](../docs/16-zram.md). No patch or implementation; current evidence does not justify kernel replacement.
 
 ## F17 — optional QIDI Box dashboard add-on
 

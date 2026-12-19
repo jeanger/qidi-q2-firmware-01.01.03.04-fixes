@@ -85,7 +85,7 @@ Source: [QIDITECH/QIDI_Q2 issue tracker](https://github.com/QIDITECH/QIDI_Q2/iss
 
 ## Additional local findings and changes
 
-The [README finding table](README.md#qidi-box-in-fluidd-f17) is the authoritative local inventory and links to detailed evidence. Not all changes are bug fixes.
+The [README finding table](README.md#findings-inventory) is the authoritative local inventory and links to detailed evidence. Not all changes are bug fixes.
 
 | Finding | Classification and current evidence |
 |---|---|
@@ -97,6 +97,7 @@ The [README finding table](README.md#qidi-box-in-fluidd-f17) is the authoritativ
 | [F12](patches/variables/README.md) | In-place persistence risk; atomic replacement tested locally, power-loss behaviour untested. |
 | [F13](patches/probe/README.md) | Retry logic correction; offline tests and normal probing, hardware retry path untested. |
 | [F18](patches/pause/README.md) | Incorrect motor name confirmed; offline rendering passed, installed pause path not hardware validated. |
+| [F16](docs/16-zram.md) | Deferred optional memory optimization; no implementation or kernel replacement. |
 | [F19](docs/19-box-sync.md) | Motion continued without extrusion at 230 °C. A monitored XYZ calibration cube from the same Box slot finished cleanly at 210 °C with the lid removed. The exposed buffer fields stayed zero/false even on the clean run. Cause unresolved, no patch. |
 | [L01/L02](patches/localization/README.md) | Optional localization, selected messages verified. |
 

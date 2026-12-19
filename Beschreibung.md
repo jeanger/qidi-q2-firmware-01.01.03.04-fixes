@@ -4,13 +4,13 @@
 
 **Ein Sensor liefert nur ein Viertel der erwarteten Messwerte, die Bilderkennung startet alle 18 Sekunden neu und die Filamentbox lehnt 45 Grad ab. Was steckt dahinter? Ein Blick in den Drucker zeigt, welche Fehler sich beheben lassen und wo man die Werkseinstellungen besser in Ruhe lässt.**
 
-*Stand 18. Dezember 2026 · Rund 10 Minuten Lesezeit*
+*Stand 19. Dezember 2026 · Rund 10 Minuten Lesezeit*
 
 Für den aufschlussreichsten Test musste der Drucker keinen Millimeter fahren. Es genügte, den Beschleunigungssensor am stillstehenden Druckkopf gut fünf Sekunden lang auszulesen. Bei den eingestellten 1600 Messungen pro Sekunde hätten dabei rund 8000 Werte zusammenkommen müssen. In der Datei standen 1984.
 
 Wer den Q2 einfach drucken lässt, bemerkt davon womöglich nichts. Selbst die automatische Kalibrierung kann ein Ergebnis liefern. Ob die Messdaten, aus denen sie es berechnet, etwas taugen, steht auf einem anderen Blatt.
 
-Untersucht wurde ein einzelner Q2 mit QIDI Box und dem [Firmware-Paket 01.01.03.04 in der NA-Variante](docs/baseline.md). Die Änderungen erfolgten nach und nach am selben Gerät. Die vierzehn Befunde reichen von einem nachmessbaren Programmfehler bis zur Frage, wie viel Platz man Protokolldateien zugestehen möchte. Wer seinen Q2 überprüfen will, kann sich die für ihn interessanten Punkte einzeln vornehmen.
+Untersucht wurde ein einzelner Q2 mit QIDI Box und dem [Firmware-Paket 01.01.03.04 in der NA-Variante](docs/baseline.md). Die Änderungen erfolgten nach und nach am selben Gerät. Die Befunde reichen von einem nachmessbaren Programmfehler bis zur Frage, wie viel Platz man Protokolldateien zugestehen möchte. Wer seinen Q2 überprüfen will, kann sich die für ihn interessanten Punkte einzeln vornehmen.
 
 ## Warum der Druckkopf zu selten zu Wort kam
 
@@ -82,7 +82,7 @@ Für die Box waren zwei verschiedene Obergrenzen hinterlegt. Der Temperaturfühl
 
 Im Offline-Test mit den Originaldateien akzeptierte die Software deshalb auch Werte oberhalb der konfigurierten Sollwertgrenze. [F11](patches/box/README.md#f11) prüft bei nummerierten Box-Heizungen beide Bereiche. **Die 90 °C stammen aus der Konfiguration und sind keine Empfehlung zum Trocknen von Filament.** Lehnt die Steuerung eine Eingabe ab, bleibt der vorherige Heizauftrag aktiv. Zum Abschalten dient ausdrücklich die Null.
 
-Beide Korrekturen liefen gemeinsam auf dem Testgerät. Fluidd akzeptierte 40 °C und zeigte Heizleistung an. Auch die Eingabe von null funktionierte. Die Grenzfälle blieben den [zwölf Offline-Tests](patches/box/test_offline.py) vorbehalten. Einen längeren Trocknungslauf oder eine Prüfung sämtlicher Schutzfunktionen ersetzt dieser Versuch nicht.
+Beide Korrekturen liefen gemeinsam auf dem Testgerät. Fluidd akzeptierte 40 °C und zeigte 100 % angeforderte Heizleistung an. Auch die Eingabe von null funktionierte. Die Grenzfälle blieben den [zwölf Offline-Tests](patches/box/test_offline.py) vorbehalten. Einen längeren Trocknungslauf oder eine Prüfung sämtlicher Schutzfunktionen ersetzt dieser Versuch nicht.
 
 ### Die Box zurück ins Dashboard holen
 
@@ -96,7 +96,7 @@ Die Anzeige, RFID-Leseoperation und Materialbearbeitung wurden an einem Q2 erpro
 
 ### Wenn der Filamentvorschub aussetzt und der Druck weiterläuft
 
-Bei einer vermeintlichen Filamentverhedderung fiel im PAUSE-Makro ein falscher Motorname auf. [F18](patches/pause/README.md) korrigiert nur diesen Namen. Die Offline-Tests waren erfolgreich und die Installation wurde bestätigt, die korrigierte Pause-Sequenz ist am Gerät aber noch nicht geprüft. Bei einem späteren PLA+-Druck setzte der Vorschub ohne automatische Pause aus. Das entnommene Filament war gewellt und zeigte Zahnradabdrücke. Andere Q2-Besitzer berichten ähnliche Störungen. [F19](docs/19-box-sync.md) untersucht deshalb Box, Buffer, mechanischen Widerstand und Hotend-Kühlung getrennt. Lesende Laufzeitmessungen und beaufsichtigte Vergleichsdrucke laufen beziehungsweise stehen an. Einen F19-Patch gibt es noch nicht.
+Bei einer vermeintlichen Filamentverhedderung fiel im PAUSE-Makro ein falscher Motorname auf. [F18](patches/pause/README.md) korrigiert nur diesen Namen. Die Offline-Tests waren erfolgreich und die Installation wurde bestätigt, die korrigierte Pause-Sequenz ist am Gerät aber noch nicht geprüft. Bei einem späteren PLA+-Druck setzte der Vorschub ohne automatische Pause aus. Das entnommene Filament war gewellt und zeigte Zahnradabdrücke. Andere Q2-Besitzer berichten ähnliche Störungen. [F19](docs/19-box-sync.md) untersucht deshalb Box, Buffer, mechanischen Widerstand und Hotend-Kühlung getrennt. Ein überwachter XYZ-Würfel aus demselben Box-Slot wurde bei 210 °C und abgenommenem Deckel ohne sichtbaren Vorschubausfall gedruckt. Temperatur und Kühlung wurden nicht getrennt untersucht; die Ursache bleibt offen. Einen F19-Patch gibt es noch nicht.
 
 ## Welcher Chip ist eigentlich wie warm?
 

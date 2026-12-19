@@ -2,7 +2,7 @@
 
 18 December 2026 · QIDI Q2 · QD_Q2_SOC_01.01.03.04_20261123_Release_NA
 
-The stock Python probe session increments its retry counter when a sample set exceeds the configured tolerance, then resets the counter to zero on the first retry. With a positive retry budget, repeatedly rejected sample sets can therefore exceed the configured retry count. It also calls home_zero before the normal retract.
+The stock Python probe session increments its retry counter when a sample set exceeds the configured tolerance, then resets the counter to zero on the first retry. With a positive retry budget, repeatedly rejected sample sets can therefore repeat indefinitely without exhausting the configured retry count. It also calls home_zero before the normal retract.
 
 [F13.patch](F13.patch) retains the retry count and calls home_zero after the rejected set has been discarded and the configured retract completed. It requests wait_moves and schedules 50 ms dwells before and after the zero call. These calls do not establish that the proprietary sensor implementation has physically settled. Successful samples, tolerance, retry configuration, speeds, offsets and endstop logic are unchanged. If the retry budget is exhausted, the original error is raised before the retract for that iteration. The patch does not add a retract on error.
 

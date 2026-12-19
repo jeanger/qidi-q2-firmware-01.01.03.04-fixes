@@ -8,7 +8,7 @@
 
 Independent technical investigation of the QIDI Q2 stock firmware. The project documents observed defects, upstream fixes, local workarounds and measured results without replacing the original printer control stack.
 
-**Tested device:** one QIDI Q2 with QIDI Box, SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`, investigated 11–12 December 2026 with follow-up tests on 17–18 December. Other firmware versions and package variants are outside the current validation scope.
+**Tested device:** one QIDI Q2 with QIDI Box, SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`, investigated 11–12 December 2026 with follow-up tests on 17–19 December. Other firmware versions and package variants are outside the current validation scope.
 
 **Status: research and experimental fixes, not a production-ready firmware distribution.** The manually performed changes and the newly packaged tools have different validation levels.
 
@@ -19,7 +19,7 @@ Use ChatGPT, Claude or another capable assistant as an interactive guide. You do
 ```text
 I own a QIDI Q2.
 Read https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes
-and its AGENTS.md. Guide me interactively in my language.
+and its AGENTS.md. Identify the exact commit SHA and use that revision throughout. Guide me interactively in my language.
 Verify my hardware and installed firmware before proposing fixes.
 Start read-only. Work one step at a time, wait for my command
 output, and ask before each modification. Recommend only fixes
@@ -36,6 +36,10 @@ For example, add: “I want the QIDI Box card back in Fluidd (F17)” or “I on
 ![QIDI Box card showing four filament slots, RFID, Load/Unload, material editing and successful operation status](patches/fluidd/box-card-0.5.2.webp)
 
 Live view of the experimental F17 v0.5.2 add-on on the tested Q2. [Implementation, full dashboard screenshot and installation notes](patches/fluidd/README.md).
+
+## Findings inventory
+
+F14 is absent from the current numbering; no finding is documented under that identifier.
 
 | Finding | Classification | Evidence and limitations |
 |---|---|---|

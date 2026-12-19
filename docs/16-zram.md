@@ -27,7 +27,7 @@ Observed with kernel `5.10.160`:
 | `uname -r` | `5.10.160` | Running QIDI kernel version |
 | `free -m` | 487 MiB total, 177 MiB used, 20 MiB free, 288 MiB buff/cache, **296 MiB available** | Adequate idle headroom in this snapshot; not a peak-load test |
 | `free -m` swap row | 0 MiB total, used, and free | No active swap |
-| `cat /proc/swaps` | `No such file or directory` | Strong indication that kernel swap support may be disabled; `CONFIG_SWAP` not directly confirmed |
+| `cat /proc/swaps` | `No such file or directory` | Strong evidence that kernel swap support is disabled; `CONFIG_SWAP` not directly confirmed |
 | `/sys/block/zram*` and `/sys/module/zram` | No matching entries reported | No visible active ZRAM block device or loaded module |
 | `modinfo zram` | No module information returned | No discoverable ZRAM module via this command |
 | `/proc/config.gz` | Not available | Runtime kernel configuration not accessible there |
@@ -37,7 +37,7 @@ Observed with kernel `5.10.160`:
 
 The last three findings were reported following additional read-only checks; original full terminal output for those checks is not retained here.
 
-**Important distinction:** Absence of `/proc/swaps` is stronger evidence of missing swap support than absence of a loaded ZRAM module. However, the actual kernel build configuration has not been recovered, so `CONFIG_SWAP=n` must not be presented as a verified fact. The absence of `/lib/modules/5.10.160/` does not exclude built-in kernel functionality. No kernel module load or swap activation was attempted.
+**Important distinction:** Absence of `/proc/swaps` is stronger evidence of missing swap support than absence of a loaded ZRAM module. In upstream Linux 5.10, [mm/Makefile](https://github.com/torvalds/linux/blob/v5.10/mm/Makefile) builds swapfile.o with CONFIG_SWAP and [mm/swapfile.c](https://github.com/torvalds/linux/blob/v5.10/mm/swapfile.c) creates /proc/swaps. ZRAM can exist as a block device independently of swap support. The vendor kernel source was not verified. However, the actual kernel build configuration has not been recovered, so `CONFIG_SWAP=n` must not be presented as a verified fact. The absence of `/lib/modules/5.10.160/` does not exclude built-in kernel functionality. No kernel module load or swap activation was attempted.
 
 ## Reproduction / inspection commands
 

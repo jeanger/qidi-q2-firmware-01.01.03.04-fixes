@@ -12,7 +12,7 @@ The public repository at commit 0f4b70c31533e72ebd8ae31c1ad4ae68f5dce57b was rev
 - Improve error diagnostics and verification of staged service changes. No automatic reboot, live root remount, live Ethernet reset or MCU flash.
 - Explicitly distinguish independent community reports, observations on the audited printer, synthetic tests and unverified assumptions. In particular, the native mesh change may omit front-edge purge paths. The original KAMP procedure may be intentional.
 
-## Offline validation
+## Offline validation (historical review at commit `0f4b70c`)
 
 The Python generator and preflight checks were run locally against synthetic fixtures: 22 unit tests passed. The five tested Python files were compared against the uploaded Git blob identifiers and matched byte-for-byte. The updated generator also recognized and transformed the captured vendor G29 macro section and the 485-line original configfile.py reconstructed from the SSH diff; the resulting Python compiled successfully. The vendor source is not included in this repository.
 
@@ -32,7 +32,7 @@ This checks Bash syntax and runs the Python unit tests, without applying any pri
 - Purge-path, object-edge, multi-object and fallback checks for adaptive mesh.
 - Power-loss recovery, wired Ethernet, USB ADB, camera/timelapse and eMMC restore tests.
 - Raw accelerometer captures and calibration spectra subsequently published; full read-back reports remain outstanding.
-- Select an explicit repository license compatible with applicable upstream licensing before presenting the project as an open-source release.
+- Preserve the repository license and upstream obligations documented in [LICENSING.md](../LICENSING.md).
 
 No change to the printer was made during this repository review. See [validation](validation.md).
 

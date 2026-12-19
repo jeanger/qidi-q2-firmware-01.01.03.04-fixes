@@ -4,13 +4,13 @@
 
 **A sensor delivers barely a quarter of the expected readings. The AI vision service tries to start every 18 seconds. And the web interface won’t let you set the filament dryer to 45 °C. A look inside the Q2 reveals what’s going on, what you can fix and which factory settings you might want to keep.**
 
-*18 December 2026 · About a 10-minute read*
+*19 December 2026 · About a 10-minute read*
 
 For the most revealing test, the print head didn’t have to move a millimetre. I recorded just over five seconds of data from its accelerometer while the printer sat still. At the configured rate of 1,600 samples per second, I expected to find about 8,000 readings in the file. I counted 1,984.
 
 You could print for months without spotting this. Even the automatic calibration routine can give you an answer. How much confidence should you place in that answer if you don’t know what went into it?
 
-I investigated one Q2 with a QIDI Box, running the [NA release of firmware 01.01.03.04](docs/baseline.md). I made the changes one at a time on the same machine. The fourteen findings range from a firmware bug you can measure to a matter of personal preference about how much space to give log files. You can investigate each one separately.
+I investigated one Q2 with a QIDI Box, running the [NA release of firmware 01.01.03.04](docs/baseline.md). I made the changes one at a time on the same machine. The findings range from a firmware bug you can measure to a matter of personal preference about how much space to give log files. You can investigate each one separately.
 
 ## The missing samples
 
@@ -72,7 +72,7 @@ An experimental patch clears just the relevant mesh entry after a successful sav
 
 ### When the printer has to repeat a measurement
 
-There is another bug in the Python probing routine. When samples exceed the configured tolerance, the stock code resets the retry counter on the first retry. Persistently rejected sample sets can therefore exceed the configured retry limit. It also re-zeros the sensor before retracting. Inspired by Q2 Tweaked, [fix F13](patches/probe/README.md) keeps the counter and moves the zero call after the retract. The measurement parameters remain unchanged.
+There is another bug in the Python probing routine. When samples exceed the configured tolerance, the stock code resets the retry counter on the first retry. Persistently rejected sample sets can therefore repeat indefinitely without reaching the configured retry limit. It also re-zeros the sensor before retracting. Inspired by Q2 Tweaked, [fix F13](patches/probe/README.md) keeps the counter and moves the zero call after the retract. The measurement parameters remain unchanged.
 
 The Q2 homed and probed normally after the change. Twenty measurements at the same spot had a range of 11.25 µm and a standard deviation of about 2.5 µm. That is a useful indication of repeatability in this particular test, not of absolute accuracy or an improvement caused by the patch. Ten offline tests cover the logic, including the corrected retry path. No physical probe fault was deliberately induced. A full mesh after the change remains untested. [Measurements and limitations](evidence/probe/README.md)
 
@@ -102,7 +102,7 @@ The card, RFID operation and material editor have been tried on one Q2. A comple
 
 ### When filament feed stops but printing continues
 
-An invalid motor name in the PAUSE macro was observed alongside a wrapping-filament warning. [F18](patches/pause/README.md) changes only the motor name; offline checks passed and installation was confirmed, but the corrected pause sequence has not been tested on hardware. A later PLA+ print lost extrusion without pausing. The extracted filament was wavy and marked by gear teeth. Similar incidents have been reported by other Q2 owners. [F19](docs/19-box-sync.md) investigates the Box feed, buffer, mechanical resistance and hotend cooling independently. A read-only monitor and supervised comparisons are planned or underway; there is no F19 fix yet.
+An invalid motor name in the PAUSE macro was observed alongside a wrapping-filament warning. [F18](patches/pause/README.md) changes only the motor name; offline checks passed and installation was confirmed, but the corrected pause sequence has not been tested on hardware. A later PLA+ print lost extrusion without pausing. The extracted filament was wavy and marked by gear teeth. Similar incidents have been reported by other Q2 owners. [F19](docs/19-box-sync.md) investigates the Box feed, buffer, mechanical resistance and hotend cooling independently. A monitored XYZ cube from the same Box slot completed cleanly at 210 °C with the lid removed. Temperature and cooling effects were not isolated; the cause remains unresolved and there is no F19 fix.
 
 ## Which chip are we measuring?
 
