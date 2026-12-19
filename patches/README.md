@@ -66,3 +66,7 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 ## F17 — optional QIDI Box dashboard add-on
 
 [Preview 0.5.2, compatibility hashes, offline preparation and rollback](fluidd/README.md). Original vendor bundle and catalog stay unchanged. Native supervised Box Load/Unload only; no direct motion commands, Eject or unattended installer. UI guards do not replace exclusive maintenance or hardware safety. See the [recalibration report](../evidence/recalibration/README.md) separately; its machine-specific settings are not a patch.
+
+## F18 — Box stepper in PAUSE
+
+[Minimal macro diff, exact modified-baseline hashes, offline tests and rollback](pause/README.md). No change to sensor or buffer protection. Live pause verification pending. [F19](../docs/19-box-sync.md) investigates silent loss of extrusion separately; no F19 patch exists.
