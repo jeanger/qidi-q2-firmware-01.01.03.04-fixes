@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QIDI Q2 English Localization Extension 0.2.0 (requires 0.1.2). Only run apply/rollback while idle,
+"""QIDI Q2 English Localization Extension 0.2.1 (requires 0.1.2). Only run apply/rollback while idle,
 with Klipper and Moonraker stopped. No external dependencies.
 """
 import argparse
@@ -14,7 +14,7 @@ import tempfile
 import time
 import sys
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 CORE_MANIFEST = {'printer_data/config/klipper-macros-qd/gcode_macro.cfg': {'original': '26e1971889b196095137bf2a30a7c4887c26c877cc32aa5e6465186805253314',
                                                            'patched': '8c0fdcdbe43066175cb15a377a89979e4e078533f5cad0f117bef102025ec53d',
                                                            'rules': [('SMART_STATUS 状态更新:',
@@ -140,6 +140,19 @@ MANIFEST = {'klipper/klippy/extras/virtual_sdcard.py': {'original': '2d230a7bc27
 DEFAULT_BACKUP = "/var/backups/qidi-q2-localization-0.2.0"
 MACRO = 'printer_data/config/klipper-macros-qd/gcode_macro.cfg'
 F15_CORE_HASH = '5404de269649eabf07d8cc85a0c1aede9651171a327d1b9d713ee6479be23219'
+# 0.2.1: L02 never changes the macro; it only checks it for L01. F18 changes one
+# PAUSE line there. These are its exact hunk lines (patches/pause/F18.patch).
+F18_HUNK_CONTEXT = (b'        SET_STEPPER_ENABLE STEPPER=extruder enable=0\r\n'
+                    b'        {% set slot_sync = printer.save_variables.variables.slot_sync|default("slot-1") %}\r\n'
+                    b"        {% if printer['box_stepper ' ~ slot_sync] %}\r\n")
+F18_HUNK_TAIL = b'        {% endif %}\r\n    {% endif %}\r\n\r\n'
+F18_ORIGINAL = (F18_HUNK_CONTEXT
+                + b"            SET_STEPPER_ENABLE STEPPER='box_stepper '{slot_sync} enable=0\r\n"
+                + F18_HUNK_TAIL)
+F18_PATCHED = (F18_HUNK_CONTEXT
+               + b"            SET_STEPPER_ENABLE STEPPER={slot_sync} enable=0\r\n"
+               + F18_HUNK_TAIL)
+F18_ACTIONS = ("check", "rollback")
 
 
 def digest(data):
@@ -236,8 +249,16 @@ def verified_backup(dest, spec):
     return data
 
 
-def select_variant(root):
-    h = digest(read_regular(safe_path(root, MACRO)))
+def select_variant(root, action):
+    macro = read_regular(safe_path(root, MACRO))
+    h = digest(macro)
+    f18 = False
+    if h not in (CORE_MANIFEST[MACRO]["patched"], F15_CORE_HASH):
+        # Accept F18 only if reverting exactly its hunk restores a known L01 macro.
+        if macro.count(F18_PATCHED) == 1 and macro.count(F18_ORIGINAL) == 0:
+            reverted = digest(macro.replace(F18_PATCHED, F18_ORIGINAL))
+            if reverted in (CORE_MANIFEST[MACRO]["patched"], F15_CORE_HASH):
+                h, f18 = reverted, True
     if h == CORE_MANIFEST[MACRO]["patched"]:
         variant = "OEM + core localization 0.1.2"
     elif h == F15_CORE_HASH:
@@ -250,6 +271,12 @@ def select_variant(root):
             continue
         if digest(read_regular(safe_path(root, rel))) != spec["patched"]:
             raise RuntimeError("Core prerequisite mismatch: " + rel)
+    if f18:
+        variant += " + F18"
+        if action not in F18_ACTIONS:
+            raise RuntimeError("F18 detected in the macro; only check and rollback are "
+                               "supported over F18. Roll back F18 before " + action
+                               + "; no source files changed")
     return variant, MANIFEST, DEFAULT_BACKUP
 
 
@@ -307,7 +334,7 @@ def main():
     ap.add_argument("--version", action="version", version=VERSION)
     args = ap.parse_args()
     root = Path(args.root).resolve()
-    variant, manifest, default_backup = select_variant(root)
+    variant, manifest, default_backup = select_variant(root, args.action)
     backup = Path(args.backup or default_backup).absolute()
     print("Detected variant:", variant)
     print("Backup:", backup)
