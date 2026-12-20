@@ -78,3 +78,7 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 ## F20 — reduced startup purge (work in progress)
 
 [Investigation, exact-input offline preview and rollback](../docs/20-reduced-startup-purge.md). Optional two-line candidate, no device installation or measured benefit. Uses the existing offline generator; no new installer.
+
+## F21 — experimental QIDI / KlipperScreen dual UI
+
+[Recorded validation, exact upstream compatibility diff and limitations](klipperscreen/README.md). Based on jeecrypt/klipperscreen-q2, not a standalone or general deployment installer. Keep QIDI at boot; only supervised cold/idle UI tests. Package preparation, full print/Box validation and complete rollback remain pending. AGPL upstream terms apply to the diff.

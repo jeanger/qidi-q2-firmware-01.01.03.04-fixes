@@ -62,6 +62,7 @@ F14 is absent from the current numbering; no finding is documented under that id
 | [F18: Box stepper in PAUSE](patches/pause/README.md) | Confirmed incorrect motor name | One-line change for four exact macro baselines (audited base with F04, plus F15 and L01 variants); offline rendering passed; installed on the F15 + L01 baseline per operator, modified pause path unverified on hardware. Other baselines tested offline with synthetic fixtures only. |
 | [F19: Box feed synchronization](docs/19-box-sync.md) | Open investigation, no patch | Silent extrusion loss remains unexplained. A monitored XYZ calibration cube printed cleanly from the same Box slot at 210 °C with the lid removed. |
 | [F20: Reduced startup purge](docs/20-reduced-startup-purge.md) | Optional experiment; work in progress / investigation | Two-line offline candidate reduces CLEAR_NOZZLE forward extrusion at normal print start from 85 to 45 mm; synthetic tests only; no installation or measured savings. |
+| [F21: QIDI / KlipperScreen dual UI](patches/klipperscreen/README.md) | Optional experimental UI extension; upstream adaptation | Exact installer diff reproduced offline; installed on one Q2, swipe switching reported before reboot and stock UI/gesture service verified after reboot. Package staging, complete print/Box validation and full rollback remain pending. |
 
 **Optional localization (L):** [L01 / L02 — English console and log messages](patches/localization/README.md). Startup and selected translated messages verified on one Q2 with F13/F15; L02 requires the exact F13 probe baseline. No complete translation or full post-patch print validation.
 
@@ -98,4 +99,4 @@ Keep the vendor mesh procedure unless the complete print and purge paths are com
 
 This project is independent and not affiliated with QIDI. Do not publish proprietary firmware images, complete vendor source trees, credentials or private device backups. Contributions should include exact versions, reproduction steps and sanitized evidence. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [LICENSING.md](LICENSING.md).
 
-Original project material is available under the [MIT License](LICENSE), with existing GPLv3 and third-party terms preserved. See [licensing scope and exceptions](LICENSING.md).
+Original project material is available under the [MIT License](LICENSE), with existing GPLv3, AGPLv3 and third-party terms preserved. See [licensing scope and exceptions](LICENSING.md).
