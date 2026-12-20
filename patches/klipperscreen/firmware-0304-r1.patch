@@ -1,0 +1,251 @@
+--- a/install-klipperscreen-q2-on-printer.sh
++++ b/install-klipperscreen-q2-on-printer.sh
+@@ -1,6 +1,14 @@
+ #!/bin/bash
+ #
+ # Standalone KlipperScreen installer for the stock QIDI Q2 controller.
++# Experimental local adaptation, 2026-12-20, for firmware 01.01.03.04.
++# Source: https://github.com/jeecrypt/klipperscreen-q2/tree/23363ed3898f5f33243a6004e35cc609fd65a4ad
++# Upstream installer 1.3.2 SHA256 fc0afc8204c9982acbc496e945589dc3918281cfb84a51f10aae65882e139498
++# SPDX-License-Identifier: AGPL-3.0-or-later (upstream license: see repository LICENSE).
++# Adaptation: exact local firmware gate, fail-closed cold/idle checks,
++# preserve existing data-directory permissions, reject APT upgrades/removals,
++# keep stock boot UI, and block switching to KlipperScreen during active work.
++# Not hardware tested; review, private off-device backup and exclusive access required.
+ #
+ # Run on the printer:
+ #   sudo bash install-klipperscreen-q2-on-printer.sh install
+@@ -13,11 +21,11 @@
+ set -Eeuo pipefail
+ IFS=$'\n\t'
+ 
+-readonly INSTALLER_VERSION="1.3.2"
++readonly INSTALLER_VERSION="1.3.2-local-q2-0304-r1"
+ readonly SUPPORTED_ARCH="arm64"
+ readonly SUPPORTED_OS="debian"
+ readonly SUPPORTED_OS_VERSION="11"
+-readonly SUPPORTED_FIRMWARE="01.01.02.03"
++readonly SUPPORTED_FIRMWARE="01.01.03.04"
+ readonly EXPECTED_FB_SIZE="480,272"
+ readonly EXPECTED_TOUCH_NAME="Goodix Capacitive TouchScreen"
+ 
+@@ -43,8 +51,7 @@
+ readonly SPLASH_BINARY_SHA256="88c4a7ca24b915a1f56a8fffde066699adc4f8e5584d6167c8879bc3f9717320"
+ 
+ action="install"
+-force=0
+-enable_at_boot=1
++enable_at_boot=0
+ work_dir=""
+ backup_dir=""
+ display_was_switched=0
+@@ -68,18 +75,18 @@
+   sudo bash install-klipperscreen-q2-on-printer.sh [action] [options]
+ 
+ Actions:
+-  install         Install, test, and enable KlipperScreen (default)
++  install         Install and probe, keeping stock UI at boot (default)
+   status          Show installed version and active/boot display UI
+   stock           Make the stock QIDI UI active now and at boot
+   klipperscreen   Make KlipperScreen active now and at boot
+ 
+ Options for install:
+   --no-enable     Install and test, but leave the stock QIDI UI enabled
+-  --force         Allow an unverified firmware/platform combination
++  --force         Not supported in this local adaptation
+   -h, --help      Show this help
+ 
+ Supported reference system:
+-  QIDI Q2 firmware 01.01.02.03, Debian 11 arm64, 480x272 Goodix display.
++  Experimental target: QIDI Q2 firmware 01.01.03.04, Debian 11 arm64, 480x272 Goodix display.
+ EOF
+ }
+ 
+@@ -94,7 +101,7 @@
+                 enable_at_boot=0
+                 ;;
+             --force)
+-                force=1
++                die "--force is disabled in this local adaptation."
+                 ;;
+             -h|--help)
+                 usage
+@@ -166,35 +173,47 @@
+ }
+ 
+ check_print_state() {
+-    local state
+-    state="$(
+-        python3 - <<'PY' 2>/dev/null || true
++    python3 - <<'PY' || die "Cold/idle preflight failed."
+ import json
+-import urllib.request
+-
+-with urllib.request.urlopen(
+-    "http://127.0.0.1:7125/printer/objects/query?print_stats",
+-    timeout=2,
+-) as response:
+-    data = json.load(response)
+-print(data["result"]["status"]["print_stats"]["state"])
++import math
++from urllib.parse import urlencode
++from urllib.request import build_opener, ProxyHandler
++opener = build_opener(ProxyHandler({}))
++def query(fields):
++    url = "http://127.0.0.1:7125/printer/objects/query?" + urlencode(fields)
++    with opener.open(url, timeout=5) as response:
++        return json.load(response)["result"]["status"]
++names = query({"heaters": "available_heaters"})["heaters"]["available_heaters"]
++required = {"extruder", "heater_bed", "heater_generic chamber"}
++if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
++    raise SystemExit("Invalid heater inventory")
++if len(set(names)) != len(names) or not required.issubset(names):
++    raise SystemExit("Missing or duplicate required heater")
++fields = {"heaters": "available_heaters", "webhooks": "state",
++          "print_stats": "state", "idle_timeout": "state", "virtual_sdcard": "is_active"}
++if set(fields) & set(names):
++    raise SystemExit("Unexpected heater name")
++fields.update({name: "temperature,target" for name in names})
++s = query(fields)
++if set(s["heaters"]["available_heaters"]) != set(names):
++    raise SystemExit("Heater inventory changed")
++if (s["webhooks"]["state"] != "ready"
++        or s["print_stats"]["state"] not in ("standby", "complete", "cancelled")
++        or s["idle_timeout"]["state"] not in ("Idle", "Ready")
++        or s["virtual_sdcard"]["is_active"] is not False):
++    raise SystemExit("Printer not idle/ready")
++for name in names:
++    t, target = s[name]["temperature"], s[name]["target"]
++    if (type(t) not in (int, float) or type(target) not in (int, float)
++            or not math.isfinite(t) or not math.isfinite(target)
++            or not 0 <= t <= 45 or target != 0):
++        raise SystemExit("Heater not off and cool: " + name)
++print("Cold/idle snapshot OK; no interlock.")
+ PY
+-    )"
+-    if [[ "$state" == "printing" || "$state" == "paused" ]]; then
+-        if ((force == 0)); then
+-            die "The printer state is '$state'. Finish/cancel the job first."
+-        fi
+-        warn "Proceeding while printer state is '$state' because --force was used."
+-    fi
+ }
+ 
+ platform_mismatch() {
+-    local message=$1
+-    if ((force == 1)); then
+-        warn "$message"
+-    else
+-        die "$message Use --force only after checking compatibility."
+-    fi
++    die "$1"
+ }
+ 
+ verify_platform() {
+@@ -236,7 +255,9 @@
+     command -v gcc >/dev/null 2>&1 ||
+         platform_mismatch "The stock GCC compiler is missing."
+ 
+-    log "Platform verified: QIDI Q2 ${firmware}, Debian 11 ${architecture}."
++    [[ "$(cat /sys/class/graphics/fb0/bits_per_pixel)" == "32" ]] || die "Unexpected framebuffer depth."
++    [[ "$(dpkg-query -W -f='${Version}' xserver-common 2>/dev/null || true)" == "$XVFB_VERSION" ]] || die "Unexpected xserver-common version."
++    log "Platform checks passed (experimental target): QIDI Q2 ${firmware}, Debian 11 ${architecture}."
+ }
+ 
+ make_initial_backup() {
+@@ -353,6 +374,10 @@
+             printf '%s\n' "$apt_plan" >&2
+             die "The dependency plan would upgrade protected firmware packages."
+         fi
++        if grep -Eq '^Remv |^Inst [^ ]+ \[' <<<"$apt_plan"; then
++            printf '%s\n' "$apt_plan" >&2
++            die "APT would remove or upgrade an existing package; review separately."
++        fi
+         log "Installing only missing runtime packages: ${missing_packages[*]}"
+         "${apt_command[@]}" install -y --no-install-recommends "${missing_packages[@]}"
+     else
+@@ -525,9 +550,10 @@
+ 
+ write_runtime_files() {
+     install -d -m 0755 "$LIBEXEC_DIR"
+-    install -d -o qidi -g qidi -m 0755 \
+-        "${QIDI_HOME}/printer_data/config" \
+-        "${QIDI_HOME}/printer_data/logs"
++    for existing_dir in "${QIDI_HOME}/printer_data/config" "${QIDI_HOME}/printer_data/logs"; do
++        [[ -d "$existing_dir" && ! -L "$existing_dir" ]] || die "Unexpected directory: $existing_dir"
++        runuser -u qidi -- test -w "$existing_dir" || die "QIDI user cannot write $existing_dir"
++    done
+ 
+     write_bridge_source_v2
+     write_bridge_binary_v2
+@@ -668,6 +694,43 @@
+ }
+ 
+ start_klipperscreen() {
++    python3 - <<'PY' || { printf 'Cold/idle preflight failed; QIDI UI stays active.\n' >&2; exit 1; }
++import json
++import math
++from urllib.parse import urlencode
++from urllib.request import build_opener, ProxyHandler
++opener = build_opener(ProxyHandler({}))
++def query(fields):
++    url = "http://127.0.0.1:7125/printer/objects/query?" + urlencode(fields)
++    with opener.open(url, timeout=5) as response:
++        return json.load(response)["result"]["status"]
++names = query({"heaters": "available_heaters"})["heaters"]["available_heaters"]
++required = {"extruder", "heater_bed", "heater_generic chamber"}
++if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
++    raise SystemExit("Invalid heater inventory")
++if len(set(names)) != len(names) or not required.issubset(names):
++    raise SystemExit("Missing or duplicate required heater")
++fields = {"heaters": "available_heaters", "webhooks": "state",
++          "print_stats": "state", "idle_timeout": "state", "virtual_sdcard": "is_active"}
++if set(fields) & set(names):
++    raise SystemExit("Unexpected heater name")
++fields.update({name: "temperature,target" for name in names})
++s = query(fields)
++if set(s["heaters"]["available_heaters"]) != set(names):
++    raise SystemExit("Heater inventory changed")
++if (s["webhooks"]["state"] != "ready"
++        or s["print_stats"]["state"] not in ("standby", "complete", "cancelled")
++        or s["idle_timeout"]["state"] not in ("Idle", "Ready")
++        or s["virtual_sdcard"]["is_active"] is not False):
++    raise SystemExit("Printer not idle/ready")
++for name in names:
++    t, target = s[name]["temperature"], s[name]["target"]
++    if (type(t) not in (int, float) or type(target) not in (int, float)
++            or not math.isfinite(t) or not math.isfinite(target)
++            or not 0 <= t <= 45 or target != 0):
++        raise SystemExit("Heater not off and cool: " + name)
++print("Cold/idle snapshot OK; no interlock.")
++PY
+     if ! systemctl cat "$KS_SERVICE" >/dev/null 2>&1; then
+         printf '%s is not installed.\n' "$KS_SERVICE" >&2
+         exit 1
+@@ -697,9 +760,9 @@
+ }
+ 
+ enable_klipperscreen() {
++    start_klipperscreen
+     systemctl disable "$QIDI_SERVICE"
+     systemctl enable "$KS_SERVICE"
+-    start_klipperscreen
+ }
+ 
+ command="${1:-status}"
+@@ -918,6 +981,7 @@
+ run_install() {
+     verify_platform
+     check_print_state
++    [[ ! -e "${QIDI_HOME}/printer_data/config/KlipperScreen.conf" && ! -L "${QIDI_HOME}/printer_data/config/KlipperScreen.conf" ]] || die "Existing KlipperScreen.conf: review before replacing."
+     make_initial_backup
+ 
+     # Keep a working UI on screen while packages and source are installed.
+@@ -934,6 +998,7 @@
+     install_python_environment
+     write_runtime_files
+     probe_display_bridge
++    check_print_state
+     activate_result
+     verify_runtime
+ 
