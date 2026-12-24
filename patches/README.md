@@ -82,3 +82,7 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 ## F21 — experimental QIDI / KlipperScreen dual UI
 
 [Recorded validation, exact upstream compatibility diff and limitations](klipperscreen/README.md). Based on jeecrypt/klipperscreen-q2, not a standalone or general deployment installer. Keep QIDI at boot; only supervised cold/idle UI tests. Package preparation, full print/Box validation and complete rollback remain pending. AGPL upstream terms apply to the diff.
+
+## F22 — stale QIDI Box unload state
+
+[Manual recovery and evidence](../docs/22-box-unload-recovery.md). No installer or firmware patch. Matching stale state only; verify the physical empty path, cold/idle readiness and private off-device backup before approved changes. No automated reset.
