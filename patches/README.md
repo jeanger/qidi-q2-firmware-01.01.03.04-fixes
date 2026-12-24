@@ -85,4 +85,4 @@ Review the [paired patch, offline checks and recovery steps](box/README.md). Kee
 
 ## F22 — stale QIDI Box unload state
 
-[Manual recovery and evidence](../docs/22-box-unload-recovery.md). No installer or firmware patch. Matching stale state only; verify the physical empty path, cold/idle readiness and private off-device backup before approved changes. No automated reset.
+[Investigation and failed recovery evidence](../docs/22-box-unload-recovery.md). No validated workaround, installer or firmware patch. The earlier reset caused a subsequent Load shutdown and is withdrawn. Read-only diagnosis only.
