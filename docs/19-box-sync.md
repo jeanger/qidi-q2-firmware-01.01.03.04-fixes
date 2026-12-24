@@ -60,4 +60,8 @@ Stop with Ctrl+C. Keep the captured logs private and inspect/redact before shari
 
 If an obstruction is present, clear it using the normal supported process, confirm extrusion and fan function and supervise any normal print. Stop at loss of extrusion; do not intentionally jam, obstruct sensors or force wrapping errors. Compare external spool versus Box with the same material and print profile, adequate ventilation (lid removed), comparable thermal conditions and same print geometry; change only the feed path between the comparison runs. A successful short print does not exclude long-duration faults.
 
-No F19 firmware change has been proposed or installed.
+## Follow-up static research (24 December 2026)
+
+See [Box buffer control](qidibox/buffer-control.md) for RE-005–007. The report identifies a possible persistent compensation error after interruption and a variant-specific absence of the identified empty-print detector; it also identifies the Hall/photo fields as V1 compatibility placeholders rather than physical readings. Neither mechanism has been independently validated on the printer or proved to cause the original silent loss. The actual PAUSE/RESUME macros, adapter and effective feed scaling still need confirmation. No pause was reported in the silent-loss job, and the successful comparison had different thermal conditions.
+
+No F19 firmware change has been installed.

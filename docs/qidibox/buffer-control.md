@@ -4,7 +4,15 @@
 
 The tested Q2 config exposes a buffer input and four Box stepper channels. Existing symbol inspection identifies buffer callbacks, response timers and synchronization-related functions. These names and mapped objects establish targets for further inspection, not a full control algorithm.
 
-Private preliminary reconstruction suggests that rotation-distance adjustments, extrusion-position tracking and a response timer deserve closer investigation. Crucial arithmetic and branch conditions remain unresolved and have not yet been independently verified against the original binary. No relationship between those candidate mechanisms and the reported extrusion loss has been demonstrated.
+## Follow-up static research
+
+RE-005 reports a V1 buffer response timer exit that can leave a temporary feed-scaling adjustment active when compensation is interrupted. The reported default distances are 13.8 and 10.3 mm, giving a ratio of 13.8/10.3 ≈ 1.34 for commanded feed at the same requested extrusion. This is not a measurement of actual feed, and the known local configuration uses 13.6; overrides and active values must be checked. The report's macro comparison uses a public community configuration, not the actual complete installed PAUSE/RESUME macros. No pause was reported during the silent-loss print; other load/tool-change paths may restore the scaling. Causation for F19 is therefore unproven.
+
+RE-006 reports that the dedicated empty-print detection found in the RS-485 BoxDevice path does not appear in the V1 adapter path. The V1 compatibility Hall/photo fields are reportedly initialized as constant placeholders; their zeros in the earlier monitoring capture should not be read as measurements of the physical buffer input. Confirm the active adapter and exact source/binary. Other detection mechanisms have not been exhaustively ruled out.
+
+RE-007 reports that some buffer edges can be ignored during gated states; re-enabling monitoring can re-evaluate state. Timing and actual field relevance remain open.
+
+These are results of the separate static analysis, with selected evidence reviewed but not fully independently repeated. [Full research register](../reverse-engineering/findings.md).
 
 ## Functional observation model
 

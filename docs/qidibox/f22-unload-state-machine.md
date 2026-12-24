@@ -55,6 +55,12 @@ assert "box_stepper " + target == "box_stepper "
 
 The evidence establishes missing empty-string validation in this unload path and explains the secondary shutdown. It does not establish that the original unload failure was caused by the same defect. A valid slot name must be determined from the actual configured objects and consistent controller/physical state; merely rejecting an empty string would not recover the original incident.
 
+## Follow-up: why the stale marker may persist
+
+The later private static analysis (RE-002) reports that successful V1 stepper unload paths clear the saved loaded-slot marker, while failed/empty-hub branches leave it in place. This explains how an inconsistent persisted state could survive a restart and aligns with the observed F22 history. It is a different layer from the adapter-level early return and the empty-string lookup described above; those observations are not contradictory. The new branch analysis has not been independently repeated against the original binary in full.
+
+RE-003 proposes that the unload failure may be related to a homing/sensor transition even when a later sample or error log indicates an empty hub. Samples differ in time; the initial mechanical, sensing or software trigger remains unknown. No safe reset or recovery follows from the reported state transitions. See the [research register](../reverse-engineering/findings.md).
+
 ## Open questions
 
 - Why did the original unload fail? Mechanical obstruction, filament transport, sensor state and state-transition logic are still candidates.

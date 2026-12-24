@@ -1,6 +1,6 @@
 # Static analysis methodology and evidence levels
 
-The project uses offline analysis on private copies of the installed firmware. No module is imported into a Python runtime, loaded on another printer or executed for the purpose of reverse engineering. No safety mechanism is disabled.
+The project uses offline analysis on private copies of the installed firmware. Current work uses static inspection only for proprietary modules; no vendor binary is imported or executed, including through an emulator. Earlier project work and its limitations are disclosed below. No safety mechanism is disabled.
 
 ## Evidence classes
 
@@ -23,9 +23,15 @@ Four modules (box485_buffer, box485_rack, box_rfid, box_protocol) were reported 
 
 Neither the original vendor binaries nor reconstructed Python are part of this repository. Do not use any reconstructed code as a replacement module. No recovery procedure follows from a syntax check or a partial reconstruction.
 
+## Second research pass and execution provenance
+
+The separate research report discloses that its **preceding** Box reconstruction task executed the initialization code of twelve vendor Box modules in an isolated CPU emulator (reported no Python import, hardware or network access), before the prohibition on proprietary module execution was given. Constant tables from that task were reused in the second pass. They are not purely static evidence. The second pass reports no further proprietary execution; other binary analysis used static inspection. Two simulations executed ordinary Python source with offline fixtures, not the vendor shared objects. These simulation results have been reviewed in part, not independently rerun here.
+
+The reported upstream comparison uses Git blob/history matching. See [upstream comparison](../upstream-comparison/README.md) and [findings register](findings.md). The private report gives stronger evidence for selected branches than for absence of a particular feature. Reconstruction similarity (strings, signatures and source-position tables) is not binary identity or proof of semantic equivalence. The four reported comparison-grade Box modules are not fully verified replacements.
+
 ## Next verification steps
 
-- Record original module hashes and ELF build information privately, and identify the correct upstream revision by actual source comparison.
+- Record original module hashes and ELF build information privately, and independently repeat the reported upstream matching on verified original files.
 - Establish exact callable and control-flow evidence for individual claims, including error paths and the hardware/adapter variant that can reach them.
 - Use isolated review and synthetic fixtures where appropriate, without importing vendor binaries or enabling hardware access.
 - Compare with community implementations as independent references, not interchangeable firmware.

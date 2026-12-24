@@ -8,9 +8,11 @@ This directory is for research, not installation instructions. No vendor binarie
 
 - [Observable operation flows](operation-flows.md) — recorded native Load/Unload queues, completion and failure history.
 - [Architecture and module map](architecture.md) — scope and targets, not a verified call graph.
-- [Buffer control](buffer-control.md) — F19 research questions; no new validated control logic.
+- [Buffer control](buffer-control.md) — new static candidates for F19; no validated repair.
 - [Community projects](community-projects.md) — open alternatives and comparison material.
 - [Shared-object inventory and methodology](../reverse-engineering/README.md) — broader Klipper-fork research and evidence levels.
+
+The [broader research register](../reverse-engineering/findings.md) records RE-002–007 and the remaining firmware findings. The new report supports a stale-marker mechanism and variant-specific feed-monitoring differences; causation for the original incidents remains open.
 
 ## Investigations
 

@@ -10,6 +10,14 @@ The initial inventory was captured on 24 December 2026 on the single modified Q2
 - [Methodology and evidence levels](methodology.md) — static analysis, reconstruction limits and verification steps.
 - [QIDI Box research](../qidibox/README.md) — architecture, community projects and the open F19/F22 investigations.
 
-Future work includes comparison with the appropriate upstream Klipper revision, motion and sensor interfaces, thermal management and the dependencies between host and MCU firmware. Exact source ancestry and the semantics of many vendor modules remain unverified.
+## Second research pass (24 December 2026)
+
+- [Upstream comparison](../upstream-comparison/README.md) — reported best matching Klipper revision and file-count breakdown.
+- [Findings register](findings.md) — all 26 reported findings, evidence categories and limitations.
+- [Motion control](../motion-control/README.md) — motion and print-feature candidates.
+- [Safety: hotend fan](../safety/hotend-fan-monitoring.md) and [heater verification](../safety/heater-verification.md) — pending configuration review and private reporting.
+- [Box buffer and unload](../qidibox/README.md) — updated F19/F22 assessment.
+
+The analysis remains incomplete; the reference baseline is strongly supported, not independently established by a full history comparison. The MCU source was absent from the capture. Most non-Box binaries have only initial static coverage. No new tests on the printer or proposed fixes.
 
 No vendor binaries, reconstructed source trees, private backups, raw device logs or device identifiers are distributed. Research notes are not installation or recovery instructions. No new patch accompanies this inventory. Follow [AGENTS.md](../../AGENTS.md), [SECURITY.md](../../SECURITY.md) and [LICENSING.md](../../LICENSING.md).

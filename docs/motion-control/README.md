@@ -1,0 +1,7 @@
+# Motion and print-control research
+
+This is a research area, not calibration guidance or a motion patch. See [upstream comparison](../upstream-comparison/README.md) and [findings](../reverse-engineering/findings.md).
+
+The supplied report identifies a vendor print-feature filter affecting small extrusion moves in `toolhead.py` (RE-008), associated state potentially surviving cancellation (RE-009), and a normal-move control-flow fall-through (RE-010). Offline Python simulations in the private report show skipped XY segments on the filter path and extra calls on the normal path. The latter calls are zero-length; they are not evidence of duplicated physical moves. Actual CPU cost, surface artifacts, slicer compatibility and active macro behavior have not been independently measured. These findings do not establish the cause of the owner's poor high-speed print surfaces.
+
+Further work: independent synthetic movement fixtures, commanded-position and extrusion accounting, print-feature lifecycle checks, and offline workload measurements. Investigate motion/communication changes separately (RE-012/013) and probe changes under the [safety review](../safety/heater-verification.md). Native motion-calibration and closed-loop motor modules have only initial static coverage; their presence does not establish that they run on this Q2. Do not change motion limits, motor current or probe safety checks based on these notes.
