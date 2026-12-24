@@ -6,6 +6,7 @@ This directory is for research, not installation instructions. No vendor binarie
 
 ## Technical research
 
+- [Observable operation flows](operation-flows.md) — recorded native Load/Unload queues, completion and failure history.
 - [Architecture and module map](architecture.md) — scope and targets, not a verified call graph.
 - [Buffer control](buffer-control.md) — F19 research questions; no new validated control logic.
 - [Community projects](community-projects.md) — open alternatives and comparison material.
