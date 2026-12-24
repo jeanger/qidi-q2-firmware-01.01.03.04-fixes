@@ -1,6 +1,8 @@
 # F22 — QIDI Box: stale loaded slot after failed unload
 
-**Classification:** reproduced persistent state inconsistency; recovery attempt FAILED. No validated workaround or firmware patch. Initial cause of the unload failure unknown.
+**Classification:** reproduced persistent state inconsistency; secondary empty-slot validation defect confirmed by static binary inspection; recovery attempt FAILED. No validated workaround or firmware patch. Initial cause of the unload failure unknown.
+
+See the [QIDI Box research notes](qidibox/README.md) and [F22 state-machine analysis](qidibox/f22-unload-state-machine.md) for the later binary findings.
 
 > **Do not apply the earlier two-variable reset.** It cleared the reported loaded slot, but the next normal Load command caused a Klipper shutdown. The procedure has been withdrawn; the observed empty-string defaults are not established as valid operational values.
 
@@ -34,7 +36,7 @@ Sanitized selected values (not complete logs):
 
 In the failed-flow snapshot, the affected Box insertion fields were both 0 and the general filament sensor reported false (disabled). A disabled sensor is not independent proof of an empty path. The semantics of slot value -2 were not established.
 
-The installed Python saved-variables module defines empty-string defaults for last_load_slot and retry_step. The Box control logic resides in compiled Cython modules, so its exact recovery transitions have not been inspected at source level. Resetting both values and restarting Klipper cleared the stale loaded slot on this device. We cannot isolate which reset was necessary. The next normal Load command failed and caused a Klipper shutdown. The reset is therefore not a usable recovery workaround.
+The installed Python saved-variables module defines empty-string defaults for last_load_slot and retry_step. The Box control logic resides in compiled Cython modules. Subsequent offline binary inspection established the specific invalid-lookup path below, but not the complete recovery transitions. Resetting both values and restarting Klipper cleared the stale loaded slot on this device. We cannot isolate which reset was necessary. The next normal Load command failed and caused a Klipper shutdown. The reset is therefore not a usable recovery workaround.
 
 Related report: [QIDITECH/QIDI_Q2 #46](https://github.com/QIDITECH/QIDI_Q2/issues/46) describes a similar end-of-print empty-slot/unload symptom; its particular spool-runout trigger was not established locally. Keep this finding separate from [F19 silent extrusion loss](19-box-sync.md).
 
@@ -73,12 +75,12 @@ configparser.Error: Unknown config object 'box_stepper '
 Transition to shutdown state: Internal error on command:"LOAD_FILAMENT_CONTROL"
 ```
 
-The attempted lookup lacks a slot name. The cleared slot value is consistent with the missing suffix, but the compiled implementation has not been inspected at source level. This establishes that the earlier reset did not restore loading and can lead to a shutdown on this configuration. Do not reproduce it deliberately.
+The attempted lookup lacks a slot name. Subsequent static inspection of `multi_color_controller.so` confirms that `BoxAdapterV1.unload_filament` checks its target unload slot against `None`, but does not reject the empty string before concatenating `box_stepper ` and invoking the object lookup. This explains the secondary failure; see the [detailed analysis](qidibox/f22-unload-state-machine.md). It does not explain the initial QDE_004_009. This establishes that the earlier reset did not restore loading and can lead to a shutdown on this configuration. Do not reproduce it deliberately.
 
 ## Historical state evidence and next investigation
 
-Two historical status snapshots from 23 December (same device, standby) contain last_load_slot = 'slot16', loaded_slot = 'slot16', retry_step = None, slot_sync = 'slot-1', and extruder_limit_state = false. These are historical observed values, not a recommendation to write them or a proof that slot16 always means no filament. The semantics and compatibility with the actual physical path must be established. No further state modification has been validated.
+Two historical status snapshots from 23 December (same device, standby) contain last_load_slot = 'slot16', loaded_slot = 'slot16', retry_step = None, slot_sync = 'slot-1', and extruder_limit_state = false. These are historical observed values, not a recommendation to write them or a proof that slot16 always means no filament. Static inspection confirms a special `slot16` branch and a conditional early return based on `b_endstop_state`. Neither establishes that writing the historical values would be safe. The full semantics and compatibility with the actual physical path must be established. No further state modification has been validated.
 
 Keep the printer out of service while the state or physical path is uncertain. Retain private backups. Follow [AGENTS.md](../AGENTS.md) for read-only inspection, physical path checks, cold/idle readiness and separately approved recovery; seek vendor support if the state cannot be recovered safely. Do not use a factory reset, blind state edits, or a startup reset macro as a substitute for diagnosis. Do not disable sensors or safety protections.
 
-Validation: stale state reproduced; proposed two-field reset cleared reported state but failed functional validation with Klipper shutdown. Stock reproduction, root cause of initial unload failure, and safe recovery remain open. No raw device log, private backup, source file or identifying data is published.
+Validation: stale state reproduced; proposed two-field reset cleared reported state but failed functional validation with Klipper shutdown. Secondary missing empty-string validation confirmed offline. Stock reproduction, root cause of initial unload failure, and safe recovery remain open. No raw device log, private backup, source file or identifying data is published.
