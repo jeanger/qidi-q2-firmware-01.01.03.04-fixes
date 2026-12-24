@@ -99,7 +99,7 @@ The [README finding table](README.md#findings-inventory) is the authoritative lo
 | [F18](patches/pause/README.md) | Incorrect motor name confirmed; offline rendering passed, installed pause path not hardware validated. |
 | [F16](docs/16-zram.md) | Deferred optional memory optimization; no implementation or kernel replacement. |
 | [F19](docs/19-box-sync.md) | Motion continued without extrusion at 230 °C. A monitored XYZ calibration cube from the same Box slot finished cleanly at 210 °C with the lid removed. The exposed buffer fields stayed zero/false even on the clean run. Cause unresolved, no patch. |
-| [F22](docs/22-box-unload-recovery.md) | Persistent unload state after QDE_004_009. Two-field reset cleared stale slot but next Load caused shutdown; workaround withdrawn, recovery unresolved. |
+| [F22](docs/22-box-unload-recovery.md) | Persistent unload state after QDE_004_009. Two-field reset cleared stale slot but next Load caused shutdown; [binary inspection](docs/qidibox/f22-unload-state-machine.md) confirms the secondary empty-slot validation defect. Workaround withdrawn; initial cause and safe recovery unresolved. |
 | [L01/L02](patches/localization/README.md) | Optional localization, selected messages verified. |
 
 ## Investigation priorities
