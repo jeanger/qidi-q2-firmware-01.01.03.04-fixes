@@ -37,6 +37,8 @@ For example, add: “I want the QIDI Box card back in Fluidd (F17)” or “I on
 
 Live view of the experimental F17 v0.5.2 add-on on the tested Q2. [Implementation, full dashboard screenshot and installation notes](patches/fluidd/README.md).
 
+[QIDI Box research notes](docs/qidibox/README.md) — firmware internals, state-machine analysis and unresolved filament-handling issues.
+
 ## Findings inventory
 
 F14 is absent from the current numbering; no finding is documented under that identifier.
@@ -63,7 +65,7 @@ F14 is absent from the current numbering; no finding is documented under that id
 | [F19: Box feed synchronization](docs/19-box-sync.md) | Open investigation, no patch | Silent extrusion loss remains unexplained. A monitored XYZ calibration cube printed cleanly from the same Box slot at 210 °C with the lid removed. |
 | [F20: Reduced startup purge](docs/20-reduced-startup-purge.md) | Optional experiment; work in progress / investigation | Two-line offline candidate reduces CLEAR_NOZZLE forward extrusion at normal print start from 85 to 45 mm; synthetic tests only; no installation or measured savings. |
 | [F21: QIDI / KlipperScreen dual UI](patches/klipperscreen/README.md) | Optional experimental UI extension; upstream adaptation | Exact installer diff reproduced offline; installed on one Q2, swipe switching reported before reboot and stock UI/gesture service verified after reboot. Package staging, complete print/Box validation and full rollback remain pending. |
-| [F22: Persistent Box unload state](docs/22-box-unload-recovery.md) | Reproduced state inconsistency; failed recovery attempt | QDE_004_009 survived restart. Two-field reset cleared reported slot, but next Load caused Klipper shutdown; workaround withdrawn. |
+| [F22: Persistent Box unload state](docs/22-box-unload-recovery.md) | Reproduced state inconsistency; secondary validation defect confirmed offline | QDE_004_009 survived restart. Two-field reset caused shutdown on next Load; workaround withdrawn. [Binary analysis](docs/qidibox/f22-unload-state-machine.md) confirms missing empty-slot check; initial trigger and safe recovery remain open. |
 
 **Optional localization (L):** [L01 / L02 — English console and log messages](patches/localization/README.md). Startup and selected translated messages verified on one Q2 with F13/F15; L02 requires the exact F13 probe baseline. No complete translation or full post-patch print validation.
 
