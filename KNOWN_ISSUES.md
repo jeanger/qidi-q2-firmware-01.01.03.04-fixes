@@ -21,7 +21,7 @@ Source: [QIDITECH/QIDI_Q2 issue tracker](https://github.com/QIDITECH/QIDI_Q2/iss
 
 | Upstream | Report / title | Tracker state | Local relationship |
 |---|---|---|---|
-| [#46](https://github.com/QIDITECH/QIDI_Q2/issues/46) | Title: Box spool runout at end of print leaves filament loaded in extruder; empty slot cannot be unloaded from touchscreen | open | Reported; no local reproduction. |
+| [#46](https://github.com/QIDITECH/QIDI_Q2/issues/46) | Title: Box spool runout at end of print leaves filament loaded in extruder; empty slot cannot be unloaded from touchscreen | open | Similar empty-slot/unload symptom reproduced locally; the upstream spool-runout trigger was not established. See [F22](docs/22-box-unload-recovery.md). |
 | [#41](https://github.com/QIDITECH/QIDI_Q2/issues/41) | QDE_004_013 "Detected wrapping filament" fires periodically on a healthy feed path (single-colour print, no tangle, resume always works) | open | Both logs show an invalid Box motor name in PAUSE followed three seconds later by QDE_004_013 (slot0 upstream, slot2 locally). [F18](patches/pause/README.md) corrects the name only. The alert trigger remains unknown. |
 | [#35](https://github.com/QIDITECH/QIDI_Q2/issues/35) | Unnable to recognize fillament when printing from spool | open | Not independently assessed in this index. |
 | [#32](https://github.com/QIDITECH/QIDI_Q2/issues/32) | Box runout during a multicolour print: auto refill never starts, and the next tool change crashes Klipper (`'BoxExtruderStepper' object has no attribute 'loaded_stepper'`) | open | Related to F19 investigation; distinct runout scenario. |
@@ -99,6 +99,7 @@ The [README finding table](README.md#findings-inventory) is the authoritative lo
 | [F18](patches/pause/README.md) | Incorrect motor name confirmed; offline rendering passed, installed pause path not hardware validated. |
 | [F16](docs/16-zram.md) | Deferred optional memory optimization; no implementation or kernel replacement. |
 | [F19](docs/19-box-sync.md) | Motion continued without extrusion at 230 °C. A monitored XYZ calibration cube from the same Box slot finished cleanly at 210 °C with the lid removed. The exposed buffer fields stayed zero/false even on the clean run. Cause unresolved, no patch. |
+| [F22](docs/22-box-unload-recovery.md) | Persistent unload state after QDE_004_009; manual two-variable recovery and restart cleared stale loaded slot on one modified Q2. Initial trigger and post-recovery load/unload unverified. |
 | [L01/L02](patches/localization/README.md) | Optional localization, selected messages verified. |
 
 ## Investigation priorities
