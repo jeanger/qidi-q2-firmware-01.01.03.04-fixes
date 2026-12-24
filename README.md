@@ -39,6 +39,8 @@ Live view of the experimental F17 v0.5.2 add-on on the tested Q2. [Implementatio
 
 [QIDI Box research notes](docs/qidibox/README.md) — firmware internals, state-machine analysis and unresolved filament-handling issues.
 
+[Klipper-fork reverse-engineering research](docs/reverse-engineering/README.md) — shared-object inventory, static analysis methodology and validation limits. Documentation only; no replacement firmware.
+
 ## Findings inventory
 
 F14 is absent from the current numbering; no finding is documented under that identifier.

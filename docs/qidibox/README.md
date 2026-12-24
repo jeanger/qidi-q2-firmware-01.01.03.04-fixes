@@ -4,6 +4,13 @@ Independent static analysis and observations from a single QIDI Q2 with one QIDI
 
 This directory is for research, not installation instructions. No vendor binaries, decompiled source trees, private logs, device identifiers or recovery scripts are distributed here.
 
+## Technical research
+
+- [Architecture and module map](architecture.md) — scope and targets, not a verified call graph.
+- [Buffer control](buffer-control.md) — F19 research questions; no new validated control logic.
+- [Community projects](community-projects.md) — open alternatives and comparison material.
+- [Shared-object inventory and methodology](../reverse-engineering/README.md) — broader Klipper-fork research and evidence levels.
+
 ## Investigations
 
 - [F22 — unload failure, persistent slot state and invalid stepper lookup](f22-unload-state-machine.md): reproduced incident and binary-confirmed validation defect; safe recovery remains unverified.
