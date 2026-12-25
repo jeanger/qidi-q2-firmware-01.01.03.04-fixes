@@ -2,7 +2,7 @@
 
 **Classification:** reproduced persistent state inconsistency; secondary empty-slot validation defect confirmed by static binary inspection; recovery attempt FAILED. No validated workaround or firmware patch. Filament-end detection established in the later report; physical cause of the unload failure remains unknown.
 
-See the [QIDI Box research notes](qidibox/README.md) and [F22 state-machine analysis](qidibox/f22-unload-state-machine.md) for the later binary findings.
+See the [QIDI Box research notes](qidibox/README.md) and [F22 state-machine analysis](qidibox/f22-unload-state-machine.md) for the later binary findings. The [hub-sensor diagnostic follow-up](qidibox/f22-hub-sensor-diagnostics.md) separates the physical observations, sensor-state polarity and open hardware/host hypotheses.
 
 > **Do not apply the earlier two-variable reset.** It cleared the reported loaded slot, but the next normal Load command caused a Klipper shutdown. The procedure has been withdrawn; the observed empty-string defaults are not established as valid operational values.
 
