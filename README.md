@@ -25,6 +25,8 @@ These counts overlap by topic and include hypotheses and withdrawn interpretatio
 | [F19 — motion continues without extrusion](docs/19-box-sync.md) | [RE-005, RE-028 and RE-039](docs/reverse-engineering/research-update-2026-12-25.md). The restart history rules out two stale-state explanations for this print. Loss of feed correction remains open. | The [USB Box analysis](docs/mcu/usb-box.md) found no direct measurement of filament travel. Motor commands alone cannot establish that material reached the nozzle. |
 | [F22 — unload fails and the slot stays loaded](docs/22-box-unload-recovery.md) | [RE-002 and RE-004](docs/reverse-engineering/findings.md) distinguish the retained marker from the later shutdown after a manual reset. The reset remains withdrawn. | [Startup reports](docs/qidibox/f22-hub-sensor-diagnostics.md) show a low hub input on all five recorded starts after the incident. The failing component remains unknown. |
 
+A [persistence and concurrency follow-up](docs/qidibox/persistence-and-concurrency.md) identifies native writers outside F12 and a modeled lost-update mechanism. The physical cause of F22 remains separate.
+
 The [V1 state model](docs/qidibox/v1-state-model.md) explains how MCU input, host status and saved slot values relate. See the [Box research index](docs/qidibox/README.md) and [host research timeline](docs/reverse-engineering/README.md) for the supporting work.
 
 ## QIDI Box in Fluidd (F17)
@@ -50,7 +52,7 @@ F14 is absent from the current numbering; no finding is documented under that id
 | [F09: Electronics monitoring](docs/09-electronics.md) | Optional sensors and a startup failure | Host and THR readings verified. Mainboard MCU sensor halted Klipper and was rolled back. |
 | [F10: Box settings](patches/box/README.md#f10) | Fluidd input validation | 40 °C accepted on one Box. Operator confirmed zero. Pair with F11. |
 | [F11: Box target limits](patches/box/README.md#f11) | Server-side validation defect | Paired patch installed. Boundary checks tested offline only. |
-| [F12: Saved variables](patches/variables/README.md) | In-place writes can lose settings | Atomic replacement tested on one Q2. Power loss and long-term behaviour untested. |
+| [F12: Saved variables](patches/variables/README.md) | In-place writes can lose settings | Atomic replacement tested on one Q2. [Native Box writers bypass F12](docs/qidibox/persistence-and-concurrency.md); actual writer concurrency and power-loss behaviour untested. |
 | [F13: Probe retries](patches/probe/README.md) | Retry counter reset and re-zero order | Ten offline tests; normal homing and probing verified on one Q2. Retry path and full mesh not tested on hardware. |
 | [F15: Temporary Z offsets](patches/z-offset/README.md) | Temporary zero can overwrite saved offset | 14 offline tests; zero-offset validity and state restore checked on one Q2. Actual early cancellation with a nonzero saved offset untested. |
 | [F16: ZRAM and memory management](docs/16-zram.md) | Optional system optimization; deferred | No implementation. Kernel 5.10.160, 296 MiB available in latest idle snapshot; swap/ZRAM support apparently absent but build config unverified. |
