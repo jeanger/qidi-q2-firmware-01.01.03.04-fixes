@@ -43,6 +43,10 @@ The expanded private host register contains 49 entries in total; [fourth-pass re
 
 [Native writer and concurrency research](../qidibox/persistence-and-concurrency.md) adds evidence to F12 and the existing F22/RE-002/RE-004 investigation. Two native Box writers bypass the atomic Python update path. The exact F12 reader accepted incomplete synthetic settings and a modeled stale-snapshot writer lost a committed update. Actual concurrency and historical device attribution remain unproven. No new RE identifier is assigned here.
 
+## Selected fifth-pass follow-up (25 December 2026)
+
+[RE-051 — Auto-Reload and tool-change shutdown](../qidibox/re051-auto-reload-tool-change.md) was repeated in the operator's local ARM64 host lab. Four modeled original-module cases shut down with the same missing-attribute exception; the isolated experiment avoided the exception in all four, and normal-operation comparisons and lifecycle cleanup passed within the model. This is a selected private research identifier, not a complete fifth-pass register or a new F-series release. No physical reproduction, installable correction or product-wide claim.
+
 ## Next steps
 
 1. Privately verify and report thermal and homing safety concerns following [SECURITY.md](../../SECURITY.md). No deliberate fault induction.

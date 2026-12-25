@@ -29,6 +29,7 @@ The [broader research register](../reverse-engineering/findings.md) records RE-0
 
 ## Investigations
 
+- [RE-051 — Auto-Reload/tool-change shutdown](re051-auto-reload-tool-change.md): operator-run original-module offline reproduction, isolated experimental correction, control comparisons and restart/removal evidence; no hardware validation or public patch.
 - [F22 — unload failure, persistent slot state and invalid stepper lookup](f22-unload-state-machine.md): reproduced incident and binary-confirmed validation defect; safe recovery remains unverified.
 - [F22 — incident history and withdrawn reset](../22-box-unload-recovery.md): original observations and read-only diagnosis.
 - [F22 — hub-sensor diagnostics](f22-hub-sensor-diagnostics.md): physical-path observations, MCU startup input evidence, corrected inlet-transition interpretation and leading sensor/input-path hypothesis; manufacturer-assisted diagnosis pending.
