@@ -16,7 +16,7 @@ This independent audit follows Q2 firmware issues from printer observations thro
 | Klipper host (RE) | 23 native modules inventoried. The private register grew from 44 to 49 entries in the fourth pass. | [Host architecture](docs/reverse-engineering/system-architecture.md), [module inventory](docs/reverse-engineering/module-inventory.md), [host interfaces](docs/reverse-engineering/interfaces.md) and [extension tests](docs/reverse-engineering/phase4-patchability.md) |
 | Microcontrollers (MCU) | Five application images examined. The separate MCU report lists 38 entries and 209 passing emulator tests. | [Firmware families](docs/mcu/README.md) and [emulation results](docs/mcu/extended-emulation-2026-12-25.md) |
 
-These counts overlap by topic and include hypotheses and withdrawn interpretations. Adding them would overstate the number of confirmed defects. The offline results come from the research reports. The experimental extensions and private test environment are unpublished.
+These counts overlap by topic and include hypotheses and withdrawn interpretations. Adding them would overstate the number of confirmed defects. The offline results come from the research reports. The experimental extensions and private fixtures remain unpublished. The [offline host test environment](docs/qidibox/offline-test-environment.md) now documents how to reproduce the local ARM64 test setup, including the native F12 checkpoints and their limitations.
 
 ### QIDI Box investigations
 
@@ -76,6 +76,7 @@ The most significant measured correction is the toolhead MCU FIFO fix, not the h
 ## Start here
 
 - [Test baseline](docs/baseline.md) — firmware, hardware and scope.
+- [Offline ARM64 host lab](docs/qidibox/offline-test-environment.md) — local QEMU/Bubblewrap setup, private input layout, public baseline helper and recorded test results; no printer changes.
 - [Fix tools and configuration templates](patches/README.md) — preview-first, separately selected helpers with rollback guidance.
 - [Local Klipper includes](patches/klipper/README.md) — select the M204 fix, electronics sensors or optional lower acceleration separately.
 - [Filesystem and network workarounds](patches/host/network-filesystem.md) — specific installation considerations.
