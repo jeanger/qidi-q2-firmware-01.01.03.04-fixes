@@ -15,7 +15,7 @@ This documentation summarizes reported results; it did not run the original MCU 
 | 5 | Selected reconstructed function compared with original machine code |
 | 6 | Physical hardware validation — none in this study |
 
-The report records a final full run of **110 passed tests** on 25 December 2026. This is a reported emulator-suite result, not a public independent repeat or a test of the actual printer.
+The earlier report recorded 110 passed tests; the expanded archive reports a final full run of **209 passed tests** on 25 December 2026. These are successive suite snapshots, not additive. The expanded function comparison covers 129 named USB Box functions, approximately 63% of the code area. See [extended emulation and upstream comparison](extended-emulation-2026-12-25.md). These are reported results, not public independent repeats or tests of the actual printer.
 
 Four selected reconstructed functions were compared with the original machine code. The comparison groups reported 20,000, 5,000, 500 and 1,000 cases respectively without observed differences in those cases. They cover selected USB Box scheduling/input behavior and V2 Buffer feedback/frame handling; they are not whole-firmware equivalence. The underlying safety-relevant implementation details and reconstructed source are not published.
 
@@ -28,7 +28,7 @@ Four selected reconstructed functions were compared with the original machine co
 | GPIO/ADC | Idealized signal levels / supplied readings | Sensor noise, bounce, wiring defects and real analog values |
 | Motor/filament | Commanded/event-level state | Actual motor driver behavior, force, slippage, lost steps and jams |
 | Peripherals | Selected RFID/environmental interfaces | Physical transducer and radio behavior |
-| Load-cell/hotend-converter devices | Not comprehensively modelled | Real probing and temperature-sensor interactions |
+| Load-cell/hotend-converter devices | Expanded synthetic CS1237 model; hotend converter not comprehensively modelled | Real probing, physical accuracy and temperature-sensor interactions |
 | Flash/bootloader | Not validated on the device | Full installed identity and recovery behavior |
 
 The study describes application-level firmware, not a physical circuit design. Device status is not a substitute for observing actual extrusion, physical filament position or hardware behavior.
@@ -37,7 +37,7 @@ The study describes application-level firmware, not a physical circuit design. D
 
 The earlier private Q2 host research exercised selected Cython module paths with synthetic Klipper/MCU objects and inspected historical device logs. This MCU study is a separate layer of evidence. A public Plus4 host source comparison also contributes to the later F22 interpretation, but those host-side statements are not findings produced by executing the MCU images.
 
-- F22: the MCU/host state separation supports the earlier stale host-marker result. The later report's statement that no runout was documented is inconsistent with the earlier Q2 device analysis, which identified a saved runout-counter increment for the affected slot. Treat the earlier device-specific evidence as the relevant qualification. Physical cause remains open.
+- F22: the MCU/host state separation supports the earlier stale host-marker result. The saved runout-counter increment is not proof of a spool end during printing. Corrected host-module tests fit the inlet opening during unloading; the original slicer command and physical cause remain unknown. Physical cause remains open.
 - F19: the lack of actual filament-motion feedback on the examined USB Box is consistent with the observed silent loss, not an established cause. The earlier report covered the whole historical print; the later MCU bug-analysis discussion uses a narrower log excerpt. There is no established timing/communication cause in the available device evidence.
 - The V2 RS485 and separate Buffer images are package variants, not the active USB Box configuration.
 
