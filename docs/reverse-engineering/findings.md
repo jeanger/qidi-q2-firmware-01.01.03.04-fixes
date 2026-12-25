@@ -39,6 +39,10 @@ Evidence: **S** = reported source inspection; **B** = reported static binary ana
 
 The expanded private host register contains 49 entries in total; [fourth-pass research](phase4-patchability.md) summarizes RE-045–049 and extension feasibility. The initial 26-entry table above remains historical rather than a full public defect list. The [V1 state model](../qidibox/v1-state-model.md) documents updated sensor/state semantics and the F22 startup evidence. Safety-sensitive implementation details and experimental patches remain private.
 
+## Persistence follow-up (25 December 2026)
+
+[Native writer and concurrency research](../qidibox/persistence-and-concurrency.md) adds evidence to F12 and the existing F22/RE-002/RE-004 investigation. Two native Box writers bypass the atomic Python update path. The exact F12 reader accepted incomplete synthetic settings and a modeled stale-snapshot writer lost a committed update. Actual concurrency and historical device attribution remain unproven. No new RE identifier is assigned here.
+
 ## Next steps
 
 1. Privately verify and report thermal and homing safety concerns following [SECURITY.md](../../SECURITY.md). No deliberate fault induction.
