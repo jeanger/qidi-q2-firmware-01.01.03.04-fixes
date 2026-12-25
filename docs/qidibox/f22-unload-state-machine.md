@@ -63,6 +63,10 @@ RE-003 is withdrawn: the original interpretation of the log polarity was incorre
 
 The [hub-sensor diagnostic follow-up](f22-hub-sensor-diagnostics.md) records the operator's physical observations and the open manufacturer-assisted diagnostic questions. The fourth-pass [state model](v1-state-model.md) adds historical MCU startup input evidence (not a new physical measurement). An offline draft reportedly prevents the secondary invalid-slot shutdown without changing saved values; no patch or hardware repair has been validated.
 
+## Persistence and task-state follow-up
+
+The [25 December persistence research](persistence-and-concurrency.md) establishes independent native write paths outside F12 and records the isolated reader and mixed-writer model tests. Static notes identify possible task-cleanup gaps and additional sources of target-slot state. Reachability and consequences remain subject to offline lifecycle tests. The secondary invalid-slot shutdown was previously reproduced in a full original-host simulation. No relationship to the initial sensor fault or recovery fix is established.
+
 ## Open questions
 
 - Why did the original unload fail? Mechanical obstruction, filament transport, sensor state and state-transition logic are still candidates.
