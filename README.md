@@ -39,7 +39,7 @@ Live view of the experimental F17 v0.5.2 add-on on the tested Q2. [Implementatio
 
 [QIDI Box research notes](docs/qidibox/README.md) — firmware internals, state-machine analysis and unresolved filament-handling issues.
 
-[MCU firmware research](docs/mcu/README.md) — the five package applications, USB/RS485 Box architecture, mainboard, toolhead, Buffer and offline validation. Documentation only.
+[MCU firmware research](docs/mcu/README.md) — the five package applications, USB/RS485 Box architecture, mainboard, toolhead, Buffer and offline validation. [Extended comparison](docs/mcu/extended-emulation-2026-12-25.md): 129 named USB Box functions and 209 reported emulator tests. Documentation only.
 
 [Klipper-fork reverse-engineering research](docs/reverse-engineering/README.md) — [system architecture](docs/reverse-engineering/system-architecture.md), [native module roles](docs/reverse-engineering/module-inventory.md), [host interfaces](docs/reverse-engineering/interfaces.md), upstream comparison, research register and follow-up analysis of 44 privately recorded findings, motion and thermal safety review. Documentation only; no replacement firmware.
 
