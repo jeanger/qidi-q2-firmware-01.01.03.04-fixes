@@ -1,6 +1,6 @@
 # F22 — QIDI Box unload state machine and invalid stepper lookup
 
-**Status:** persistent state inconsistency reproduced; a secondary input-validation defect confirmed by static binary inspection. No validated repair. The later report identifies a filament-end transition; the physical cause of QDE_004_009 remains unknown.
+**Status:** persistent state inconsistency reproduced; a secondary input-validation defect confirmed by static binary inspection. No validated repair. The corrected third-pass report fits an inlet transition during unloading, not a spool end during printing; the physical cause of QDE_004_009 remains unknown.
 
 ## Scope and method
 
