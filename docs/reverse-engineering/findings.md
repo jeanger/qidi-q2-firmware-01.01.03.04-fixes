@@ -9,7 +9,7 @@ Evidence: **S** = reported source inspection; **B** = reported static binary ana
 | ID | Area / reported finding | Evidence and limits |
 |---|---|---|
 | RE-001 | Hotend fan RPM supervision lifecycle | S/O; potential safety defect, no device fault test. [Safety review](../safety/hotend-fan-monitoring.md). |
-| RE-002 | Stale persistent loaded-slot marker after failed unload | B/D/O; later offline tests show a normal load with an empty hub can overwrite it; not an unconditional deadlock. |
+| RE-002 | Stale persistent loaded-slot marker after failed unload | B/D/O; later offline tests show a normal load with an empty hub can overwrite it; not an unconditional deadlock. Corrected third-pass test results fit the inlet opening during unloading, not a spool end during printing. |
 | RE-003 | Withdrawn: unload failure despite an empty-hub indication | O; the V1 error log inverts the API sensor value. Both samples indicated filament detected. |
 | RE-004 | Empty string passes slot-name check and leads to invalid lookup | B/D; separately inspected and observed after the withdrawn F22 reset. |
 | RE-005 | Interrupted buffer compensation may leave feed scaling active | B/O; mechanism reported; excluded for the specific F19 silent-loss job by historical restart evidence. |
