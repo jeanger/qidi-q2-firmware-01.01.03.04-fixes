@@ -34,6 +34,7 @@ This distinction explains why interpreting V1 status fields as V2 hardware measu
 - [Separate V2 Buffer](buffer.md) — feedback module and distinction from the V1 switch.
 - [Mainboard](mainboard.md) — Klipper-based motion and peripheral integration.
 - [Toolhead](toolhead.md) — local extruder/sensor I/O and load-cell integration.
+- [Extended emulation and upstream comparison](extended-emulation-2026-12-25.md) — reported 209 tests, 129 named USB Box functions, cross-board findings and limits.
 - [Emulation and validation](validation.md) — evidence classes, reported tests, model limitations and reconciliation with host research.
 
 See [Box host architecture](../qidibox/architecture.md), [host interfaces](../reverse-engineering/interfaces.md) and [F19](../19-box-sync.md)/[F22](../22-box-unload-recovery.md) for the corresponding upper layers.
