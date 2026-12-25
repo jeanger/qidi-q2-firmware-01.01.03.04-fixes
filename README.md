@@ -1,47 +1,37 @@
 # QIDI Q2 — firmware audit and local fixes
 
-📖 **Read the full story**
+This independent audit follows Q2 firmware issues from printer observations through the Klipper host and the microcontroller firmware. It also documents local fixes, measurements and rollback procedures.
 
-- 🇬🇧 [English – Inside the QIDI Q2 Firmware](Description.md)
-- 🇩🇪 [Deutsch – QIDI Q2 im Firmware-Check](Beschreibung.md)
-- [Known issues — upstream reports, local findings and validation status](KNOWN_ISSUES.md)
+**Scope** — One QIDI Q2 with a V1 USB Box running Box firmware `02.03.01.13` and Q2 SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`. Initial checks ran on 11–12 December 2026, with follow-up tests on 17–19 December. The 24–25 December updates cover a new unload incident, historical logs and offline research on the modified printer's software. Other versions and variants remain outside the hardware validation scope.
 
-Independent technical investigation of the QIDI Q2 stock firmware. The project documents observed defects, upstream fixes, local workarounds and measured results without replacing the original printer control stack.
+**Research and experimental fixes.** Check the [test baseline](docs/baseline.md) and [validation status](docs/validation.md) before considering a change. Individual fixes and packaged tools have different levels of testing.
 
-**Tested device:** one QIDI Q2 with QIDI Box, SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`, investigated 11–12 December 2026 with follow-up tests on 17–19 December. Other firmware versions and package variants are outside the current validation scope.
+[Known issues](KNOWN_ISSUES.md) · [Findings inventory](#findings-inventory) · [Fixes and tools](#start-here) · [English overview](Description.md) · [Deutsche Übersicht](Beschreibung.md)
 
-**Status: research and experimental fixes, not a production-ready firmware distribution.** The manually performed changes and the newly packaged tools have different validation levels.
+## Research guide
 
-## Start with your AI assistant
+| Area | Scope as of 25 December 2026 | Where to start |
+|---|---|---|
+| Printer findings (F) | 21 documented entries across F01–F22. F14 is unused. | [Measurements, fixes and open investigations](#findings-inventory) |
+| Klipper host (RE) | 23 native modules inventoried. The private register grew from 44 to 49 entries in the fourth pass. | [Host architecture](docs/reverse-engineering/system-architecture.md), [module inventory](docs/reverse-engineering/module-inventory.md), [host interfaces](docs/reverse-engineering/interfaces.md) and [extension tests](docs/reverse-engineering/phase4-patchability.md) |
+| Microcontrollers (MCU) | Five application images examined. The separate MCU report lists 38 entries and 209 passing emulator tests. | [Firmware families](docs/mcu/README.md) and [emulation results](docs/mcu/extended-emulation-2026-12-25.md) |
 
-Use ChatGPT, Claude or another capable assistant as an interactive guide. You do not need to understand every patch or install all of them. Copy this prompt into your assistant:
+These counts overlap by topic and include hypotheses and withdrawn interpretations. Adding them would overstate the number of confirmed defects. The offline results come from the research reports. The experimental extensions and private test environment are unpublished.
 
-```text
-I own a QIDI Q2.
-Read https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes
-and its AGENTS.md. Identify the exact commit SHA and use that revision throughout. Guide me interactively in my language.
-Verify my hardware and installed firmware before proposing fixes.
-Start read-only. Work one step at a time, wait for my command
-output, and ask before each modification. Recommend only fixes
-relevant to my goal. If you cannot access a required file, ask me
-to attach it rather than guessing.
-```
+### QIDI Box investigations
 
-For example, add: “I want the QIDI Box card back in Fluidd (F17)” or “I only want to check the accelerometer (F01).” The assistant should follow [AGENTS.md](AGENTS.md) and the linked documentation, using the same repository revision throughout. If your assistant cannot read GitHub directly, download the repository archive and attach the relevant files. It does not get SSH access from a link; you run the commands on the identified computer or explicitly authorize an available tool. AI guidance cannot certify a hardware modification or guarantee recovery.
+| Symptom | Related host research | What the MCU evidence tells us |
+|---|---|---|
+| [F19 — motion continues without extrusion](docs/19-box-sync.md) | [RE-005, RE-028 and RE-039](docs/reverse-engineering/research-update-2026-12-25.md). The restart history rules out two stale-state explanations for this print. Loss of feed correction remains open. | The [USB Box analysis](docs/mcu/usb-box.md) found no direct measurement of filament travel. Motor commands alone cannot establish that material reached the nozzle. |
+| [F22 — unload fails and the slot stays loaded](docs/22-box-unload-recovery.md) | [RE-002 and RE-004](docs/reverse-engineering/findings.md) distinguish the retained marker from the later shutdown after a manual reset. The reset remains withdrawn. | [Startup reports](docs/qidibox/f22-hub-sensor-diagnostics.md) show a low hub input on all five recorded starts after the incident. The failing component remains unknown. |
 
-[Report your own results using the Device test report template](https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes/issues/new/choose) — including blocked installations or offline-only results. English or German is fine.
+The [V1 state model](docs/qidibox/v1-state-model.md) explains how MCU input, host status and saved slot values relate. See the [Box research index](docs/qidibox/README.md) and [host research timeline](docs/reverse-engineering/README.md) for the supporting work.
 
 ## QIDI Box in Fluidd (F17)
 
 ![QIDI Box card showing four filament slots, RFID, Load/Unload, material editing and successful operation status](patches/fluidd/box-card-0.5.2.webp)
 
 Live view of the experimental F17 v0.5.2 add-on on the tested Q2. [Implementation, full dashboard screenshot and installation notes](patches/fluidd/README.md).
-
-[QIDI Box research notes](docs/qidibox/README.md) — firmware internals, state-machine analysis and unresolved filament-handling issues.
-
-[MCU firmware research](docs/mcu/README.md) — the five package applications, USB/RS485 Box architecture, mainboard, toolhead, Buffer and offline validation. [Extended comparison](docs/mcu/extended-emulation-2026-12-25.md): 129 named USB Box functions and 209 reported emulator tests. Documentation only.
-
-[Klipper-fork reverse-engineering research](docs/reverse-engineering/README.md) — [system architecture](docs/reverse-engineering/system-architecture.md), [native module roles](docs/reverse-engineering/module-inventory.md), [host interfaces](docs/reverse-engineering/interfaces.md), upstream comparison, research register and follow-up analysis of 49 privately recorded host research findings, motion and thermal safety review. [Fourth-pass extension research](docs/reverse-engineering/phase4-patchability.md) and [V1 state model](docs/qidibox/v1-state-model.md). Documentation only; no replacement firmware or new installable patches.
 
 ## Findings inventory
 
@@ -97,6 +87,25 @@ bash tools/check_repo.sh
 ```
 
 The command checks shell syntax, runs public Python fixture tests and runs the F17 Node syntax and mocked UI/protocol tests. Read any reported skips (Jinja2 is required for the macro rendering test). The private-source tests for individual fixes require the exact matching local originals and are documented separately. No printer connection or root access is required; passing these checks does not certify hardware safety.
+
+## Start with your AI assistant
+
+Use ChatGPT, Claude or another capable assistant as an interactive guide. You do not need to understand every patch or install all of them. Copy this prompt into your assistant:
+
+```text
+I own a QIDI Q2.
+Read https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes
+and its AGENTS.md. Identify the exact commit SHA and use that revision throughout. Guide me interactively in my language.
+Verify my hardware and installed firmware before proposing fixes.
+Start read-only. Work one step at a time, wait for my command
+output, and ask before each modification. Recommend only fixes
+relevant to my goal. If you cannot access a required file, ask me
+to attach it rather than guessing.
+```
+
+For example, add: “I want the QIDI Box card back in Fluidd (F17)” or “I only want to check the accelerometer (F01).” The assistant should follow [AGENTS.md](AGENTS.md) and the linked documentation, using the same repository revision throughout. If your assistant cannot read GitHub directly, download the repository archive and attach the relevant files. It does not get SSH access from a link; you run the commands on the identified computer or explicitly authorize an available tool. AI guidance cannot certify a hardware modification or guarantee recovery.
+
+[Report your own results using the Device test report template](https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes/issues/new/choose) — including blocked installations or offline-only results. English or German is fine.
 
 ## Safety and scope
 
