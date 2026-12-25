@@ -34,13 +34,15 @@ The report models the firmware's internal top-level lifecycle as unconfigured, c
 
 The report identifies a host-mediated relationship between physical hub/toolhead sensors and the logical endstop signals used by Box motion. The logical signal and actual physical sensor may therefore be different observations at different times. This architectural distinction is relevant to diagnostics but does not establish a hardware fault, timing guarantee or safe way to alter the signal.
 
+The expanded MCU test report describes initial switch-level reporting during configuration and repeated reporting on the standard input path in the synthetic model. This does not establish electrical reliability or that the installed host uses every initial report correctly. See [extended emulation](extended-emulation-2026-12-25.md).
+
 The V1 buffer is a switch-based input handled by the host. The V2 separate Hall-sensor Buffer is not used in this setup. No encoder-based measurement of actual filament transport was identified in the USB Box implementation/configuration studied here. Commanded motor movement is not proof that the material moved.
 
 ## F22 — stale slot state
 
 The earlier Q2 native-module analysis showed that the V1 loaded-slot marker can remain in persistent host state after a failed unload. The separate MCU report supports the host/state division: a Box MCU reset does not clear host-persisted material information.
 
-The later report compares the QIDI Q2 failure with public Plus4 host source. Its reported interpretation of QDE_004_009 (hub detected filament but did not subsequently clear) is consistent with the earlier Q2 original-module emulation. Plus4 code is corroborating evidence, not proof of identical Q2 implementation. In particular, the later report incorrectly says that no runout was documented for this job: the earlier Q2 investigation found a saved runout-counter increment, indicating a filament-end transition during the affected job. The physical reason for that transition or a subsequent occupied-hub indication is still not established.
+The later report compares the QIDI Q2 failure with public Plus4 host source. Its reported interpretation of QDE_004_009 (hub detected filament but did not subsequently clear) is consistent with the earlier Q2 original-module emulation. Plus4 code is corroborating evidence, not proof of identical Q2 implementation. The saved runout-counter increment does not establish a spool end during printing. The corrected original-Q2-module study fits the inlet becoming empty during unloading; the exact slicer end command remains unknown. The physical reason for that transition or a subsequent occupied-hub indication is still not established.
 
 The V1 text-log/API polarity difference established in the separate Q2 offline study explains why the apparent discrepancy was not proof of a stuck sensor. No new recovery procedure has been validated, and the previous manual state reset remains withdrawn. See [F22 history](../22-box-unload-recovery.md) and [state-machine research](../qidibox/f22-unload-state-machine.md).
 
