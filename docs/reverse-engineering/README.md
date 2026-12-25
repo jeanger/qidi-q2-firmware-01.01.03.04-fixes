@@ -11,19 +11,20 @@ The initial inventory was captured on 24 December 2026 on the single modified Q2
 - [Host interfaces and state](interfaces.md) — object dependencies, native operations, status, events and persistence.
 - [Methodology and evidence levels](methodology.md) — static inspection, reported offline execution, differential tests and reconstruction limits.
 - [QIDI Box research](../qidibox/README.md) — architecture, community projects and the open F19/F22 investigations.
-
 - [MCU firmware research](../mcu/README.md) — five application images, MCU-side architecture, host boundary and separate emulation evidence.
+
+See the [research guide and F19/F22 cross-reference](../../README.md#research-guide) for how printer findings, host entries and MCU reports relate.
 
 ## Updated research (25 December 2026)
 
-- [Research update](research-update-2026-12-25.md) — reported offline execution and historical device-data analysis; revised interpretation of F19/F22, additional Box findings and limitations. The private register now contains 44 entries; safety-sensitive details remain private. The corrected F22 interpretation withdraws the earlier spool-end inference. See also the [extended MCU report](../mcu/extended-emulation-2026-12-25.md), a separate 38-entry research register with 209 reported emulator tests.
+- [Research update](research-update-2026-12-25.md) — reported offline execution and historical device-data analysis; revised interpretation of F19/F22, additional Box findings and limitations. The third pass recorded 44 host entries. The fourth pass below brings the total to 49. Safety-sensitive details remain private. The corrected F22 interpretation withdraws the earlier spool-end inference. See also the [extended MCU report](../mcu/extended-emulation-2026-12-25.md), a separate 38-entry research register with 209 reported emulator tests.
 
 - [Fourth research pass — extension feasibility and regression testing](phase4-patchability.md) — 49-entry private register, five additional findings, V1 state model, and reported offline patch-candidate tests. No deployable patch.
 
 ## Earlier research pass (24 December 2026)
 
 - [Upstream comparison](../upstream-comparison/README.md) — reported best matching Klipper revision and file-count breakdown.
-- [Findings register](findings.md) — all 26 reported findings, evidence categories and limitations.
+- [Findings register](findings.md) — the initial 26 entries, evidence categories and limitations.
 - [Motion control](../motion-control/README.md) — motion and print-feature candidates.
 - [Safety: hotend fan](../safety/hotend-fan-monitoring.md) and [heater verification](../safety/heater-verification.md) — pending configuration review and private reporting.
 - [Box buffer and unload](../qidibox/README.md) — updated F19/F22 assessment.
