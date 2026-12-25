@@ -63,7 +63,7 @@ The V1 Box is part of the ordinary Klipper MCU structure. The alternative V2 pat
 | Box V2 | Sequence and device supervision | Remote Box/buffer/rack operations | Protocol helpers tested offline; complete physical device behavior unverified. |
 | Closed-loop motors | Driver interface and status coordination | Remote motor device and transport | Interfaces examined; not established as active on the audited Q2. |
 
-The later archive includes message dictionaries recovered from three MCU images, not full original MCU source. Earlier host-side analysis also inventoried vendor-specific command families for the CS1237 and HX711 sensor interfaces, FM17550 RFID, motor communication, IRQ buttons and LED control. Presence of an interface establishes a dependency, not its complete semantics or the presence or absence of hardware protection.
+The later host research archive includes message dictionaries recovered from three MCU images, not full original MCU source. A separate [MCU study](../mcu/README.md) reports reset-handler emulation of all five application images from the package. It confirms the architectural split between the host-controlled USB Box and alternative autonomous RS485 devices; no physical hardware behavior is verified. Earlier host-side analysis also inventoried vendor-specific command families for the CS1237 and HX711 sensor interfaces, FM17550 RFID, motor communication, IRQ buttons and LED control. Presence of an interface establishes a dependency, not its complete semantics or the presence or absence of hardware protection.
 
 ## Coupling and portability
 
@@ -73,6 +73,7 @@ A host-only upgrade to arbitrary upstream Klipper is therefore not a drop-in rep
 
 ## Related documents
 
+- [MCU firmware architecture and validation](../mcu/README.md)
 - [All native modules and evidence levels](module-inventory.md)
 - [Box V1/V2 architecture and dependency map](../qidibox/architecture.md)
 - [Host interfaces, state and events](interfaces.md)

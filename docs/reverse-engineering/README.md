@@ -12,6 +12,8 @@ The initial inventory was captured on 24 December 2026 on the single modified Q2
 - [Methodology and evidence levels](methodology.md) — static inspection, reported offline execution, differential tests and reconstruction limits.
 - [QIDI Box research](../qidibox/README.md) — architecture, community projects and the open F19/F22 investigations.
 
+- [MCU firmware research](../mcu/README.md) — five application images, MCU-side architecture, host boundary and separate emulation evidence.
+
 ## Updated research (25 December 2026)
 
 - [Research update](research-update-2026-12-25.md) — reported offline execution and historical device-data analysis; revised interpretation of F19/F22, additional Box findings and limitations. The private register now contains 44 entries; safety-sensitive details remain private.

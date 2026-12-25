@@ -44,6 +44,8 @@ Related report: [QIDITECH/QIDI_Q2 #46](https://github.com/QIDITECH/QIDI_Q2/issue
 
 The saved runout counter and historical failure record align with the original modules' behavior in offline emulation. The report associates `load_retry_num = 3000` with three failed attempts. It also shows that a normal load with a hub reporting empty can overwrite a stale slot marker; this is not a validated hardware recovery. A filament remnant or a sticking sensor remains possible. See the [updated research summary](reverse-engineering/research-update-2026-12-25.md). The earlier manual reset is still withdrawn.
 
+The separate [USB Box MCU study](mcu/usb-box.md) supports the host ownership of the persisted loaded-slot state. It uses public Plus4 source as additional comparison evidence, not proof of identical Q2 behavior. Its statement that no runout was documented is inconsistent with the earlier Q2 device analysis: the saved runout counter indicates a filament-end transition during the affected job. The physical cause and safe recovery remain open.
+
 ## Read-only diagnosis
 
 Use the following on the printer via authorized SSH. It queries only local Moonraker and prints selected status fields, not complete responses or hardware identifiers.

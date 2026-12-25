@@ -68,4 +68,6 @@ See [Box buffer control](qidibox/buffer-control.md) for RE-005–007. The report
 
 The later private research pass exercised the original V1 modules in an isolated synthetic environment and compared historical device logs. See the [research update](reverse-engineering/research-update-2026-12-25.md). The Hall/photo values are reported to be compatibility placeholders; the active V1 adapter was identified. A host restart before the silent-loss job excludes the stale compensation state (RE-005) and earlier aborted unload state (RE-028) for that job. The startup buffer reset correlates with the longer startup purge, not the subsequent extrusion failure. The remaining candidates include loss of Box feed correction (RE-039) or a physical obstruction on the toolhead side of the buffer. No direct observation distinguishes them.
 
+A separate [MCU research report](mcu/usb-box.md) examines the USB Box application in emulation and reports no actual filament-motion measurement in the studied configuration. It supports the distinction between commanded motion and physical transport but does not establish why the historical failure began. No MCU timing or communication mechanism was established as its cause.
+
 No F19 firmware change has been installed.

@@ -8,6 +8,8 @@ This directory is for research, not installation instructions. No vendor binarie
 
 [Updated research summary](../reverse-engineering/research-update-2026-12-25.md): offline tests clarify V1 status fields, F22 state handling, F19 candidates, startup buffer resets and material database handling. No new patch or validated recovery. The project still targets original QIDI firmware; Happy Hare and Bunny Box are comparison references only.
 
+- [MCU firmware research](../mcu/README.md) — separate USB Box, RS485 Box and Buffer application analysis; the V1 USB Box leaves material-state decisions to the host.
+
 ## Technical research
 
 - [Observable operation flows](operation-flows.md) — recorded native Load/Unload queues, completion and failure history.

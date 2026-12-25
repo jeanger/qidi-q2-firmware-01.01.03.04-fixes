@@ -53,6 +53,10 @@ A previous compilation/metadata comparison failed to detect a wrong return-field
 
 Historical configuration/log analysis and recovered MCU message dictionaries add device-specific context but do not validate synthetic physical models. No physical fault was deliberately induced. The originals, runtime, complete private data and reconstruction files are not included in the public repository. See the [research update](research-update-2026-12-25.md).
 
+## Separate MCU research archive — 25 December 2026
+
+A further private archive reports emulation of five original MCU applications from reset in synthetic peripheral models. This is distinct from the host Cython sandbox described above. The reported 110 passing tests are not a physical printer test or independently reproduced result. See [MCU validation](../mcu/validation.md) for evidence classes, limitations and the distinction between package presence and active devices.
+
 ## Next verification steps
 
 - Record original module hashes and ELF build information privately, and independently repeat the reported upstream matching on verified original files.

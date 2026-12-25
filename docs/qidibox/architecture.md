@@ -44,6 +44,8 @@ The report identifies the adapter-selection path during controller readiness: th
 
 All twelve Box native extensions are included. A separate `box485` object referenced in the report is part of the RS-485 subsystem; the module inventory does not contain a standalone `box485.so`.
 
+The separate [MCU research](../mcu/README.md) adds evidence below this adapter map: the examined [V1 USB Box MCU](../mcu/usb-box.md) does not maintain logical slot/retry state and reports physical inputs to the host; the alternative [RS485 Box](../mcu/rs485-box.md) implements material-operation phases on the device and communicates with a [separate Buffer](../mcu/buffer.md). The latter two images are not the active V1 configuration. No hardware validation was performed.
+
 ## V1 coordination and state feedback
 
 ```mermaid
