@@ -12,6 +12,10 @@ This directory is for research, not installation instructions. No vendor binarie
 
 [Fourth research pass](../reverse-engineering/phase4-patchability.md): tested extension feasibility, additional controller findings and the reported offline regression results. The [V1 state model](v1-state-model.md) separates startup input reports, API values and stored markers. No new installation is approved.
 
+## Reproducible offline host lab
+
+- [Build the local ARM64 test environment](offline-test-environment.md) — Ubuntu/WSL, Debian 11, QEMU, isolated file-mode Klipper boot, local-only dictionary extraction and recorded native F12 checkpoints. Public helper end-to-end execution remains pending; vendor files, private fixtures and experimental extensions are not included.
+
 ## Technical research
 
 - [Observable operation flows](operation-flows.md) — recorded native Load/Unload queues, completion and failure history.
