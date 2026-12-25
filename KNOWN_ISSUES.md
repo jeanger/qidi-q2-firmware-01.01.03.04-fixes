@@ -94,7 +94,7 @@ The [README finding table](README.md#findings-inventory) is the authoritative lo
 | [F07](docs/07-host-tuning.md) | Optional resource management, not a proven performance fix. |
 | [F08](docs/08-m204.md) | Macro defect; console checks passed; optional acceleration trial is separate. |
 | [F09](docs/09-electronics.md) | Optional monitoring; unsupported mainboard sensor rolled back. |
-| [F12](patches/variables/README.md) | In-place persistence risk; atomic replacement tested locally, power-loss behaviour untested. |
+| [F12](patches/variables/README.md) | In-place persistence risk; atomic replacement tested locally for the Python path. [Native Box writers bypass F12](docs/qidibox/persistence-and-concurrency.md); lost update demonstrated with modeled writer, real concurrency and power-loss behaviour untested. |
 | [F13](patches/probe/README.md) | Retry logic correction; offline tests and normal probing, hardware retry path untested. Review F15 before or alongside F13 because PRINT_START errors can reach the Z-offset save path. |
 | [F18](patches/pause/README.md) | Incorrect motor name confirmed; offline rendering passed, installed pause path not hardware validated. |
 | [F16](docs/16-zram.md) | Deferred optional memory optimization; no implementation or kernel replacement. |
