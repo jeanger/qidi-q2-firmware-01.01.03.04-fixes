@@ -19,6 +19,6 @@ The private MCU report compared the vendor application with a matching upstream-
 
 Synthetic tests exercised ordinary step execution and selected device responses. Abnormal timing and other safety-sensitive differences from upstream remain under private review; no motion artifact or recorded print failure has been attributed to them. The real motor/driver dynamics and full electrical protections were not modelled.
 
-The original update image does not include the actual installed bootloader. No bootloader identity or recovery procedure follows from the application inventory. No flashing or host migration is recommended.
+The expanded study reports comparisons with older application images and additional emulation of a community bootloader dump. The original update image does not contain the installed bootloader, and the community dump is not a read-back from the audited board. No installed bootloader identity, update safety or recovery procedure follows. See [extended emulation](extended-emulation-2026-12-25.md). No flashing or host migration is recommended.
 
 See [firmware inventory](firmware-inventory.md), [host architecture](../reverse-engineering/system-architecture.md) and [validation](validation.md).
