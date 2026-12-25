@@ -47,12 +47,7 @@ The operator executed the original-module tests and full-host baseline on the
 reference setup; their results are recorded below. The new public
 [`host_boot.py`](../../tools/qidi-lab/host_boot.py) is a standalone reproduction
 helper using the same file-mode approach, with an explicit isolation preflight
-and ready marker. **It has not yet been run end-to-end in ARM64 QEMU.** Its syntax,
-sandbox refusal outside the sandbox, and configuration masking on a synthetic
-file were checked locally. The new local dictionary extractor has passing
-synthetic tests; the original dictionaries used in the observed run came from
-the earlier private research. Do not equate these helper checks with a new
-original-module or full-host test run.
+and ready marker. **The operator subsequently ran the published helper end-to-end successfully**, from the public revision `20c30e1b1f026bb4224e3dced4cd419bc3ec7ed1` on the same prepared WSL/ARM64 reference lab and private inputs. The isolation-only test and the full-host baseline both exited 0 with their expected markers. It had also passed syntax, sandbox refusal outside the sandbox, and synthetic config-masking checks. This verifies the public host runner, not an independent clean bootstrap on another machine. The separate public dictionary extractor still has synthetic tests only; the boot used dictionaries obtained in earlier private research.
 
 ## 1. Prepare a local Linux computer
 
@@ -179,8 +174,7 @@ qidi_lab() {
 qidi_lab /tests/host_boot.py selftest
 ```
 
-Expected public-helper result: `LAB_SELFTEST_OK`. This is a new, stronger check
-than the reference run's successful `aarch64`, `UID: 65534`, `Sandbox OK` probe.
+The operator observed `LAB_SELFTEST_OK` and exit 0 with an empty module directory, then again at the start of the full boot. This is a stronger check than the initial reference run's `aarch64`, `UID: 65534`, `Sandbox OK` probe.
 It checks namespace separation, lack of capabilities, `NoNewPrivs`, relevant
 mount flags, temporary filesystems, absence of common host-device/socket paths,
 and no non-loopback interfaces. It is not a security certification. The runner
@@ -377,8 +371,7 @@ grep -E 'LAB_(SELFTEST_OK|READY|BASELINE_OK|DISABLED_SERVICES|OPTIONAL_STUBS|SYN
 For the public helper, require **both** exit code 0 and `LAB_READY` plus
 `LAB_BASELINE_OK`. The previous private runner sometimes returned shell exit 0
 while Klipper itself printed `exit -1`; this was a failure, not a passed start.
-`LAB_BASELINE_OK` is a proposed public-helper marker, not a previously observed
-result from this exact script. Do not suppress errors to make a run pass.
+The operator observed all three markers and exit 0 in the published helper. Expected logged boot-reason errors for the three synthetic MCUs were also present; these are not physical MCU errors. Both UI/AI sections were omitted, the optional legacy D-Bus/GI stubs were reported, and I2C/load-cell query replies were synthesized. Do not suppress errors to make a run pass.
 
 Reference boot troubleshooting:
 
@@ -396,8 +389,7 @@ The recorded full-host baseline reached `MultiColorController is ready.` and
 exited normally in the older private runner, with the two QIDI service sections
 omitted and MCU replies synthesized. No experimental F12-Box extension was
 loaded in that baseline. This is not a complete unmodified vendor boot, or a
-successful print. The new public helper aims to reproduce this baseline; its
-end-to-end result remains to be verified on a local ARM64 test setup.
+successful print. The public helper subsequently reproduced the ready baseline on the same operator-prepared WSL/ARM64 lab. No new firmware, printer or MCU hardware was touched. An independently rebuilt lab on another host and the local dictionary extractor against actual matching application files remain unverified.
 
 ## 6. Recorded native F12-Box checkpoints (25 December 2026)
 
