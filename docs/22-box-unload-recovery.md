@@ -1,6 +1,6 @@
 # F22 — QIDI Box: stale loaded slot after failed unload
 
-**Classification:** reproduced persistent state inconsistency; secondary empty-slot validation defect confirmed by static binary inspection; recovery attempt FAILED. No validated workaround or firmware patch. Filament-end detection established in the later report; physical cause of the unload failure remains unknown.
+**Classification:** reproduced persistent state inconsistency; secondary empty-slot validation defect confirmed by static binary inspection; recovery attempt FAILED. No validated workaround or firmware patch. The corrected report fits an inlet transition during unloading; physical cause of the unload failure remains unknown.
 
 See the [QIDI Box research notes](qidibox/README.md) and [F22 state-machine analysis](qidibox/f22-unload-state-machine.md) for the later binary findings. The [hub-sensor diagnostic follow-up](qidibox/f22-hub-sensor-diagnostics.md) separates the physical observations, sensor-state polarity and open hardware/host hypotheses.
 
@@ -38,13 +38,13 @@ In the failed-flow snapshot, the affected Box insertion fields were both 0 and t
 
 The installed Python saved-variables module defines empty-string defaults for last_load_slot and retry_step. The Box control logic resides in compiled Cython modules. Subsequent offline binary inspection established the specific invalid-lookup path below, but not the complete recovery transitions. Resetting both values and restarting Klipper cleared the stale loaded slot on this device. We cannot isolate which reset was necessary. The next normal Load command failed and caused a Klipper shutdown. The reset is therefore not a usable recovery workaround.
 
-Related report: [QIDITECH/QIDI_Q2 #46](https://github.com/QIDITECH/QIDI_Q2/issues/46) describes a similar end-of-print empty-slot/unload symptom; the later report establishes a filament-end transition during the affected job, consistent with that upstream symptom; the physical cause remains unknown. Keep this finding separate from [F19 silent extrusion loss](19-box-sync.md).
+Related report: [QIDITECH/QIDI_Q2 #46](https://github.com/QIDITECH/QIDI_Q2/issues/46) describes a similar end-of-print empty-slot/unload symptom; the corrected third-pass analysis places the affected inlet transition during unloading, not a spool end during printing. The similar symptom is not evidence of an identical trigger; physical cause remains unknown. Keep this finding separate from [F19 silent extrusion loss](19-box-sync.md).
 
 ## Follow-up — 25 December 2026
 
 The saved runout counter and historical failure record align with the original modules' behavior in offline emulation. The report associates `load_retry_num = 3000` with three failed attempts. It also shows that a normal load with a hub reporting empty can overwrite a stale slot marker; this is not a validated hardware recovery. A filament remnant or a sticking sensor remains possible. See the [updated research summary](reverse-engineering/research-update-2026-12-25.md). The earlier manual reset is still withdrawn.
 
-The separate [USB Box MCU study](mcu/usb-box.md) supports the host ownership of the persisted loaded-slot state. It uses public Plus4 source as additional comparison evidence, not proof of identical Q2 behavior. Its statement that no runout was documented is inconsistent with the earlier Q2 device analysis: the saved runout counter indicates a filament-end transition during the affected job. The physical cause and safe recovery remain open.
+The separate [USB Box MCU study](mcu/usb-box.md) supports the host ownership of the persisted loaded-slot state. It uses public Plus4 source as additional comparison evidence, not proof of identical Q2 behavior. The saved runout counter does not establish a spool end during printing. Rechecked original-module tests fit the inlet becoming empty during retraction while the hub still reports filament; the exact end-of-print command is unknown. The earlier spool-end inference is withdrawn. See [hub-sensor diagnostics](qidibox/f22-hub-sensor-diagnostics.md) for the comparison and remaining hypotheses. The physical cause and safe recovery remain open.
 
 ## Read-only diagnosis
 
