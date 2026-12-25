@@ -47,6 +47,10 @@ The expanded private host register contains 49 entries in total; [fourth-pass re
 
 [RE-051 — Auto-Reload and tool-change shutdown](../qidibox/re051-auto-reload-tool-change.md) was repeated in the operator's local ARM64 host lab. Four modeled original-module cases shut down with the same missing-attribute exception; the isolated experiment avoided the exception in all four, and normal-operation comparisons and lifecycle cleanup passed within the model. This is a selected private research identifier, not a complete fifth-pass register or a new F-series release. No physical reproduction, installable correction or product-wide claim.
 
+## 26 December checkpoint
+
+[Consolidated Box research](../qidibox/research-checkpoint-2026-12-26.md) records the reported event-overlap suite, the separate operator-run RE-051 and F12 lab checkpoints, and the limited RFID prototype device startup observation. The private register and experimental sources remain unpublished; the reported counts are not independently validated hardware defects.
+
 ## Next steps
 
 1. Privately verify and report thermal and homing safety concerns following [SECURITY.md](../../SECURITY.md). No deliberate fault induction.

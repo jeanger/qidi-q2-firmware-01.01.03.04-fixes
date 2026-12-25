@@ -18,6 +18,8 @@ This independent audit follows Q2 firmware issues from printer observations thro
 
 These counts overlap by topic and include hypotheses and withdrawn interpretations. Adding them would overstate the number of confirmed defects. The offline results come from the research reports. The experimental extensions and private fixtures remain unpublished. The [offline host test environment](docs/qidibox/offline-test-environment.md) now documents how to reproduce the local ARM64 test setup, including the native F12 checkpoints and their limitations.
 
+[Research checkpoint — 26 December 2026](docs/qidibox/research-checkpoint-2026-12-26.md): consolidated findings, reported event-overlap research, RE-051 regression evidence and limited RFID prototype startup observation. New experimental code is not published.
+
 ### QIDI Box investigations
 
 | Symptom | Related host research | What the MCU evidence tells us |

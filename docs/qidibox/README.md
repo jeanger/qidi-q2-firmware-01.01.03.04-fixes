@@ -12,6 +12,10 @@ This directory is for research, not installation instructions. No vendor binarie
 
 [Fourth research pass](../reverse-engineering/phase4-patchability.md): tested extension feasibility, additional controller findings and the reported offline regression results. The [V1 state model](v1-state-model.md) separates startup input reports, API values and stored markers. No new installation is approved.
 
+## Research checkpoint — 26 December 2026
+
+[Consolidated findings and evidence levels](research-checkpoint-2026-12-26.md) — reported event-overlap research, native writer and RE-051 checkpoints, and limited device startup observation with a private RFID replacement prototype. No new patch or physical RFID validation is published.
+
 ## Reproducible offline host lab
 
 - [Build the local ARM64 test environment](offline-test-environment.md) — Ubuntu/WSL, Debian 11, QEMU, isolated file-mode Klipper boot, local-only dictionary extraction and recorded native F12 checkpoints. Published host helper passed isolation and full file-mode baseline on the reference WSL/ARM64 lab; separate clean rebuild and public dictionary extractor on real images remain unverified. Vendor files, private fixtures and experimental extensions are not included.
