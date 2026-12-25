@@ -14,7 +14,7 @@ This directory is for research, not installation instructions. No vendor binarie
 
 ## Reproducible offline host lab
 
-- [Build the local ARM64 test environment](offline-test-environment.md) — Ubuntu/WSL, Debian 11, QEMU, isolated file-mode Klipper boot, local-only dictionary extraction and recorded native F12 checkpoints. Public helper end-to-end execution remains pending; vendor files, private fixtures and experimental extensions are not included.
+- [Build the local ARM64 test environment](offline-test-environment.md) — Ubuntu/WSL, Debian 11, QEMU, isolated file-mode Klipper boot, local-only dictionary extraction and recorded native F12 checkpoints. Published host helper passed isolation and full file-mode baseline on the reference WSL/ARM64 lab; separate clean rebuild and public dictionary extractor on real images remain unverified. Vendor files, private fixtures and experimental extensions are not included.
 
 ## Technical research
 
