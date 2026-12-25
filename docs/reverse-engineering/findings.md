@@ -35,6 +35,10 @@ Evidence: **S** = reported source inspection; **B** = reported static binary ana
 | RE-025 | MCU source absent from captured host tree | I; does not establish whether source is available elsewhere. |
 | RE-026 | D-Bus connection failure can leave a disconnected socket in use | S; startup/runtime failure candidate, configured usage and service ordering matter. |
 
+## Fourth-pass additions (25 December 2026)
+
+The expanded private host register contains 49 entries in total; [fourth-pass research](phase4-patchability.md) summarizes RE-045–049 and extension feasibility. The initial 26-entry table above remains historical rather than a full public defect list. The [V1 state model](../qidibox/v1-state-model.md) documents updated sensor/state semantics and the F22 startup evidence. Safety-sensitive implementation details and experimental patches remain private.
+
 ## Next steps
 
 1. Privately verify and report thermal and homing safety concerns following [SECURITY.md](../../SECURITY.md). No deliberate fault induction.
