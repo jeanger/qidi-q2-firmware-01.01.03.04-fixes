@@ -10,6 +10,8 @@ This directory is for research, not installation instructions. No vendor binarie
 
 - [MCU firmware research](../mcu/README.md) — separate USB Box, RS485 Box and Buffer application analysis; the V1 USB Box leaves material-state decisions to the host.
 
+[Fourth research pass](../reverse-engineering/phase4-patchability.md): tested extension feasibility, additional controller findings and the reported offline regression results. The [V1 state model](v1-state-model.md) separates startup input reports, API values and stored markers. No new installation is approved.
+
 ## Technical research
 
 - [Observable operation flows](operation-flows.md) — recorded native Load/Unload queues, completion and failure history.
@@ -25,7 +27,7 @@ The [broader research register](../reverse-engineering/findings.md) records RE-0
 
 - [F22 — unload failure, persistent slot state and invalid stepper lookup](f22-unload-state-machine.md): reproduced incident and binary-confirmed validation defect; safe recovery remains unverified.
 - [F22 — incident history and withdrawn reset](../22-box-unload-recovery.md): original observations and read-only diagnosis.
-- [F22 — hub-sensor diagnostics](f22-hub-sensor-diagnostics.md): physical-path observations, corrected inlet-transition interpretation, API/log polarity and open hardware/host hypotheses; manufacturer-assisted diagnosis pending.
+- [F22 — hub-sensor diagnostics](f22-hub-sensor-diagnostics.md): physical-path observations, MCU startup input evidence, corrected inlet-transition interpretation and leading sensor/input-path hypothesis; manufacturer-assisted diagnosis pending.
 - [F19 — buffer and filament synchronization](../19-box-sync.md): separate unresolved feed-loss investigation.
 - [F17 — Fluidd Box integration](../../patches/fluidd/README.md): separate UI add-on.
 - [F12 — saved-variable persistence](../../patches/variables/README.md): separate persistence patch; interaction with F22 has not been ruled out.
