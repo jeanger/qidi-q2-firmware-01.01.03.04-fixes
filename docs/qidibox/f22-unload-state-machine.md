@@ -61,7 +61,7 @@ The later private static analysis (RE-002) reports that successful V1 stepper un
 
 RE-003 is withdrawn: the original interpretation of the log polarity was incorrect. Later offline execution also shows a normal load can overwrite the stale marker when the hub reports empty (RE-002); it is not an unconditional deadlock. The physical cause of the unload failure and a safe recovery procedure remain unverified. See the [25 December update](../reverse-engineering/research-update-2026-12-25.md). See the [research register](../reverse-engineering/findings.md).
 
-The [hub-sensor diagnostic follow-up](f22-hub-sensor-diagnostics.md) records the operator's physical observations and the open manufacturer-assisted diagnostic questions. No new sensor measurement or hardware repair has been validated.
+The [hub-sensor diagnostic follow-up](f22-hub-sensor-diagnostics.md) records the operator's physical observations and the open manufacturer-assisted diagnostic questions. The fourth-pass [state model](v1-state-model.md) adds historical MCU startup input evidence (not a new physical measurement). An offline draft reportedly prevents the secondary invalid-slot shutdown without changing saved values; no patch or hardware repair has been validated.
 
 ## Open questions
 
