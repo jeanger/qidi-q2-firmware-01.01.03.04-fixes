@@ -14,7 +14,7 @@ This directory is for research, not installation instructions. No vendor binarie
 
 ## Research checkpoint — 26 December 2026
 
-[Consolidated findings and evidence levels](research-checkpoint-2026-12-26.md) — reported event-overlap research, native writer and RE-051 checkpoints, and limited device startup observation with a private RFID replacement prototype. No new patch or physical RFID validation is published.
+[Consolidated findings and evidence levels](research-checkpoint-2026-12-26.md) — reported event-overlap research, native writer and RE-051 checkpoints, and failed device trial of a private RFID replacement prototype and verified original-module rollback. The prototype is withdrawn; no new patch is published.
 
 ## Reproducible offline host lab
 

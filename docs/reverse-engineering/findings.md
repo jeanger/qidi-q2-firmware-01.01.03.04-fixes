@@ -49,7 +49,7 @@ The expanded private host register contains 49 entries in total; [fourth-pass re
 
 ## 26 December checkpoint
 
-[Consolidated Box research](../qidibox/research-checkpoint-2026-12-26.md) records the reported event-overlap suite, the separate operator-run RE-051 and F12 lab checkpoints, and the limited RFID prototype device startup observation. The private register and experimental sources remain unpublished; the reported counts are not independently validated hardware defects.
+[Consolidated Box research](../qidibox/research-checkpoint-2026-12-26.md) records the reported event-overlap suite, the separate operator-run RE-051 and F12 lab checkpoints, and the failed RFID prototype hardware trial and verified original-module rollback. The private register and experimental sources remain unpublished; the reported counts are not independently validated hardware defects.
 
 ## Next steps
 
