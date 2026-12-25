@@ -19,23 +19,29 @@ The underlying archive records 44 research findings: 12 classified by the report
 | RE-029 | A missing material identifier in the active filament database can cause a load-command exception in the offline model. This matters when an update replaces a customized database while a previous identifier remains in persistent state. No such database mismatch was found on the examined device. |
 | RE-030 | Offline comparison reports that a status field becoming null can be omitted from subscription updates, potentially leaving a stale UI value. Not observed as a live F17 malfunction. |
 
-### F22 trigger
+### F22 trigger — corrected third-pass recheck
 
-The historical runout counter for the affected slot and the failure log align with the offline model: a filament-end transition was detected during the job that ended in QDE_004_009. The report interprets the retry value 3000 as three unsuccessful attempts of 1000 each. The slot value -2 indicates failed extruder unload in the examined V1 path.
+The earlier inference of a spool end during printing is withdrawn. The original-module tests initially used inconsistent print-state flags; after aligning them, the recorded counter and failure pattern fit the inlet becoming empty **during the end-of-print unload**, not a spool that was already empty before that unload. The exact slicer end command was not recorded, so this is a narrowed interpretation, not a directly measured transition timestamp.
 
-A short filament remnant or a sticking sensor is still possible. The data do not establish that the slot drive physically lost its grip. The symptom is consistent with [QIDI Q2 issue #46](https://github.com/QIDITECH/QIDI_Q2/issues/46), not proof of an identical physical root cause.
+The report associates retry value 3000 with three unsuccessful attempts of 1000 each and slot value -2 with failed extruder unload. The inferred sequence agrees with the reported intact filament and visibly empty path while the hub indicated filament. A sticking detector or electrical/signal-path problem is a leading hypothesis; a hidden remnant or host-side interpretation remains possible. Similar symptoms in [QIDI Q2 issue #46](https://github.com/QIDITECH/QIDI_Q2/issues/46) do not establish an identical cause. See [F22 hub diagnostics](../qidibox/f22-hub-sensor-diagnostics.md).
 
 ### F19 trigger
 
-The remaining candidates are obstruction downstream of the buffer or loss of the expected feed correction. The available history does not distinguish them. Startup buffer-reset messages occur in successful jobs as well and are not evidence of the later extrusion loss. Heater-power history was not a useful discriminator in this dataset.
+The remaining candidates are obstruction downstream of the buffer or loss of the expected feed correction. The device report states that no other slot was touched during the print; there was no reported communication or motion-reserve anomaly. This weakens RE-039 as the explanation of that particular incident without excluding an electrical glitch. A toolhead-side obstruction is a leading hypothesis by elimination, not a measured cause. A preceding elevated Box temperature may have contributed to filament deformation; the logged conditions differ and the association is untested. Startup buffer-reset messages occur in successful jobs as well and are not evidence of the later extrusion loss. Heater-power history was not a useful discriminator.
 
 ## Additional host research
+
+The reviewed historical dataset contains 14 jobs that reached printing. The private analysis reports a startup buffer reset in all seven jobs using the longer purge and none of seven using the shorter purge; the sample is small and not randomized. Local custom filament identifiers were present in the active database at capture. Offline testing reports that missing previously selected IDs after a database replacement can prevent a load even when the new material is known (RE-029). No such mismatch was found on the investigated device. This is a separate conditional software defect, not the cause of F22.
+
+The expanded host register includes thermal supervision, error-handling, planner and device-interface candidates. Supporting safety-sensitive details remain private pending vendor review. No patch from the private archive has been promoted to a supported fix.
 
 RE-027 reports short forced look-ahead flushes following movement starts in an offline comparison with upstream Klipper. No print artifact has been attributed to this behavior on the device. RE-036 identifies candidate upstream fixes in the native helper sources; a backport and validation remain outstanding.
 
 Other findings, including safety-sensitive host and MCU behavior, are retained for private verification and coordinated reporting under [SECURITY.md](../../SECURITY.md). No fault induction on a physical printer is proposed.
 
 ## Architecture and references
+
+An expanded separate MCU report now records 38 research entries and 209 passing emulator tests, and classifies 129 compared USB Box functions. See the [extended MCU comparison](../mcu/extended-emulation-2026-12-25.md). These are separate research layers, not a combined defect count or physical validation.
 
 The report identifies an August 2024 Klipper base (candidate revision `d7d9092a920b`), a V1 host-controlled Box path through a Klipper MCU and an alternative V2 RS-485 path. The audited printer uses V1. Current upstream MCU commands are not automatically compatible with the vendor host.
 
