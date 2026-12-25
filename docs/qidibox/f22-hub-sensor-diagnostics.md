@@ -24,6 +24,20 @@ The meaning of the two failed-flow observations is supported by the later offlin
 
 No fresh, dated API sample after the failed manual state reset has been supplied for this note. Photographs of the accessible path and hub were mentioned in the operator's support draft, but have not been independently reviewed here. The LED and slot insertion fields are not independent measurements of the interior of the hub.
 
+## Corrected inlet-transition interpretation (third-pass recheck)
+
+The earlier hypothesis of a spool end during the print was withdrawn after the private host test harness was corrected to set both relevant print-state representations consistently. The report compares three inlet conditions during the original V1 end-of-print unload path:
+
+| Inlet condition | Reported offline behavior | Fit to incident |
+|---|---|---|
+| Empty before unload | Ends before the recorded failure pattern; no increment | Does not fit that tested path |
+| Becomes empty during unload | QDE_004_009 and recorded counter pattern | Fits |
+| Remains occupied | QDE_004_009 but different runout-counter state | Does not fit |
+
+The historical counter and repeated retraction commands are consistent with the middle case. The exact slicer end command is not in the log; a different controller entry point can behave differently. The transition was inferred from logs and original-module emulation, not directly measured. A spool end during printing is less plausible, not conclusively impossible. The intact filament and persistent occupied-hub indication strengthen the hypothesis of a sticking detector or signal-path fault.
+
+The expanded [USB Box MCU study](../mcu/extended-emulation-2026-12-25.md) reports initial switch-level transmission at configuration and repeated standard input reports in the synthetic model. If the installed host processes those reports correctly, a purely stale input from before reconfiguration becomes less plausible. Actual switch state, wiring and host interpretation remain unverified. A saved logical slot marker is not a raw input reading.
+
 ## Separate failure layers
 
 | Candidate | What remains to be established |
