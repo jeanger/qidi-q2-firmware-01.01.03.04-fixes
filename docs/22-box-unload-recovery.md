@@ -50,6 +50,10 @@ The separate [USB Box MCU study](mcu/usb-box.md) supports the host ownership of 
 
 The new [hub-sensor follow-up](qidibox/f22-hub-sensor-diagnostics.md) reports that all five selected post-incident MCU startup records indicate a low hub input, including reported cold starts, compared with 30 of 31 earlier records showing high. This supports a persistent input-path problem rather than solely retained software state. The exact physical fault and actual recovery remain unknown. The fourth pass also reports successful offline validation of a draft that rejects the secondary invalid-state operation without changing saved values. This is not a released patch or a validated repair. See [extension research](reverse-engineering/phase4-patchability.md). The earlier manual reset remains withdrawn.
 
+## Persistence follow-up — 25 December 2026
+
+[Additional persistence research](qidibox/persistence-and-concurrency.md) confirms that native Box variable writers bypass the installed F12 atomic update route. Incomplete-file acceptance and a lost-update model were tested offline. Neither establishes that the historical F22 file was truncated or that mixed writers caused the incident; the persistent MCU input indication remains a separate observation. No new state reset or recovery procedure is proposed.
+
 ## Read-only diagnosis
 
 Use the following on the printer via authorized SSH. It queries only local Moonraker and prints selected status fields, not complete responses or hardware identifiers.
