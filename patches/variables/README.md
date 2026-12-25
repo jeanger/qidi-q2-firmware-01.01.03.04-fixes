@@ -4,11 +4,15 @@
 
 The stock save_variable, cmd_SAVE_VARIABLE and _save_ai_error_code methods open the live settings file in write mode before serialization completes. An exception can leave it empty or incomplete. We reproduced truncation offline. The observed device did not suffer a power failure or settings loss. Only the SAVE_VARIABLE command was exercised deliberately on hardware.
 
-[F12.patch](F12.patch) applies to klippy/extras/save_variables.py. Credit to [muchak1994-lpg’s atomic save module](https://github.com/muchak1994-lpg/qidi-q2-0204-tweaked/blob/0fc11f53d1122459c6391c7bb9db195e01efad78/modules/save-variables-atomic/module.json) for the approach. This implementation locks the entire read, update, replace and cache refresh sequence within one instance. It reads the latest file, retains other sections and checks the serialized Variables entries before writing. External programs and other instances do not share the lock. Concurrent writers have not been established on this printer.
+[F12.patch](F12.patch) applies to klippy/extras/save_variables.py. Credit to [muchak1994-lpg’s atomic save module](https://github.com/muchak1994-lpg/qidi-q2-0204-tweaked/blob/0fc11f53d1122459c6391c7bb9db195e01efad78/modules/save-variables-atomic/module.json) for the approach. This implementation locks the entire read, update, replace and cache refresh sequence within one instance. It reads the latest file, retains other sections and checks the serialized Variables entries before writing. External programs and other instances do not share the lock. Concurrent execution of writers has not been established on this printer. The later static review identifies native Box writers that bypass this patch.
 
 Identical bytes skip replacement. Changed bytes go into a temporary file in the same directory. The code preserves owner, group and mode, syncs file data, calls os.replace and syncs the parent directory. If directory sync fails after replacement, the new value may already be visible. The module attempts to refresh its cache and retries the directory sync on the next update. Check the actual state before repeating an operation.
 
 Use a regular single-link UTF-8 file. ConfigParser may change formatting and remove comments. Extended attributes and special ACLs are not copied. Replacement changes the inode, which matters for watchers and open handles. A hard interruption can leave a temporary file. The initial creation of a missing file still starts with an empty file. This change does not address SAVE_CONFIG_QD (F05).
+
+## Follow-up — 25 December 2026
+
+[Box persistence and concurrency research](../../docs/qidibox/persistence-and-concurrency.md) confirms direct in-place writes in two compiled Box modules. F12 only protects its own Python update path; the native writers do not share its transaction or lock. Isolated tests of the exact F12 reader accepted empty and syntactically valid partial files, and a modeled stale-snapshot writer lost a key saved by the actual F12 update method. Real concurrent execution and power-loss behavior are not established. This finding limits the scope of the existing fix; its previous offline and device results remain valid within their tested scope. No additional patch or live-file experiment is approved.
 
 ## Offline verification
 
