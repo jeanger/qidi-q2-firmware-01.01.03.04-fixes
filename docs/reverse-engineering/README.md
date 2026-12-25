@@ -18,6 +18,8 @@ The initial inventory was captured on 24 December 2026 on the single modified Q2
 
 - [Research update](research-update-2026-12-25.md) — reported offline execution and historical device-data analysis; revised interpretation of F19/F22, additional Box findings and limitations. The private register now contains 44 entries; safety-sensitive details remain private. The corrected F22 interpretation withdraws the earlier spool-end inference. See also the [extended MCU report](../mcu/extended-emulation-2026-12-25.md), a separate 38-entry research register with 209 reported emulator tests.
 
+- [Fourth research pass — extension feasibility and regression testing](phase4-patchability.md) — 49-entry private register, five additional findings, V1 state model, and reported offline patch-candidate tests. No deployable patch.
+
 ## Earlier research pass (24 December 2026)
 
 - [Upstream comparison](../upstream-comparison/README.md) — reported best matching Klipper revision and file-count breakdown.
@@ -26,6 +28,6 @@ The initial inventory was captured on 24 December 2026 on the single modified Q2
 - [Safety: hotend fan](../safety/hotend-fan-monitoring.md) and [heater verification](../safety/heater-verification.md) — pending configuration review and private reporting.
 - [Box buffer and unload](../qidibox/README.md) — updated F19/F22 assessment.
 
-The analysis remains incomplete; the reference baseline is strongly supported, not independently established by a full history comparison. The MCU source was absent from the capture. Most non-Box binaries have only initial static coverage. No new tests on the printer or proposed fixes.
+The analysis remains incomplete; the reference baseline is strongly supported, not independently established by a full history comparison. The MCU source was absent from the capture. Most non-Box binaries have only initial static coverage. No new tests on the printer. The latest private drafts remain unapproved and unpublished as executable changes.
 
 No vendor binaries, reconstructed source trees, private backups, raw device logs or device identifiers are distributed. Research notes are not installation or recovery instructions. No new patch accompanies this inventory. Follow [AGENTS.md](../../AGENTS.md), [SECURITY.md](../../SECURITY.md) and [LICENSING.md](../../LICENSING.md).
