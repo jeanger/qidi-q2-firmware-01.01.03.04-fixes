@@ -16,7 +16,7 @@ The initial inventory was captured on 24 December 2026 on the single modified Q2
 
 ## Updated research (25 December 2026)
 
-- [Research update](research-update-2026-12-25.md) — reported offline execution and historical device-data analysis; revised interpretation of F19/F22, additional Box findings and limitations. The private register now contains 44 entries; safety-sensitive details remain private.
+- [Research update](research-update-2026-12-25.md) — reported offline execution and historical device-data analysis; revised interpretation of F19/F22, additional Box findings and limitations. The private register now contains 44 entries; safety-sensitive details remain private. The corrected F22 interpretation withdraws the earlier spool-end inference. See also the [extended MCU report](../mcu/extended-emulation-2026-12-25.md), a separate 38-entry research register with 209 reported emulator tests.
 
 ## Earlier research pass (24 December 2026)
 
