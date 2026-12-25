@@ -30,6 +30,7 @@ The [broader research register](../reverse-engineering/findings.md) records RE-0
 - [F22 — hub-sensor diagnostics](f22-hub-sensor-diagnostics.md): physical-path observations, MCU startup input evidence, corrected inlet-transition interpretation and leading sensor/input-path hypothesis; manufacturer-assisted diagnosis pending.
 - [F19 — buffer and filament synchronization](../19-box-sync.md): separate unresolved feed-loss investigation.
 - [F17 — Fluidd Box integration](../../patches/fluidd/README.md): separate UI add-on.
-- [F12 — saved-variable persistence](../../patches/variables/README.md): separate persistence patch; interaction with F22 has not been ruled out.
+- [F12 — saved-variable persistence](../../patches/variables/README.md): atomic Python writes, native Box writer coverage incomplete.
+- [Persistence and concurrency](persistence-and-concurrency.md): native writer inspection, actual reader tests, modeled lost updates and task-state investigation; no association with the original F22 hub input established.
 
 Follow [AGENTS.md](../../AGENTS.md) for all device work. Preserve sensors and thermal protections. Do not edit saved slot variables based on this research, deliberately reproduce failed unloading or install a speculative reset macro.
