@@ -70,4 +70,4 @@ The later private research pass exercised the original V1 modules in an isolated
 
 A separate [MCU research report](mcu/usb-box.md) examines the USB Box application in emulation and reports no actual filament-motion measurement in the studied configuration. It supports the distinction between commanded motion and physical transport but does not establish why the historical failure began. No MCU timing or communication mechanism was established as its cause.
 
-No F19 firmware change has been installed.
+The fourth host pass reports a revised private buffer-control extension and a 25-case offline regression matrix. Those tests are not physical extrusion tests and do not determine the cause of the historical incident. See [extension research](reverse-engineering/phase4-patchability.md). No F19 firmware change has been installed or approved.
