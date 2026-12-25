@@ -17,10 +17,10 @@ flowchart TD
 
 The host owns toolpath planning, material-operation coordination, calibration procedures and control-loop orchestration. The toolhead MCU handles scheduled extruder motion and local hardware interfaces. Its firmware includes vendor load-cell command families for CS1237 and HX711-related interfaces; the configured sensor path, not the mere presence of command code, determines actual use.
 
-The private report identifies MCU-side load-cell trigger processing; it did not model the physical converter, so probe accuracy, calibration, exact thresholds and trigger behavior remain unverified for this study. The earlier host analysis describes the corresponding `air` and `cs1237` native extensions. See [native module inventory](../reverse-engineering/module-inventory.md).
+The private report identifies MCU-side load-cell trigger processing; the expanded study exercised a synthetic CS1237 converter interface with normal readings and abnormal responses. This is not a model of measured physical force or noise; probe accuracy, calibration, exact hardware thresholds and real trigger behavior remain unverified. Safety-sensitive findings remain private. The earlier host analysis describes the corresponding `air` and `cs1237` native extensions. See [native module inventory](../reverse-engineering/module-inventory.md).
 
 The current report examined selected original functions and synthetic device responses. A passing simulation does not establish real thermal, probing or motion behavior; safety-sensitive results remain private. For the distinct, previously measured accelerometer investigation, see [F01](../01-accelerometer.md). No new accelerometer measurement, flash or calibration was performed as part of this MCU analysis.
 
-The application excludes the actual installed bootloader. Community replacement firmware is comparison material only. No firmware changes or deployment recommendation accompany this report.
+The application excludes the actual installed bootloader. The extended study examined a community bootloader dump in emulation, not an installed-board read-back. Physical recovery and compatibility are unverified. See [extended emulation](extended-emulation-2026-12-25.md). Community replacement firmware is comparison material only. No firmware changes or deployment recommendation accompany this report.
 
 See [firmware inventory](firmware-inventory.md), [system architecture](../reverse-engineering/system-architecture.md) and [validation](validation.md).
