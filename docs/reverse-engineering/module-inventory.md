@@ -32,6 +32,40 @@ Paths below are relative to the installed `klippy/` directory. The last column i
 | `extras/multi_color_controller.so` | 5538208 | Yes | Multicolor state machine |
 | `extras/upgrade_motor.so` | 211544 | Not observed | Possible motor upgrade interface |
 
+## Functional roles and verification — updated 25 December 2026
+
+The original inventory above identifies files, not functionality. The subsequent private reports (native interfaces/progress and reconstruction validation) describe the following roles and levels of coverage. All levels are reported by that analysis, not an independent rerun. **Interface coverage** means symbols/construction/introspection; **partial flow** means selected branches or functions studied; **selected offline behavior** means original functions executed under synthetic models; **differential testing** compares a reconstruction with the original on selected inputs. No entry establishes binary identity or real-device compatibility.
+
+| Module | Functional role from later report | Research coverage |
+|---|---|---|
+| `c_helper.so` | Native Klipper movement planning helpers, step generation and queueing | Rebuild/function comparison and offline planner execution; not binary identical |
+| `aht20_f.so` | Box temperature/humidity sensor interface (I2C) | Selected offline behavior |
+| `air.cpython-39-aarch64-linux-gnu.so` | Load-cell probe abstraction, calibration and integration with homing | Selected offline behavior |
+| `box2base.so` | V2 Box sequence orchestration and material-device coordination | Partial flow |
+| `box485_buffer.so` | V2 RS-485 buffer status abstraction | Differential testing |
+| `box485_multicolor.so` | RS-485 communication, addressing and remote device management | Partial flow |
+| `box485_rack.so` | V2 RS-485 material-rack abstraction | Differential testing |
+| `box_autofeed.so` | Older/alternative automatic-feed interface and monitoring | Partial flow; startup/interface limitation reported, not active on the snapshot |
+| `box_detect.so` | Box discovery and host-state integration | Partial flow |
+| `box_device.so` | V2 remote Box device abstraction and status | Partial flow |
+| `box_extras.so` | V1 Box core, buffer and feed synchronization | Selected offline behavior |
+| `box_protocol.so` | RS-485 packet encoding/decoding | Differential testing |
+| `box_rfid.so` | RFID reader and material-tag interpretation | Differential testing |
+| `box_stepper.so` | V1 per-slot movement and load/unload integration | Selected offline behavior |
+| `buttons_irq.so` | Interrupt-oriented input/button interface | Selected offline behavior and Python counterpart comparison |
+| `cl_interface.so` | Shared closed-loop motor communication interface | Interface coverage; selected synthetic construction/transport observations |
+| `closed_loop.so` | Closed-loop motor driver coordination, encoder and status interface | Selected offline behavior; not known active on this printer |
+| `cs1237.cpython-39-aarch64-linux-gnu.so` | CS1237 load-cell ADC interface | Selected offline behavior |
+| `heater_air_core.cpython-39-aarch64-linux-gnu.so` | Separate heater/air object implementation | Selected offline behavior; not proof of active thermal control |
+| `hx711.cpython-39-aarch64-linux-gnu.so` | HX711 load-cell ADC interface | Interface coverage |
+| `motion_accuracy_calibration.so` | Movement-deviation and calibration computation | Interface coverage; construction incomplete; compensation not established |
+| `multi_color_controller.so` | Material operation task queue, external/V1/V2 adapters and status | Selected offline behavior |
+| `upgrade_motor.so` | Motor firmware-transfer interface | Interface coverage; not tested beyond construction |
+
+The callable inventory contains 1,055 entries across the 22 Cython modules. The C helper was assessed separately: all 103 compared functions were present in a rebuild, with 58 reported identical after address normalization; compiler differences limit comparison. No original module or reconstructed module is included in this repository.
+
+For the relationship between these components, see [system architecture](system-architecture.md), [Box adapter architecture](../qidibox/architecture.md) and [host interfaces](interfaces.md). For how the reports were obtained and the limits of differential tests, see [methodology](methodology.md).
+
 ## Interpretation
 
 - A process mapping proves a file was mapped at the instant of capture, not that any particular function was invoked or used by the connected hardware.

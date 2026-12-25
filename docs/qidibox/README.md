@@ -11,7 +11,8 @@ This directory is for research, not installation instructions. No vendor binarie
 ## Technical research
 
 - [Observable operation flows](operation-flows.md) — recorded native Load/Unload queues, completion and failure history.
-- [Architecture and module map](architecture.md) — scope and targets, not a verified call graph.
+- [Architecture and module dependencies](architecture.md) — V1/V2 adapter selection, all twelve Box modules and host-state relationships. Functional map, not an exhaustive call graph.
+- [Host interfaces and state](../reverse-engineering/interfaces.md) — named object references, operation/status boundaries and persistence.
 - [Buffer control](buffer-control.md) — new static candidates for F19; no validated repair.
 - [Community projects](community-projects.md) — open alternatives and comparison material.
 - [Shared-object inventory and methodology](../reverse-engineering/README.md) — broader Klipper-fork research and evidence levels.

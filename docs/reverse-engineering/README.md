@@ -6,8 +6,10 @@ This is a documentation-only research area for the Klipper fork shipped on the Q
 
 The initial inventory was captured on 24 December 2026 on the single modified Q2 described in the [test baseline](../baseline.md), SoC package 01.01.03.04. It is not a stock-only comparison, and no other firmware versions or hardware variants are covered by this capture.
 
-- [Module inventory](module-inventory.md) — files present and process mappings observed.
-- [Methodology and evidence levels](methodology.md) — static analysis, reconstruction limits and verification steps.
+- [Module inventory and roles](module-inventory.md) — all 23 shared objects, process mappings and later research coverage.
+- [Stock firmware system architecture](system-architecture.md) — host, native extensions, mainboard, toolhead and Box MCU boundaries.
+- [Host interfaces and state](interfaces.md) — object dependencies, native operations, status, events and persistence.
+- [Methodology and evidence levels](methodology.md) — static inspection, reported offline execution, differential tests and reconstruction limits.
 - [QIDI Box research](../qidibox/README.md) — architecture, community projects and the open F19/F22 investigations.
 
 ## Updated research (25 December 2026)
