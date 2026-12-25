@@ -4,6 +4,10 @@ Independent static analysis and observations from a single QIDI Q2 with one QIDI
 
 This directory is for research, not installation instructions. No vendor binaries, decompiled source trees, private logs, device identifiers or recovery scripts are distributed here.
 
+## Follow-up — 25 December 2026
+
+[Updated research summary](../reverse-engineering/research-update-2026-12-25.md): offline tests clarify V1 status fields, F22 state handling, F19 candidates, startup buffer resets and material database handling. No new patch or validated recovery. The project still targets original QIDI firmware; Happy Hare and Bunny Box are comparison references only.
+
 ## Technical research
 
 - [Observable operation flows](operation-flows.md) — recorded native Load/Unload queues, completion and failure history.
@@ -12,7 +16,7 @@ This directory is for research, not installation instructions. No vendor binarie
 - [Community projects](community-projects.md) — open alternatives and comparison material.
 - [Shared-object inventory and methodology](../reverse-engineering/README.md) — broader Klipper-fork research and evidence levels.
 
-The [broader research register](../reverse-engineering/findings.md) records RE-002–007 and the remaining firmware findings. The new report supports a stale-marker mechanism and variant-specific feed-monitoring differences; causation for the original incidents remains open.
+The [broader research register](../reverse-engineering/findings.md) records RE-002–007 and the remaining firmware findings. The earlier report supports a stale-marker mechanism and variant-specific feed-monitoring differences. The later report narrows the original incidents; their physical root causes remain open.
 
 ## Investigations
 

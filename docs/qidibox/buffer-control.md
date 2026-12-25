@@ -4,6 +4,10 @@
 
 The tested Q2 config exposes a buffer input and four Box stepper channels. Existing symbol inspection identifies buffer callbacks, response timers and synchronization-related functions. These names and mapped objects establish targets for further inspection, not a full control algorithm.
 
+## Update — 25 December 2026
+
+See the [new research summary](../reverse-engineering/research-update-2026-12-25.md) for the later offline results. Historical restart evidence excludes RE-005 and RE-028 for the original silent-loss job. V1 Hall/photo fields are reported as placeholders, and RE-039 is a newly identified candidate for unintended global feed-control state changes. RE-040 and RE-041 describe restoration of a different configured feed scaling and startup purge correlation, respectively. No hardware reproduction or validated fix is reported. The earlier analysis below is retained for context.
+
 ## Follow-up static research
 
 RE-005 reports a V1 buffer response timer exit that can leave a temporary feed-scaling adjustment active when compensation is interrupted. The reported default distances are 13.8 and 10.3 mm, giving a ratio of 13.8/10.3 ≈ 1.34 for commanded feed at the same requested extrusion. This is not a measurement of actual feed, and the known local configuration uses 13.6; overrides and active values must be checked. The report's macro comparison uses a public community configuration, not the actual complete installed PAUSE/RESUME macros. No pause was reported during the silent-loss print; other load/tool-change paths may restore the scaling. Causation for F19 is therefore unproven.

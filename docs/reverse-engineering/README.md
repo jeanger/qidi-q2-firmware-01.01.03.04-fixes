@@ -10,7 +10,11 @@ The initial inventory was captured on 24 December 2026 on the single modified Q2
 - [Methodology and evidence levels](methodology.md) — static analysis, reconstruction limits and verification steps.
 - [QIDI Box research](../qidibox/README.md) — architecture, community projects and the open F19/F22 investigations.
 
-## Second research pass (24 December 2026)
+## Updated research (25 December 2026)
+
+- [Research update](research-update-2026-12-25.md) — reported offline execution and historical device-data analysis; revised interpretation of F19/F22, additional Box findings and limitations. The private register now contains 44 entries; safety-sensitive details remain private.
+
+## Earlier research pass (24 December 2026)
 
 - [Upstream comparison](../upstream-comparison/README.md) — reported best matching Klipper revision and file-count breakdown.
 - [Findings register](findings.md) — all 26 reported findings, evidence categories and limitations.

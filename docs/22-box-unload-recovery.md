@@ -1,6 +1,6 @@
 # F22 — QIDI Box: stale loaded slot after failed unload
 
-**Classification:** reproduced persistent state inconsistency; secondary empty-slot validation defect confirmed by static binary inspection; recovery attempt FAILED. No validated workaround or firmware patch. Initial cause of the unload failure unknown.
+**Classification:** reproduced persistent state inconsistency; secondary empty-slot validation defect confirmed by static binary inspection; recovery attempt FAILED. No validated workaround or firmware patch. Filament-end detection established in the later report; physical cause of the unload failure remains unknown.
 
 See the [QIDI Box research notes](qidibox/README.md) and [F22 state-machine analysis](qidibox/f22-unload-state-machine.md) for the later binary findings.
 
@@ -20,7 +20,7 @@ Step BOX_UNLOAD failed. Pausing flow.
 
 The first two lines occurred at print end; the third occurred during subsequent failed loading attempts. The operator reported the affected slot and PTFE path empty with a red slot LED. The Box was online. Reload attempts and restarts failed to clear the loaded-slot indication. The first restart included a host reboot, as shown by the short Linux uptime. A requested flow stop did not resolve the subsequent recurrence.
 
-The error-time log reported `b_endstop_state = 1` and `e_endstop_state = 0`; a later API snapshot reported `b_endstop_state = 0`. These are different sampling times, not proof of a stuck or defective sensor. The initial trigger could still be mechanical or sensor-related.
+The error-time log reported `b_endstop_state = 1` and `e_endstop_state = 0`; a later API snapshot reported `b_endstop_state = 0`. The later offline tests report that the V1 error log inverts the hub sensor value relative to the API; both samples indicated filament detected. They are not proof of a stuck or defective sensor.
 
 Sanitized selected values (not complete logs):
 
@@ -34,11 +34,15 @@ Sanitized selected values (not complete logs):
 | saved slot_sync | slot-1 | slot-1 | slot-1 |
 | saved slot1 | -2 | 0 | 0 |
 
-In the failed-flow snapshot, the affected Box insertion fields were both 0 and the general filament sensor reported false (disabled). A disabled sensor is not independent proof of an empty path. The semantics of slot value -2 were not established.
+In the failed-flow snapshot, the affected Box insertion fields were both 0 and the general filament sensor reported false (disabled). A disabled sensor is not independent proof of an empty path. The later offline tests identify slot value -2 as failed extruder unload in the examined V1 path.
 
 The installed Python saved-variables module defines empty-string defaults for last_load_slot and retry_step. The Box control logic resides in compiled Cython modules. Subsequent offline binary inspection established the specific invalid-lookup path below, but not the complete recovery transitions. Resetting both values and restarting Klipper cleared the stale loaded slot on this device. We cannot isolate which reset was necessary. The next normal Load command failed and caused a Klipper shutdown. The reset is therefore not a usable recovery workaround.
 
-Related report: [QIDITECH/QIDI_Q2 #46](https://github.com/QIDITECH/QIDI_Q2/issues/46) describes a similar end-of-print empty-slot/unload symptom; its particular spool-runout trigger was not established locally. Keep this finding separate from [F19 silent extrusion loss](19-box-sync.md).
+Related report: [QIDITECH/QIDI_Q2 #46](https://github.com/QIDITECH/QIDI_Q2/issues/46) describes a similar end-of-print empty-slot/unload symptom; the later report establishes a filament-end transition during the affected job, consistent with that upstream symptom; the physical cause remains unknown. Keep this finding separate from [F19 silent extrusion loss](19-box-sync.md).
+
+## Follow-up — 25 December 2026
+
+The saved runout counter and historical failure record align with the original modules' behavior in offline emulation. The report associates `load_retry_num = 3000` with three failed attempts. It also shows that a normal load with a hub reporting empty can overwrite a stale slot marker; this is not a validated hardware recovery. A filament remnant or a sticking sensor remains possible. See the [updated research summary](reverse-engineering/research-update-2026-12-25.md). The earlier manual reset is still withdrawn.
 
 ## Read-only diagnosis
 

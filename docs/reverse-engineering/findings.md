@@ -2,15 +2,17 @@
 
 This register covers the entire supplied Q2 Klipper host tree, not only the Box. RE identifiers refer to the second AI-assisted research pass; they are not new F-series patches or confirmed product-wide defects. The source archive was taken from the modified [baseline](../baseline.md). The underlying private report contains 26 findings; this is a new, sanitized summary, not a publication of its binary excerpts or source diffs.
 
+**Update:** see [25 December research update](research-update-2026-12-25.md) for later offline results and corrections. The table below is the original 26-entry register with targeted corrections, not the complete current private register.
+
 Evidence: **S** = reported source inspection; **B** = reported static binary analysis; **O** = reported offline Python simulation; **D** = existing device observation; **I** = inventory/comparison. A candidate is explicitly marked where the consequence or reachability is unverified. These labels describe evidence in the report, not independent replication by this repository. Selected material was reviewed for consistency; no new tests were run on the printer, and most findings still need independent verification against exact originals.
 
 | ID | Area / reported finding | Evidence and limits |
 |---|---|---|
 | RE-001 | Hotend fan RPM supervision lifecycle | S/O; potential safety defect, no device fault test. [Safety review](../safety/hotend-fan-monitoring.md). |
-| RE-002 | Stale persistent loaded-slot marker after failed unload | B/D; aligns with F22, initial cause unknown. |
-| RE-003 | Unload failure despite an empty-hub indication | B/D; hypothesis about sensing/timing; no established root cause. |
+| RE-002 | Stale persistent loaded-slot marker after failed unload | B/D/O; later offline tests show a normal load with an empty hub can overwrite it; not an unconditional deadlock. |
+| RE-003 | Withdrawn: unload failure despite an empty-hub indication | O; the V1 error log inverts the API sensor value. Both samples indicated filament detected. |
 | RE-004 | Empty string passes slot-name check and leads to invalid lookup | B/D; separately inspected and observed after the withdrawn F22 reset. |
-| RE-005 | Interrupted buffer compensation may leave feed scaling active | B; mechanism reported, connection with F19 not established. |
+| RE-005 | Interrupted buffer compensation may leave feed scaling active | B/O; mechanism reported; excluded for the specific F19 silent-loss job by historical restart evidence. |
 | RE-006 | V1 adapter lacks the identified V2 empty-print detector; Hall/photo API placeholders | B/D; variant-specific; other safeguards not exhaustively assessed. |
 | RE-007 | Buffer transition can be ignored during a gated phase | B; effect in normal jobs unknown; enabling monitoring may re-evaluate state. |
 | RE-008 | Small-extrusion filter can discard corresponding XY moves | S/O; tied to a specific print-feature path; no hardware reproduction. |

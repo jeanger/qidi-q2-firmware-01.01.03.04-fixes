@@ -64,4 +64,8 @@ If an obstruction is present, clear it using the normal supported process, confi
 
 See [Box buffer control](qidibox/buffer-control.md) for RE-005–007. The report identifies a possible persistent compensation error after interruption and a variant-specific absence of the identified empty-print detector; it also identifies the Hall/photo fields as V1 compatibility placeholders rather than physical readings. Neither mechanism has been independently validated on the printer or proved to cause the original silent loss. The actual PAUSE/RESUME macros, adapter and effective feed scaling still need confirmation. No pause was reported in the silent-loss job, and the successful comparison had different thermal conditions.
 
+## Follow-up — 25 December 2026
+
+The later private research pass exercised the original V1 modules in an isolated synthetic environment and compared historical device logs. See the [research update](reverse-engineering/research-update-2026-12-25.md). The Hall/photo values are reported to be compatibility placeholders; the active V1 adapter was identified. A host restart before the silent-loss job excludes the stale compensation state (RE-005) and earlier aborted unload state (RE-028) for that job. The startup buffer reset correlates with the longer startup purge, not the subsequent extrusion failure. The remaining candidates include loss of Box feed correction (RE-039) or a physical obstruction on the toolhead side of the buffer. No direct observation distinguishes them.
+
 No F19 firmware change has been installed.

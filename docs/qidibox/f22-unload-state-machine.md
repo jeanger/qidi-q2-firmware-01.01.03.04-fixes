@@ -1,6 +1,6 @@
 # F22 — QIDI Box unload state machine and invalid stepper lookup
 
-**Status:** persistent state inconsistency reproduced; a secondary input-validation defect confirmed by static binary inspection. No validated repair. The initial trigger of QDE_004_009 remains unknown.
+**Status:** persistent state inconsistency reproduced; a secondary input-validation defect confirmed by static binary inspection. No validated repair. The later report identifies a filament-end transition; the physical cause of QDE_004_009 remains unknown.
 
 ## Scope and method
 
@@ -24,7 +24,7 @@ Selected, sanitized observations from the same device:
 | `slot_sync` | `'slot-1'` | `'slot-1'` | `'slot-1'` |
 | `extruder_limit_state` | false | false | false |
 
-The earlier standby snapshots also reported `b_endstop_state = 1`. The original error-time log reported B = 1, E = 0; a later failed-flow API snapshot reported B = 0 and the affected insertion field = 0. These are different samples. They do not prove a defective sensor or establish which physical position each state represents. The final post-reset B state was not established. The general filament sensor had been disabled in the failed-flow capture, so that reading alone cannot certify an empty path.
+The earlier standby snapshots also reported `b_endstop_state = 1`. The original error-time log reported B = 1, E = 0; a later failed-flow API snapshot reported B = 0 and the affected insertion field = 0. Later offline tests report that the V1 error log inverts the API hub value. Both samples indicated filament detected; neither proves a defective sensor. The final post-reset B state was not established. The general filament sensor had been disabled in the failed-flow capture, so that reading alone cannot certify an empty path.
 
 ## Confirmed secondary defect: empty stepper suffix
 
@@ -59,13 +59,13 @@ The evidence establishes missing empty-string validation in this unload path and
 
 The later private static analysis (RE-002) reports that successful V1 stepper unload paths clear the saved loaded-slot marker, while failed/empty-hub branches leave it in place. This explains how an inconsistent persisted state could survive a restart and aligns with the observed F22 history. It is a different layer from the adapter-level early return and the empty-string lookup described above; those observations are not contradictory. The new branch analysis has not been independently repeated against the original binary in full.
 
-RE-003 proposes that the unload failure may be related to a homing/sensor transition even when a later sample or error log indicates an empty hub. Samples differ in time; the initial mechanical, sensing or software trigger remains unknown. No safe reset or recovery follows from the reported state transitions. See the [research register](../reverse-engineering/findings.md).
+RE-003 is withdrawn: the original interpretation of the log polarity was incorrect. Later offline execution also shows a normal load can overwrite the stale marker when the hub reports empty (RE-002); it is not an unconditional deadlock. The physical cause of the unload failure and a safe recovery procedure remain unverified. See the [25 December update](../reverse-engineering/research-update-2026-12-25.md). See the [research register](../reverse-engineering/findings.md).
 
 ## Open questions
 
 - Why did the original unload fail? Mechanical obstruction, filament transport, sensor state and state-transition logic are still candidates.
 - What are the full semantics and valid transitions for `slot16`, `retry_step` and `slot_sync`? Historical values are evidence, not reset instructions.
-- Why did the buffer/endstop readings change between snapshots, and how do the exposed fields map onto the actual hardware?
+- Does the hub still report filament when the physical path is confirmed empty? Other exposed fields still need mapping to the actual hardware.
 - Can the state be recovered via a supported sequence without bypassing safeguards? Does the same issue occur on unmodified firmware? Interaction with F12 and other local changes remains untested.
 
 ## Read-only next diagnostic

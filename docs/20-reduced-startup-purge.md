@@ -45,6 +45,10 @@ There is no automatic installer and no recommendation for general deployment. Be
 
 Rollback is restoration of the verified pre-F20 macro file (the hash above), with ownership/mode preserved and a cold/idle restart. Verify the restored hash and readiness. Roll back F20 first before using F04/F15, L01 or F18 tools; their accepted macro hashes do not include F20. No live rollback, Box regression, reboot persistence or print-quality validation has been performed.
 
+## Historical log follow-up — 25 December 2026
+
+The later private device-data analysis reports that all seven jobs with an 80 mm purge segment logged an automatic buffer reset at print start, while none of seven jobs with the 40 mm segment did. The synthetic V1 model reproduced both message sequences. The archive identifies the reduced purge in the configuration history, but does not independently establish installation of this repository's exact F20 generator output or validate its safety or print quality. No causal link to the later F19 extrusion failure was established. See the [research update](reverse-engineering/research-update-2026-12-25.md).
+
 ## Related community approaches
 
 - [Catsarecool700: optimized start macro](https://github.com/Catsarecool700/QIDI-Q2-optimised-start-macro) changes the start sequence more broadly, including cutter and homing calls.
