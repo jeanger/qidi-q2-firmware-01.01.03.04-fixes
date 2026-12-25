@@ -46,6 +46,10 @@ The saved runout counter and historical failure record align with the original m
 
 The separate [USB Box MCU study](mcu/usb-box.md) supports the host ownership of the persisted loaded-slot state. It uses public Plus4 source as additional comparison evidence, not proof of identical Q2 behavior. The saved runout counter does not establish a spool end during printing. Rechecked original-module tests fit the inlet becoming empty during retraction while the hub still reports filament; the exact end-of-print command is unknown. The earlier spool-end inference is withdrawn. See [hub-sensor diagnostics](qidibox/f22-hub-sensor-diagnostics.md) for the comparison and remaining hypotheses. The physical cause and safe recovery remain open.
 
+## Fourth-pass update — input-level evidence and extension feasibility
+
+The new [hub-sensor follow-up](qidibox/f22-hub-sensor-diagnostics.md) reports that all five selected post-incident MCU startup records indicate a low hub input, including reported cold starts, compared with 30 of 31 earlier records showing high. This supports a persistent input-path problem rather than solely retained software state. The exact physical fault and actual recovery remain unknown. The fourth pass also reports successful offline validation of a draft that rejects the secondary invalid-state operation without changing saved values. This is not a released patch or a validated repair. See [extension research](reverse-engineering/phase4-patchability.md). The earlier manual reset remains withdrawn.
+
 ## Read-only diagnosis
 
 Use the following on the printer via authorized SSH. It queries only local Moonraker and prints selected status fields, not complete responses or hardware identifiers.
