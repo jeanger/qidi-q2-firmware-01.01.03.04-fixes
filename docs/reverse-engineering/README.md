@@ -21,6 +21,8 @@ See the [research guide and F19/F22 cross-reference](../../README.md#research-gu
 
 - [Fourth research pass — extension feasibility and regression testing](phase4-patchability.md) — 49-entry private register, five additional findings, V1 state model, and reported offline patch-candidate tests. No deployable patch.
 
+- [Persistence and concurrency follow-up](../qidibox/persistence-and-concurrency.md) — additional evidence about F12 bypass paths and modeled lost updates; existing research counts unchanged.
+
 ## Earlier research pass (24 December 2026)
 
 - [Upstream comparison](../upstream-comparison/README.md) — reported best matching Klipper revision and file-count breakdown.
