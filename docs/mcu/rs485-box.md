@@ -18,7 +18,7 @@ The V2 host coordinates operations and communication through native Box device, 
 
 ## Communication
 
-The research identifies an addressed serial frame format with integrity checking, device discovery and address assignment. These are distinct from the normal Klipper MCU message dictionary interface. The report inventoried command families for discovery, material operations, sensing and status. Significant status and command semantics remain unresolved; the original frames, command IDs, register mappings and complete protocol tables are not published here.
+The research identifies an addressed serial frame format with integrity checking, device discovery and address assignment. These are distinct from the normal Klipper MCU message dictionary interface. The report inventoried command families for discovery, material operations, sensing and status. The extended report maps additional status categories for heater state, counters, hub/inlet inputs, buffer feedback, active slot, motor/automatic-feed state, current operation and error reporting. Significant status and command semantics remain unresolved; the original frames, command IDs, register mappings and complete protocol tables are not published here.
 
 The MCU family is inferred as GD32F30x-compatible from the binary/peripheral behavior. This is not a verified physical part marking. Do not infer firmware compatibility from the family or transport name.
 
@@ -32,6 +32,6 @@ The MCU family is inferred as GD32F30x-compatible from the binary/peripheral beh
 | Transport | Klipper MCU over USB | Addressed serial subsystem |
 | Persistent state | Host slot/retry state | Device-side operational state exists; persistence not comprehensively established |
 
-The offline report exercised selected error paths using synthetic motor/status models. It did not validate physical loading, material motion, electrical behavior or the complete protocol. The V2 device must not be used to explain V1-specific F19/F22 incidents.
+The expanded [offline report](extended-emulation-2026-12-25.md) exercised selected error paths using synthetic motor/status models. It did not validate physical loading, material motion, electrical behavior or the complete protocol. The V2 device must not be used to explain V1-specific F19/F22 incidents.
 
 No replacement driver, installation, protocol implementation or safety certification accompanies this page. See [USB Box](usb-box.md), [Buffer](buffer.md), [host adapter map](../qidibox/architecture.md) and [validation](validation.md).
