@@ -2,7 +2,7 @@
 
 **Documentation only.** This is a sanitized summary of the second and third private research passes for the modified QIDI Q2 with one V1 Box, SoC package 01.01.03.04. It is not a stock-only reproduction, a replacement firmware or a validated repair.
 
-The underlying archive records 44 research findings: 12 classified by the report as confirmed on the device, 13 applicable without a recorded occurrence, 9 conditional, 9 not applicable and 1 withdrawn. These are the report's classifications, not 44 independently confirmed defects. The original host modules were exercised offline against synthetic hardware models; the third pass also examined configuration history, historical logs and MCU images. The original inputs and test runtime are not distributed, and the reported tests have not been independently repeated here.
+**Historical third-pass snapshot:** the later [fourth research pass](phase4-patchability.md) expands the private register to 49, refines the F22 input diagnosis, and reports tests of private extension drafts. The earlier archive records 44 research findings: 12 classified by the report as confirmed on the device, 13 applicable without a recorded occurrence, 9 conditional, 9 not applicable and 1 withdrawn. These are the report's classifications, not 44 independently confirmed defects. The original host modules were exercised offline against synthetic hardware models; the third pass also examined configuration history, historical logs and MCU images. The original inputs and test runtime are not distributed, and the reported tests have not been independently repeated here.
 
 ## QIDI Box: corrected interpretation
 
