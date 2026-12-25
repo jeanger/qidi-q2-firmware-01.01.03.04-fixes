@@ -413,11 +413,14 @@ other research and does not contain this candidate or its private fixtures.
 | Independent config section | Original removed it; candidate retained it. | Synthetic section, not a live device file. |
 | Injected reload failure | Both raised the command error; new synthetic value was already on disk in both cases. | An error can follow a visible commit. Do not blindly retry. |
 | Simulated native `EXTRUDER_LOAD` | 13 matching recorded writer calls during the load command in original and candidate; candidate status recorded 16 total writes including setup, 0 errors. Persisted variables matched, no cache/disk differences or shutdown in both fixtures. | Original modules with a synthetic reactor, sensors and motion model; not a real load or print. |
-| Runtime rollback | Original class method restored following the isolated native tests. | Full Klipper internal restart/removal was prepared but not executed at this checkpoint. |
+| Runtime rollback | Original class method restored following the isolated native tests. | Full-host rollback independently checked in the subsequent operator-run lifecycle probe below. |
 | Full host (baseline only) | Ready phase reached with original Box modules and the earlier F12 Python file. | UI/AI sections omitted, synthetic MCU replies; candidate not loaded in this run. |
+| Full host with candidate (subsequent lifecycle probe) | Three ready stages in the same interpreter: startup with candidate, internal restart with candidate, then internal restart after removing the candidate section in the RAM configuration. Both a native Box write and a real `SAVE_VARIABLE` command were checked; the synthetic values persisted, separate test section was retained during both candidate stages, wrapper did not stack, and original class method was restored after removal. Exit 0 and explicit completion marker. | Operator-reported output from the private lifecycle probe using the same offline assumptions; not a device reboot, print, full motion or hardware validation. |
+
+The subsequent lifecycle output contained `F12_FULL_RESTART_PERSISTENCE_OK`, `F12_FULL_REMOVAL_OK` and `F12_FULL_LIFECYCLE_COMPLETE (offline only)`. The candidate reported one redirected write and zero errors per candidate stage. Its reported maximum durations were 44.7 ms at startup and 58.75 ms after restart, on the emulated RAM-backed test system. The private probe also checked the exact original method identity before loading the candidate on each restart. No live printer configuration or original `.so` was changed.
 
 Reported maximum write durations were approximately 9.55 ms (direct probe) and
-10.43 ms (flow probe) in QEMU on a RAM-backed test filesystem. They are **not**
+10.43 ms (flow probe) in QEMU on a RAM-backed test filesystem. These figures and the subsequent lifecycle timing are **not**
 representative of printer eMMC latency or worst-case real-time behavior. No power
 loss, overlapping real writers, alternative-adapter behavior, hardware restart,
 long print or thermal/physical safety validation follows from these results.
