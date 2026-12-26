@@ -1,6 +1,6 @@
 # RE-051 — Auto-Reload and tool-change shutdown
 
-25 December 2026. **Offline reproduction and experimental correction only. No installable patch or hardware validation.**
+25–26 December 2026. **Offline reproduction and experimental correction; startup and activation observed on one modified Q2. No physical validation of the defect correction and no public installable patch.**
 
 ## Scope and symptom
 
@@ -60,7 +60,7 @@ The legacy private simulation runner can exit with status zero after catching an
 
 ## Combined offline regression follow-up — 26 December 2026
 
-The operator repeated selected tests with the private experimental RFID replacement present in both comparison trees. The only comparison variable was whether the RE-051 compatibility extension was enabled. The experiment remained restricted to the isolated host lab; no printer installation was performed for RE-051.
+The operator repeated selected tests with the private experimental RFID replacement present in both comparison trees. The only comparison variable was whether the RE-051 compatibility extension was enabled. At this stage the experiment remained restricted to the isolated host lab; no printer installation had yet been performed for RE-051.
 
 | Scenario | RFID replacement only | RFID replacement plus RE-051 experiment |
 |---|---|---|
@@ -76,16 +76,33 @@ The five non-defect comparisons had byte-identical recorded `FINAL` lines, inclu
 
 An additional lifecycle run with the combined experiment reached ready at startup, after an internal restart, and after removing the temporary configuration section and restarting. The probe confirmed the extension's attribute was present and returned the expected object in the first two stages, and absent in the final stage. All explicit lifecycle completion markers were present; the process returned zero. A startup debug traceback was present, but its cause was not separately checked in this run. Earlier lab startup tracebacks were attributable to version lookup with Git absent. No lifecycle failure or shutdown was shown in the later test excerpt.
 
-The compatibility checks were adapted for the privately tested module combination while retaining the offline-only guard. The original standalone experiment was preserved. The combined result does not resolve the earlier RFID hardware failure described in the [research checkpoint](research-checkpoint-2026-12-26.md), establish compatibility with any other build, or approve any hardware deployment. The class-wide scope of the alias and the remaining physical and cancellation/next-print validation gaps still require review.
+The compatibility checks were adapted for the privately tested module combination while retaining the offline-only guard. The original standalone experiment was preserved. The combined result does not resolve the earlier RFID hardware failure described in the [research checkpoint](research-checkpoint-2026-12-26.md), establish compatibility with any other build, or establish general hardware deployment readiness. The class-wide scope of the alias and the remaining physical and cancellation/next-print validation gaps still require review.
 
 This is a documentation-only checkpoint. Build identifiers and fingerprints, private source, binaries, full logs and installation procedures are intentionally not distributed.
+
+## Limited device startup observation — 26 December 2026
+
+Following the offline comparison, a separately enabled, private hardware trial was started on the operator's Q2 with the experimental RFID replacement already installed. Before the service restart the printer was ready and idle, the virtual SD job was inactive, and all reported heater targets and power outputs were zero. The original configuration was backed up and the off-device copy was verified against it.
+
+The RE-051 experiment was added as a reversible host-side Python extension with an explicit configuration opt-in. No proprietary module or MCU firmware was replaced as part of this RE-051 change. The compatibility checks matched the installed module combination. The operator recorded the following startup results:
+
+| Observation | Result |
+|---|---|
+| Klipper state after service restart | Ready |
+| RE-051 extension status | Active |
+| Inactive reason | Empty |
+| Compatibility-attribute access counter | 0 |
+
+This confirms startup and activation on that particular device combination, not that RE-051 has been corrected on physical hardware. No access to the compatibility attribute has yet been observed on the printer, and no subsequent completed print or physical runout/tool-change recovery has been reported for this trial. Hardware protection behavior and the earlier RFID device failure remain unvalidated. The offline-only experiment was retained separately.
+
+No public executable, private source, build identifiers, fingerprints or installation procedure are being released. This is an operator-specific trial, not a recommendation to deploy the extension on other printers.
 
 ## Remaining work
 
 - Inspect the additional call sites and look for a more narrowly scoped correction with exact version checks.
 - Expand state and lifecycle assertions, including the remaining cancellation and physical-replacement model gaps. Independently validate the model assumptions.
 - Preserve the original hardware protections and test separately against matching local versions. A simulated print completion cannot establish actual filament delivery, real motor timing, heater behavior or safe mechanical recovery.
-- No deployment approval: there is no public patch or supported recovery sequence for RE-051. The existing [F22 investigation](f22-hub-sensor-diagnostics.md) should be resolved separately before any proposed on-printer Box change.
+- No general deployment approval: there is no public patch or supported recovery sequence for RE-051. The existing [F22 investigation](f22-hub-sensor-diagnostics.md) remains separate. Only supervised ordinary operation and existing incident observations are appropriate for the private trial; do not intentionally provoke a hardware fault.
 
 For diagnosis, record the installed versions, whether Auto-Reload and multi-material tool changes were in use, and a short sanitized exception excerpt from an existing incident. Disabling Auto-Reload was a negative control in the model; it is not a validated hardware fix. Do not induce a runout or other fault on a live printer to reproduce the exception.
 
