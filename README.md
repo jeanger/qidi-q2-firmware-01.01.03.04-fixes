@@ -2,6 +2,8 @@
 
 This independent audit follows Q2 firmware issues from printer observations through the Klipper host and the microcontroller firmware. It also documents local fixes, measurements and rollback procedures.
 
+The goal of this project is not to replace QIDI's firmware, but to document its shortcomings, demonstrate possible improvements, and encourage QIDI to continue improving its own software. Ideally, every fix in this repository should eventually become obsolete.
+
 **Scope** — One QIDI Q2 with a V1 USB Box running Box firmware `02.03.01.13` and Q2 SoC package `QD_Q2_SOC_01.01.03.04_20261123_Release_NA`. Initial checks ran on 11–12 December 2026, with follow-up tests on 17–19 December. The 24–25 December updates cover a new unload incident, historical logs and offline research on the modified printer's software. Other versions and variants remain outside the hardware validation scope.
 
 **Research and experimental fixes.** Check the [test baseline](docs/baseline.md) and [validation status](docs/validation.md) before considering a change. Individual fixes and packaged tools have different levels of testing.
