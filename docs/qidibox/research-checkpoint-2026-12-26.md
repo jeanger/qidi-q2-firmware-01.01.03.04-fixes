@@ -31,7 +31,7 @@ Earlier extension work demonstrated that selected original native modules expose
 | F22 — separate invalid-slot condition | An invalid saved slot name reached an invalid object lookup and caused a secondary shutdown after a manual state edit. | Separate software defect, not the cause of the original unload failure. The earlier reset remains withdrawn. |
 | F12 — native variable persistence | Selected native writers bypass the existing atomic Python writer. A private Box-specific experiment retained an unrelated section, matched the synthetic load's recorded writer sequence and passed internal restart/removal checks. | Other writers, interruption durability, uncoordinated write paths and real storage behavior are untested. The existing public Python F12 change and the private Box experiment have different scopes. |
 | RE-051 — runout before tool change | Original host shutdown reproduced in four modeled cases. Isolated experiment avoided the exception in all four. Correct ordinary error handling, continuation and paired comparisons were recorded. | Operator-run host simulation; no physical runout test, no release candidate. See the [detailed report](re051-auto-reload-tool-change.md). |
-| RFID read-event attribution and replacement feasibility | Private simulator report: original 2/4, prototype 4/4. Initial physical startup reached ready; subsequent print-start operation failed and the operator reported Box LED loss requiring a power cycle. | **Hardware trial failed; prototype withdrawn.** Original module restored and loaded; Klipper ready. Physical function after rollback not established. See below. |
+| RFID read-event attribution and replacement feasibility | Private simulator report: original 2/4, prototype 4/4. Initial physical startup reached ready; subsequent print-start operation failed and the operator reported Box LED loss requiring a power cycle. | **Earlier hardware trial failed; prototype withdrawn.** Original module restored and loaded; Klipper ready. Later operator-reported partial hardware observations are recorded separately below; complete print and resolution of the earlier failure are unverified. |
 | MCU firmware | Five application images examined; the private MCU report lists 38 entries and 209 passing emulator tests. | Reported emulation results, not physical hardware tests or 38 verified product defects. See [extended MCU report](../mcu/extended-emulation-2026-12-25.md). |
 
 The counts in this document overlap with the existing F/RE/MCU registers and with earlier tests. They must not be added together to calculate a number of confirmed defects.
@@ -46,9 +46,49 @@ The operator tried the private prototype on the modified Q2. Process inspection 
 
 The operator stopped the hardware trial and restored the original RFID module. Both saved original copies matched the known original SHA-256. The two replacement files were moved out of the active module directory, the original was restored with byte comparison, and Klipper was restarted. Subsequent Moonraker status was ready. The active RFID directory listing and process mappings showed only the restored original vendor RFID module. No other patch was changed by this rollback procedure.
 
-This establishes successful rollback at the file identity, loaded-module and host-readiness level. No post-rollback physical print or RFID function test has been established. The earlier ready result with the replacement and the passing simulator tests clearly did not establish runtime compatibility. The prototype must not be used as an installation candidate; its in-printer trial is classified as failed. Further work, if ever resumed, belongs offline with the exact native interfaces and print-start path reviewed before any new hardware proposal.
+This establishes successful rollback at the file identity, loaded-module and host-readiness level. No post-rollback physical print or RFID function test has been established. The earlier ready result with the replacement and the passing simulator tests clearly did not establish runtime compatibility. That in-printer trial is classified as failed. The subsequent operator update below does not change this classification or approve the prototype for deployment.
 
 The prototype source, binaries, protocol reconstructions, build artifacts and device logs are not published. No original vendor component or replacement is supplied by this report.
+
+## RFID follow-up — operator-run comparison and later device observations
+
+**Status: offline correction demonstrated; subsequent hardware observations are encouraging but incomplete. The earlier failed trial and verified rollback above remain part of the record. No public installer or release is approved.**
+
+### Common offline comparison
+
+The operator compared the original RFID module with the experimental Python/Rust replacement in the local ARM64 file-mode Klipper lab. Both trees used identical test scripts and physical-model fixtures, with the original Klipper reactor and G-code mutex. The baseline load/unload comparison had identical final state, modeled motor instructions, sensor transitions, and event times.
+
+An early delay sweep used a mock attached to an attribute of the original RFID implementation that the replacement no longer reads. Its candidate results are invalid as a test of valid-tag handling. The corrected `rfid_common` scenario intercepted the shared MCU query interface in both implementations and selected simulated tag data from the modeled feed movement rather than from the RFID object's internal slot field. The model's slot inference is an assumption, especially around the first query after a slot transition; the recorded counters are mock classifications, not direct physical-reader measurements.
+
+The operator ran four paired cases on 25–26 December. The new-format simulated tags expected material/color QFA05/FF8000 for 1A and QFA02/0080FF for 1B. A slot without a tag was expected to retain its previous QFA91/FFFFFF values.
+
+| Simulated tags | Original | Replacement | Mock calls grouped by modeled slot (both variants) |
+|---|---|---|---:|
+| Both valid | Pass | Pass | 4 / 2 |
+| Only 1A valid | Pass | Pass | 4 / 100 |
+| Only 1B valid | Fail: timeout attributed to 1B | Pass: timeout attributed to 1A | 84 / 2 |
+| Neither valid | Fail: two timeouts attributed to 1B | Pass: one each for 1A and 1B | 84 / 100 |
+
+In all eight runs, material and color matched expectations, previous values were retained on missing tags, and Klipper remained ready. This isolates an incorrect timeout attribution in the original implementation under the tested overlapping insertion model. It does not demonstrate incorrect material assignment in the original, nor a general guarantee of replacement correctness. A separate sequential RFID integration fixture passed on both versions, including successful decoding and timeout preservation. A startup traceback in the lab was traced to an absent Git executable during version lookup, followed by normal startup; the fixture runner also returns zero on failed checks, so the structured check results were inspected explicitly.
+
+### Later device evidence — 26 December
+
+The operator subsequently reported successful filament loading with the replacement and provided a live log excerpt during a print attempt. This is separate evidence from the earlier failed print-start trial. The exact deployed artifact identity at the time of this later excerpt was not independently rechecked in that excerpt. The initial candidate installation had matching transferred file hashes, a successful core import in the printer's Klipper Python environment, and a process mapping of the replacement native component followed by a Moonraker ready response.
+
+Selected observations from the later log (local printer time):
+
+| Time | Recorded observation |
+|---|---|
+| 11:00–11:03 | Several filament flows completed successfully. |
+| 11:02:51 | `1D did not recognize the filament` |
+| 11:03:45 / 11:04:55 | `Unrecognized label read in 1B` and `Unrecognized label read in 1A` |
+| 11:06–11:08 | Extruder reached its requested temperature; buffer initialization and a subsequent flow completed. |
+| 11:08:43 | SD print started; status changed to `print_start`. |
+| 11:09:07 | Startup preparation continued to a weight-sensor log entry. |
+
+These observations support successful host/Box communication, ordinary loading, and handling of timeout/unrecognized-label paths during this reported run. They do not establish that the timeout was assigned to the correct physical slot without a controlled insertion record, or that a genuine valid tag was recognized on hardware. The excerpt ends during print preparation; a completed print, full tool-change sequence and final unload are not yet established. Transient stepper-driver status warnings appeared in the excerpt and cleared on the following reads; their cause and relationship to the RFID work are not established. This report does not propose a motion or electrical change.
+
+The earlier `BOX_PRINT_START` failure and reported Box LED loss must not be discounted by startup or partial-operation success. The later observations do not establish that the earlier failure is resolved. The candidate remains experimental and unpublished. Stale MCU replies across overlapping callbacks and controlled real-device RFID behavior remain unverified. No private device logs, proprietary files, replacement code or binaries are provided here.
 
 ## What can be concluded
 
