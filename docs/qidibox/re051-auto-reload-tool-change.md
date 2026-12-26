@@ -58,6 +58,28 @@ A separate full-host lifecycle test exercised startup, internal Klipper restart 
 
 The legacy private simulation runner can exit with status zero after catching an internal Klipper failure. Explicit shutdown/readiness markers and final state were checked; the process exit status alone is not evidence of success.
 
+## Combined offline regression follow-up — 26 December 2026
+
+The operator repeated selected tests with the private experimental RFID replacement present in both comparison trees. The only comparison variable was whether the RE-051 compatibility extension was enabled. The experiment remained restricted to the isolated host lab; no printer installation was performed for RE-051.
+
+| Scenario | RFID replacement only | RFID replacement plus RE-051 experiment |
+|---|---|---|
+| Compatible spool end before tool change | Original missing-attribute exception; Klipper shutdown | Ready, one access to the compatibility attribute |
+| Different material profiles, same modeled timing | Klipper shutdown | Ready, intended `QDE_004_022` response; one access to the compatibility attribute |
+| Auto-Reload disabled (negative control) | Ready | Ready, identical final modeled output |
+| Ordinary Load/Unload | Completed | Identical final modeled output |
+| Two valid RFID tags | All five fixture checks passed | All five fixture checks passed; identical final modeled output |
+| Only the second RFID tag valid | All five fixture checks passed | All five fixture checks passed; identical final modeled output |
+| No valid RFID tags | All five fixture checks passed | All five fixture checks passed; identical final modeled output |
+
+The five non-defect comparisons had byte-identical recorded `FINAL` lines, including modeled final state, motor movements and event history. The three RFID cases also had matching mock query counts, slot material/color values and timeout-message attribution. These are comparison results within a shared simulation, not physical measurements. The two failure cases demonstrate avoidance of the specific shutdown within this model; the error response in the incompatible-material case is the intended outcome, not a successful automatic replacement.
+
+An additional lifecycle run with the combined experiment reached ready at startup, after an internal restart, and after removing the temporary configuration section and restarting. The probe confirmed the extension's attribute was present and returned the expected object in the first two stages, and absent in the final stage. All explicit lifecycle completion markers were present; the process returned zero. A startup debug traceback was present, but its cause was not separately checked in this run. Earlier lab startup tracebacks were attributable to version lookup with Git absent. No lifecycle failure or shutdown was shown in the later test excerpt.
+
+The compatibility checks were adapted for the privately tested module combination while retaining the offline-only guard. The original standalone experiment was preserved. The combined result does not resolve the earlier RFID hardware failure described in the [research checkpoint](research-checkpoint-2026-12-26.md), establish compatibility with any other build, or approve any hardware deployment. The class-wide scope of the alias and the remaining physical and cancellation/next-print validation gaps still require review.
+
+This is a documentation-only checkpoint. Build identifiers and fingerprints, private source, binaries, full logs and installation procedures are intentionally not distributed.
+
 ## Remaining work
 
 - Inspect the additional call sites and look for a more narrowly scoped correction with exact version checks.
