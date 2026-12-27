@@ -1,7 +1,9 @@
 # ARM64 validation checkpoint — 27 December 2026
 
-**Offline research only.** Operator-reported execution on the existing x86-64
-WSL/QEMU lab, not a physical Q2 test. The tested public source revision was
+**Scope: offline research and a first supervised cold/idle Q2 trial.**
+The operator executed the development and original-host lifecycle tests in the
+existing x86-64 WSL/QEMU lab; the later native hardware observation is recorded
+separately below. The tested public source revision was
 `76dc8cf0b988ea63dbb7f76c4f943bf2859536de` on
 `experimental-rust-diagnostics`. See the [lab setup](../docs/qidibox/offline-test-environment.md)
 for the private input provenance, isolation model and file-mode limitations.
@@ -110,6 +112,53 @@ candidate stages. These are emulated RAM-backed observations, not Q2 eMMC
 latency, worst-case timing or a performance comparison. The extra subprocess
 checkpoints perturb execution timing.
 
+## Physical Q2: supervised cold/idle q2-observe trial
+
+Later on 27 December 2026 the operator transferred the same static AArch64
+`q2-observe` build identified by the SHA-256 above to a private, user-owned
+temporary directory under /tmp on the reference Q2. The checksum matched on
+the printer. Native execution used an ordinary unprivileged user (no QEMU,
+compiler, service installation or persistent configuration changes). The
+reviewed [idle/cold preflight](../tools/check_idle.py) reported Klipper ready,
+no active print and all reported heaters off and at or below 45 °C before
+the initial measurement and the file-observation run. These are operator-reported
+snapshots, not an interlock.
+
+| Physical idle observation | Result |
+|---|---|
+| One-shot memory mode | Completed; shell timing 27 ms elapsed, 8 ms user, 20 ms system (rounded) |
+| Total / available RAM | 498,752 / 336,596 KiB (about 487 / 329 MiB) |
+| Swap total / free | 0 / 0 KiB |
+| One-shot process summary | Produced groups by process name; 72 records skipped, scan limit not reached |
+| Real saved-variable file | Configured path verified; metadata read successfully, 1,930 bytes; six samples at two-second intervals, only initial event printed |
+| Continuous memory mode | Six samples at two-second intervals, 336,048–336,308 KiB available, no pressure event; process completed |
+| Process memory during continuous memory mode | VmSize 648 KiB, VmRSS/VmHWM 464 KiB at sampling time |
+| `/proc/PID/smaps_rollup` cross-check | RSS 468 KiB, PSS 460 KiB, Private_Clean 420 KiB, Private_Dirty 36 KiB, Swap 0 KiB |
+| Threads | 1 |
+
+The earlier variables-mode /proc/status reading of 4 KiB RSS was not accepted
+as a representative overhead measurement; the subsequent memory-mode
+smaps_rollup result corroborated the larger RSS value. These readings describe
+different runs and modes. The observed RSS is about 0.094% of the reported total
+RAM, but this is a single idle sample, not the maximum across all modes, a
+long-term benchmark or a real-time interference test. The skipped process
+records limit the process summary; grouped RSS may count shared pages more
+than once. No memory pressure was observed in the sampled idle period, which
+does not establish that pressure never occurs during printing.
+
+The variables test observed no reported metadata change during its bounded
+idle window. It did not induce a write and cannot rule out changes between
+samples. No saved-variable values, device identifiers or raw logs are
+published. The program completed its bounded runs; it was left only as a
+temporary binary, with no background process, scheduled task or startup
+integration. No live F12-Box wrapper or new printer patch was applied for this
+trial.
+
+This establishes first native cold/idle operation of **q2-observe only** on
+one reference Q2. It does not validate q2-state with real snapshots, F19/F22
+fault recognition, pressure handling under load, the real printer's writer
+concurrency, power-loss durability, or printing and thermal safety.
+
 ## Remaining work
 
 - Compare disk, cached variables and live logical state at explicit writer
@@ -121,7 +170,10 @@ checkpoints perturb execution timing.
 - Replay real, sanitized full-status captures when available; the current
   F19/F22 analyzer results are synthetic only. RE-051 remains a separate
   original-host lifecycle investigation.
-- Physical Q2 execution, resource overhead, durability, actual writer
-  concurrency, reliable filament movement and print-quality effects remain
-  unvalidated for these tools. No new firmware fix, installation, service,
-  printer command, or hardware trial is authorized by this report.
+- q2-observe has initial cold/idle native execution and sampled overhead
+  evidence only; sustained operation during printing, peak overhead and
+  pressure events remain unvalidated. q2-state has not analyzed a real
+  printer snapshot yet. Actual writer concurrency, durability, reliable
+  filament movement and print-quality effects remain open. No new firmware
+  fix, persistent installation, service, printer command or further hardware
+  trial is authorized by this report.
