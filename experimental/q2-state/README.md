@@ -106,7 +106,11 @@ faults or power interruptions to collect test data.
 
 16 Rust unit/fixture tests passed on x86-64 Linux. Clippy passed with warnings
 denied. A static AArch64 Linux musl cross-build using Rust's bundled LLD
-succeeded; no ARM64 emulation or printer run was performed. No binary is
+succeeded. On 27 December 2026 the operator repeated these checks and ran
+the static binary in the existing Debian 11 ARM64 guest under QEMU, replaying
+the public eight-row synthetic fixture with the expected observations. See the
+[ARM64 validation checkpoint](../arm64-validation-2026-12-27.md). Real status
+capture replay and physical printer execution remain unvalidated. No binary is
 distributed. Build commands are the same as for
 [q2-observe](../q2-observe/README.md), substituting this crate and binary name.
 Third-party dependencies have their own licensing; see Cargo.lock and their
