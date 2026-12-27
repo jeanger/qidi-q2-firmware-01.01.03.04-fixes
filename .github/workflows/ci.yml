@@ -40,15 +40,22 @@ jobs:
   rust-diagnostics:
     runs-on: ubuntu-22.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [q2-observe, q2-state]
     defaults:
       run:
-        working-directory: experimental/q2-observe
+        working-directory: experimental/${{ matrix.crate }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
       - name: Install pinned Rust toolchain
         run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy --target aarch64-unknown-linux-musl
+      - name: Fetch locked JSON parser dependencies
+        if: matrix.crate == 'q2-state'
+        run: cargo +1.85.1 fetch --locked
       - name: Offline Rust checks
         run: |
           cargo +1.85.1 fmt --check
@@ -60,8 +67,8 @@ jobs:
         run: |
           set -o pipefail
           cargo +1.85.1 build --release --locked --offline --target aarch64-unknown-linux-musl
-          bin=target/aarch64-unknown-linux-musl/release/q2-observe
+          bin=target/aarch64-unknown-linux-musl/release/${{ matrix.crate }}
           readelf -h "$bin" | grep 'Machine:.*AArch64'
-          readelf -l "$bin" > /tmp/q2-observe-elf.txt
-          if grep -q INTERP /tmp/q2-observe-elf.txt; then exit 1; fi
+          readelf -l "$bin" > /tmp/q2-diagnostics-elf.txt
+          if grep -q INTERP /tmp/q2-diagnostics-elf.txt; then exit 1; fi
           sha256sum "$bin"
