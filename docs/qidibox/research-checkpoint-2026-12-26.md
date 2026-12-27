@@ -1,5 +1,7 @@
 # QIDI Box research checkpoint — 26 December 2026
 
+**Publication update — 27 December 2026:** The [experimental RFID module snapshot](../../experimental/box-rfid/README.md) is now published as source and supplied binary, with manual integration and emulation notes. This does not revise the historical results below, establish artifact equivalence with every candidate, or approve hardware deployment. Private fixtures, vendor inputs and raw logs remain unpublished.
+
 **Documentation only.** This checkpoint consolidates the work completed so far on the QIDI Q2 host and V1 USB QIDI Box. It records observations, reported research results and remaining uncertainty. It does not release a new patch, replacement firmware or installation procedure.
 
 The examined baseline is one modified Q2, SoC package 01.01.03.04 (NA), with V1 USB Box application 02.03.01.13. Matching version strings alone do not prove identical host software or hardware. Independent stock-printer validation and other configurations remain outside the scope.

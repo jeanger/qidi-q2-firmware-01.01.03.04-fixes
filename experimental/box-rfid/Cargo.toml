@@ -1,0 +1,21 @@
+[package]
+name = "box_rfid_core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Without this feature the crate is plain Rust, so `cargo test` needs no Python.
+python = ["dep:pyo3"]
+
+[dependencies]
+pyo3 = { version = "=0.30.1", features = ["abi3-py39"], optional = true }
+
+[profile.release]
+# Required: src/python.rs catches panics, which is impossible with "abort".
+panic = "unwind"
+strip = true
