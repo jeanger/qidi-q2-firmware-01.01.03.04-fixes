@@ -1,6 +1,6 @@
 # F19 follow-up — how an idle slot affected buffer monitoring
 
-27 December 2026 · QIDI Q2, firmware 01.01.03.04, V1 USB Box
+27 December 2026
 
 In an offline comparison, a change at an idle slot's filament inlet disabled buffer monitoring for the slot feeding the simulated print. This reproduced the behavior described in [RE-039](https://github.com/jeanger/qidi-q2-firmware-01.01.03.04-fixes/blob/main/docs/reverse-engineering/research-update-2026-12-25.md). An experimental host-side change preserved the expected response in all 48 cases involving another slot.
 
@@ -24,4 +24,6 @@ The [historical F19 print](https://github.com/jeanger/qidi-q2-firmware-01.01.03.
 
 The 200 ms interval describes two events delivered to the simulated host. The test cannot establish which physical signals would reach it. The counts describe specific scenarios and give no estimate of failure frequency. The experiment measured host state and pause requests. Physical filament travel, actual stopping behavior, runout at the feeding slot and tool changes remain unverified in this comparison.
 
-The candidate remains experimental. This comparison provides no installation or hardware test procedure.
+## Installation observation
+
+After offline validation, the experimental host extensions were installed during a supervised cold-idle maintenance window. The host restarted and reported ready, with the buffer guard and the RE-051 extension active. This confirms startup integration only. No print or physical filament-feed test was performed.
