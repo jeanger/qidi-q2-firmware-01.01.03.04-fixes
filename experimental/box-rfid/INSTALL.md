@@ -75,7 +75,7 @@ transferred contents against `SHA256SUMS`. For the supplied release files, the
 expected identities are:
 
 ```text
-36c05cedf5f53e4e72e030d0702d94a3a9061ea855a779836f6b6520f957c9ea  box_rfid.py
+ec043ace6c19659dc0cbce5102d2ccb51308f78e5f8ea2232333eaffe7ba3008  box_rfid.py
 c3ee315c2fbf6f9b59385a01e2d0424f8f314a639d5e7a3b02bfeaed6c79e7b9  box_rfid_core.abi3.so
 ```
 
@@ -123,6 +123,22 @@ validation would require separate supervised decisions and controlled normal
 operation, not merely a restart. Never deliberately jam a feed or bypass a
 sensor. If the printer cannot be made safely cold and inactive, seek vendor
 service rather than attempting an uncertain recovery.
+
+### 2026-12-27 adapter-only update observation
+
+On the reference Q2 with an already installed replacement, only
+`box_rfid.py` was changed. The installed native library and the supplied
+native library matched SHA-256 exactly; it was not copied or reinstalled.
+The previous adapter was backed up and compared byte-for-byte before the
+service stop/start. The installed adapter hash and native library hash were
+then verified, Klipper reached ready, and the native library was mapped in
+the new process. This does not establish real RFID error-path behavior.
+
+For an existing replacement, the old adapter is a separate rollback target
+from the original stock module. Keep both backups under private control. A
+separately installed RE051 alias was disabled by its adapter hash allowlist
+after this update. Do not alter or bypass that guard to make the installation
+appear fully compatible.
 
 ## 3. Rollback
 

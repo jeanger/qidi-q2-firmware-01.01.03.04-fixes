@@ -19,6 +19,26 @@ Later startup and partial-operation observations do not establish that the
 earlier failure has been resolved. A complete print, tool change, unload and
 controlled real-tag comparison have not been established for this snapshot.
 
+## 2026-12-27 adapter regression fix
+
+The adapter now cleans up only the affected RFID reading session when an MCU
+query raises, including when a newer reading starts while a query is pending.
+The original exception is propagated; a cleanup error is logged rather than
+replacing it. The Rust executable artifact is unchanged. The reported isolated
+ARM64 laboratory results were 16 adapter tests and 19 black-box tests passed.
+
+The exact updated adapter was installed on the reference Q2 on 27 December.
+Klipper returned to `ready`, the unchanged Rust library was mapped into the
+new process, and the reported MCU counters were stable during approximately
+60 seconds of cold idle observation. This is a startup/integration observation,
+not a real-hardware verification of the regression path. No fault was induced,
+and no print, tool change or RFID functional trial was performed.
+
+A separately installed RE051 alias module refused activation because its
+allowlist still identifies the previous adapter hash. This was observed and
+left unchanged. Do not bypass its version check. See [validation](EMULATION.md)
+and [installation limits](INSTALL.md).
+
 ## Architecture
 
 ```mermaid
@@ -64,8 +84,8 @@ The original source and supplied binary are published as a research snapshot.
 Code comments may refer to local development notes not included in this
 publication. No vendor firmware image, vendor module, device backup, private
 fixture or raw device log is included. The historical research does not certify
-that the present artifact is identical to every earlier candidate. No new
-build, hardware run or emulation run is asserted for this publication.
+that the present artifact is identical to every earlier candidate. No new build or test run was performed for this publication; the dated laboratory
+and hardware observations above were reported by the operator.
 
 Contributions and reproducible, sanitized observations are welcome. Never
 deliberately induce hardware faults, bypass filament or thermal protections or

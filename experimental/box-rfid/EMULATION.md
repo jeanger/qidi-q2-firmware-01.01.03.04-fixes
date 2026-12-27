@@ -88,6 +88,27 @@ assignment by the original implementation. The fixture's mapping of modeled
 feed movement to a slot remains an assumption. These historical comparisons
 are not asserted as a newly rerun test of the exact published artifact.
 
+## 2026-12-27 regression and device installation observation
+
+The operator reported that the exact updated Python adapter passed 16 adapter
+tests and 19 black-box tests in an isolated ARM64 laboratory. The fix scopes
+cleanup after a failed MCU query to the affected reading and preserves the
+original exception even if cleanup itself raises. The Rust binary was not
+rebuilt. The published adapter is identified by the SHA-256 in SHA256SUMS.
+These reported tests were not rerun for this publication.
+
+On one reference Q2, the updated adapter was verified against that hash and
+installed while cold and idle, leaving the matching native library unchanged.
+Klipper reached ready, and the replacement native library was mapped in the
+new process. For approximately 60 seconds of logged cold idle operation, all
+three MCU retransmission counters remained unchanged and invalid-byte counters
+were zero. No RFID fault was deliberately triggered. No assertion is made about
+physical RFID error handling, print completion, tool changes or unloads.
+
+The separate RE051 alias module reported `untested module version: box_rfid`
+and remained inactive because the prior adapter was the allowlisted version.
+The guard was not modified.
+
 ## Limits
 
 QEMU does not reproduce printer CPU load, real scheduling latency, USB/SPI
