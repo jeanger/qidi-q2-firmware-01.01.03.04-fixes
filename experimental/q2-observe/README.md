@@ -69,9 +69,10 @@ Check the ELF architecture and absence of an interpreter for a static build;
 record the toolchain and hash. The initial local cross-build was verified as a
 statically linked AArch64 ELF. The initial build was not executed under ARM64 emulation or on
 the printer. The later [ARM64 validation checkpoint](../arm64-validation-2026-12-27.md)
-records successful guest execution. No precompiled artifact is included.
+records successful guest execution and a subsequent native cold/idle trial
+on one reference Q2. No precompiled artifact is included.
 
-## Optional supervised use (not yet validated on the Q2)
+## Optional supervised use (initial cold/idle Q2 validation)
 
 After offline validation of the matching binary, transfer only the binary into
 a user-owned temporary location. Start with a cooled, idle printer and check
@@ -105,7 +106,17 @@ timing, hardware safety, or compatibility. On 27 December 2026 the operator
 repeated the build and tests and ran the binary successfully under QEMU,
 including a guest file-transition fixture and one-shot metadata checkpoints
 in the isolated original-host F12 lifecycle. See the [recorded results](../arm64-validation-2026-12-27.md).
-Physical printer execution remains untested.
+Later that day the operator verified the identical binary's SHA-256 on one
+reference Q2, ran it unprivileged from a temporary directory after the
+cold/idle preflight, and completed one-shot memory, short continuous memory
+and real saved-variable metadata observations. The one-shot shell timing was
+27 ms; during the continuous memory run smaps_rollup reported 468 KiB RSS,
+460 KiB PSS and one thread (thread count from /proc/status). The bounded
+variables run reported its initial metadata only. See the [physical Q2 test
+results](../arm64-validation-2026-12-27.md#physical-q2-supervised-coldidle-q2-observe-trial).
+No service was installed or printer configuration changed. Peak overhead,
+pressure events under load, writer concurrency and operation during printing
+remain unvalidated.
 
 The persistence work does not replace the existing F12 patch or coordinate
 the remaining native writers. Further research should correlate observed
