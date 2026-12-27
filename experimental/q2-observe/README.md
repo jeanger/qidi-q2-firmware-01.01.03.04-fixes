@@ -67,8 +67,9 @@ sha256sum target/aarch64-unknown-linux-musl/release/q2-observe
 
 Check the ELF architecture and absence of an interpreter for a static build;
 record the toolchain and hash. The initial local cross-build was verified as a
-statically linked AArch64 ELF. It was not executed under ARM64 emulation or on
-the printer. No precompiled artifact is included.
+statically linked AArch64 ELF. The initial build was not executed under ARM64 emulation or on
+the printer. The later [ARM64 validation checkpoint](../arm64-validation-2026-12-27.md)
+records successful guest execution. No precompiled artifact is included.
 
 ## Optional supervised use (not yet validated on the Q2)
 
@@ -100,8 +101,11 @@ The initial source was compiled and tested on an x86-64 Linux development
 environment with Rust 1.85.1, with seven passing unit/fixture tests, including a real temporary-file
 replace/shrink test, and a read-only smoke run. Clippy passed with warnings
 treated as errors. The local static AArch64 cross-build also succeeded. This demonstrates host-side behavior, not Q2
-timing, hardware safety, or compatibility. No ARM64 or physical printer run
-has been performed for this version.
+timing, hardware safety, or compatibility. On 27 December 2026 the operator
+repeated the build and tests and ran the binary successfully under QEMU,
+including a guest file-transition fixture and one-shot metadata checkpoints
+in the isolated original-host F12 lifecycle. See the [recorded results](../arm64-validation-2026-12-27.md).
+Physical printer execution remains untested.
 
 The persistence work does not replace the existing F12 patch or coordinate
 the remaining native writers. Further research should correlate observed
