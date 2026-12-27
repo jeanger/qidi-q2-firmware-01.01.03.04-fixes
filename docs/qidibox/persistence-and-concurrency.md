@@ -12,6 +12,12 @@ This also opens a separate investigation into lost updates and task-state consis
 
 The experimental [q2-observe Rust helper](../../experimental/q2-observe/README.md) can sample the actual saved-variable file's size, identity and timestamps without reading its contents or writing to it. This is supplementary evidence only: polling cannot identify the writer, ensure completeness, or establish atomicity, durability or lost updates. No change to F12 or the native modules is included.
 
+The [27 December ARM64 validation](../../experimental/arm64-validation-2026-12-27.md#f12-original-host-lifecycle-with-independent-metadata-observations)
+adds one-shot metadata observations to the private full-host lifecycle test:
+the F12 wrapper and Python path changed file identity, while the restored native
+Box writer retained its inode and shortened the file. This corroborates the
+reviewed in-place write path, not actual writer concurrency or semantic data loss.
+
 ## Evidence and scope
 
 | Finding | Evidence | Limitation |
