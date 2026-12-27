@@ -12,9 +12,9 @@ The goal of this project is not to replace QIDI's firmware, but to document its 
 
 ## Research guide
 
-[Experimental Rust state analyzer (q2-state)](experimental/q2-state/README.md): offline replay of full status snapshots and legacy monitor records for slot-domain, synchronization, sensor and retained-unload observations. Tests and AArch64 cross-build completed; hardware validity is unestablished.
+[Experimental Rust state analyzer (q2-state)](experimental/q2-state/README.md): offline replay of full status snapshots and legacy monitor records for slot-domain, synchronization, sensor and retained-unload observations. Tests, static AArch64 cross-build and synthetic guest replay completed; real status capture replay remains unvalidated.
 
-[Experimental Rust diagnostics (q2-observe)](experimental/q2-observe/README.md): standalone read-only observations for memory pressure (F16) and saved-variable file changes (F12). Offline tests and AArch64 cross-build completed; printer operation has not been validated.
+[Experimental Rust diagnostics (q2-observe)](experimental/q2-observe/README.md): standalone read-only observations for memory pressure (F16) and saved-variable file changes (F12). Offline tests, guest execution and first supervised cold/idle native Q2 trial completed; sustained printing operation and fault detection remain unvalidated. See the [27 December validation checkpoint](experimental/arm64-validation-2026-12-27.md).
 
 | Area | Scope as of 25 December 2026 | Where to start |
 |---|---|---|
