@@ -1,5 +1,7 @@
 """RFID reader of a filament box: Klipper host side.
 
+The work is split in two (see SPEC.md):
+
 - box_rfid_core (Rust) decides: it decodes tags, compares readings, watches
   the time limit and knows whether a reading is active. It does no I/O.
 - This file acts: SPI set-up, queries to the MCU, reactor timer, messages and
@@ -29,6 +31,7 @@ class BoxRfid:
         self.name = config.get_name()
         self.gcode = config.get_printer().lookup_object("gcode")
         self.session = box_rfid_core.Session()
+        self._latest_id = None
         self.timer = None  # (reactor, timer) of the latest reading
         self.spi = bus.MCU_SPI_from_config(
             config, 0, default_speed=5000000, share_type="spi_cs")
@@ -65,9 +68,10 @@ class BoxRfid:
             reading, message = self.session.start(
                 stepper.stepper_label, stepper.stepper_name,
                 reactor.monotonic())
+            self._latest_id = reading
             self._report(message)
             # The result of the first query is ignored on purpose (SPEC.md 4.1).
-            self.query.send([self.oid])
+            self._send(reading)
             active = self.session.started(reading, reactor.monotonic())
         except box_rfid_core.CoreError as error:
             self._core_failed(error)
@@ -78,6 +82,19 @@ class BoxRfid:
             self.timer = (reactor, reactor.register_timer(
                 lambda eventtime: self._poll(stepper, reading, eventtime),
                 reactor.NOW))
+
+    def _send(self, reading):
+        try:
+            return self.query.send([self.oid])
+        except Exception:
+            # send() may have yielded to a new start, even for the same slot.
+            if reading == self._latest_id:
+                try:
+                    self.session.stop()  # Discard the normal stop message.
+                    self._drop_timer()
+                except Exception:
+                    logging.exception("%s: RFID query cleanup failed", self.name)
+            raise
 
     def stop_read(self):
         """End the active reading with a message; do nothing without one."""
@@ -114,7 +131,7 @@ class BoxRfid:
         try:
             actions = self.session.poll(reading, eventtime)
             if actions.query:
-                data = _usable_data(self.query.send([self.oid]))
+                data = _usable_data(self._send(reading))
                 # eventtime, not the present time: the poll interval counts
                 # from the entry into this callback (SPEC.md 4.3).
                 actions = self.session.reading(reading, eventtime, data)

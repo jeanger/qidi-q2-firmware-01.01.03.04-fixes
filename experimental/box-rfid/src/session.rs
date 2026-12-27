@@ -1,4 +1,4 @@
-//! Course of a reading
+//! Course of a reading (SPEC.md section 4).
 //!
 //! While the adapter waits for a query, the host may run other code that stops
 //! this reading or starts another one. Every reading therefore has an id, and

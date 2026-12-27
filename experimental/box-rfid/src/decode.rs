@@ -1,4 +1,4 @@
-//! Tag format
+//! Tag format (SPEC.md section 5).
 //!
 //! The upper four bits of byte 2 select the format: 0 = old, 1 to 15 = new.
 //!
