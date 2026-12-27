@@ -12,6 +12,8 @@ The goal of this project is not to replace QIDI's firmware, but to document its 
 
 ## Research guide
 
+[Experimental Rust diagnostics (q2-observe)](tools/q2-observe/README.md): standalone read-only observations for memory pressure (F16) and saved-variable file changes (F12). Offline tests and AArch64 cross-build completed; printer operation has not been validated.
+
 | Area | Scope as of 25 December 2026 | Where to start |
 |---|---|---|
 | Printer findings (F) | 21 documented entries across F01–F22. F14 is unused. | [Measurements, fixes and open investigations](#findings-inventory) |
