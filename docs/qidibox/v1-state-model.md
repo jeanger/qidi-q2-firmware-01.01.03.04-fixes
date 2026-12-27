@@ -55,6 +55,10 @@ stateDiagram-v2
 
 This simplified diagram describes selected reported transitions, not every possible flow. It is not a command sequence or instruction to edit saved variables.
 
+## Experimental offline analysis
+
+[q2-state](../../experimental/q2-state/README.md) applies a conservative subset of this model to full status JSONL captures and existing monitor records. It distinguishes absent data from explicit invalid markers, suppresses cross-view comparison during known or incomplete task transitions, and tracks repeated candidates. It cannot establish physical travel, identify a sensor defect or read the on-disk variables file. It does not issue commands or change state.
+
 ## F22 interpretation
 
 The corrected third-pass tests fit the inlet opening during unloading. In the fourth pass, historical initial input levels were distinguished from API values: five starts after the fault reported the hub input low; 30 of 31 earlier starts reported high. This strengthens a persistent sensor/input-path hypothesis and weakens a sole retained-host-state explanation. It does not identify a defective part or prove a specific electrical fault.
