@@ -44,7 +44,7 @@ as unavailable rather than followed at the final path component.
 Linux, Rust 1.85.1 or later. Do not install a toolchain on the printer.
 
 ```sh
-cd tools/q2-observe
+cd experimental/q2-observe
 cargo test --locked --offline
 cargo build --release --locked --offline
 ./target/release/q2-observe --help

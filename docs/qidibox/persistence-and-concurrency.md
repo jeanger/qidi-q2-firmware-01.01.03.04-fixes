@@ -10,7 +10,7 @@ This also opens a separate investigation into lost updates and task-state consis
 
 ## Optional observation tool
 
-The experimental [q2-observe Rust helper](../../tools/q2-observe/README.md) can sample the actual saved-variable file's size, identity and timestamps without reading its contents or writing to it. This is supplementary evidence only: polling cannot identify the writer, ensure completeness, or establish atomicity, durability or lost updates. No change to F12 or the native modules is included.
+The experimental [q2-observe Rust helper](../../experimental/q2-observe/README.md) can sample the actual saved-variable file's size, identity and timestamps without reading its contents or writing to it. This is supplementary evidence only: polling cannot identify the writer, ensure completeness, or establish atomicity, durability or lost updates. No change to F12 or the native modules is included.
 
 ## Evidence and scope
 

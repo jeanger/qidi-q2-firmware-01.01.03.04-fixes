@@ -60,7 +60,7 @@ grep -E 'CONFIG_(SWAP|ZRAM|ZSMALLOC|IKCONFIG)' /boot/config-* 2>/dev/null
 
 ## Optional read-only measurements
 
-The standalone [q2-observe Rust helper](../tools/q2-observe/README.md) provides bounded memory observations and process summaries when diagnostic thresholds are crossed. It does not configure swap or change the kernel. Offline tests and cross-compilation establish no printer timing or memory-pressure result; F16 remains deferred.
+The standalone [q2-observe Rust helper](../experimental/q2-observe/README.md) provides bounded memory observations and process summaries when diagnostic thresholds are crossed. It does not configure swap or change the kernel. Offline tests and cross-compilation establish no printer timing or memory-pressure result; F16 remains deferred.
 
 ## Decision
 
